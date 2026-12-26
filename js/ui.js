@@ -1,0 +1,1676 @@
+import {
+  WEEKDAYS,
+  CATEGORIES,
+  APPLIANCES,
+  STORES,
+  SOURCES,
+  AISLES,
+  PANTRY_SUGGESTIONS,
+  DEFAULT_SHORTCUT_NAME
+} from './config.js';
+import {
+  formatChf,
+  evaluateRecipeCost,
+  evaluateTargets,
+  buildShoppingList,
+  generateMenuPlan,
+  getSwapAlternatives,
+  getLeftoverSuggestionsForRecipe,
+  getNextDayId,
+  isRecipeCompatibleWithAppliances,
+  parseIngredientLines,
+  detectSourceFromUrl
+} from './planner.js';
+import {
+  formatShoppingListText,
+  buildAppleShortcutUrl,
+  copyToClipboard,
+  shareShoppingList
+} from './export.js';
+import { createCookModeController, parseStepLines } from './cookmode.js';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getSource(id) {
+  return SOURCES.find((s) => s.id === id) || SOURCES[SOURCES.length - 1];
+}
+
+function getStore(id) {
+  return STORES.find((s) => s.id === id) || STORES[2];
+}
+
+function getWeekdayLabel(id) {
+  const found = WEEKDAYS.find((d) => d.id === id);
+  return found ? found.label : id;
+}
+
+function getApplianceLabel(id) {
+  const found = APPLIANCES.find((a) => a.id === id);
+  return found ? found.label : id;
+}
+
+function getCategoryLabel(id) {
+  const found = CATEGORIES.find((c) => c.id === id);
+  return found ? found.short : id;
+}
+
+export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTheme, getTheme }) {
+  let activeTab = 'planner';
+  let modalState = null; // { type: 'settings' | 'swap' | 'addRecipe' | 'addToPlan', entryId?, editRecipeId? }
+  let openNoteEntryId = null;
+  let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
+
+  const mainEl = document.getElementById('main-content');
+  const modalRoot = document.getElementById('modal-root');
+  const toastRoot = document.getElementById('toast-root');
+  const themeIconEl = document.getElementById('theme-icon');
+  const cookMode = createCookModeController({ getState, setState, getSource, showToast });
+
+  function showToast(message) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    toastRoot.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function updateThemeIcon() {
+    const dark = getTheme() === 'dark';
+    themeIconEl.innerHTML = dark
+      ? `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+      : `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  }
+
+  function syncNav() {
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === activeTab);
+    });
+  }
+
+  function setTab(tab) {
+    activeTab = tab;
+    syncNav();
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openModal(next) {
+    modalState = next;
+    renderModal();
+  }
+
+  function closeModal() {
+    modalState = null;
+    modalRoot.innerHTML = '';
+  }
+
+  // ==================== VIEWS ====================
+
+  function renderOnboarding(state) {
+    const { setup } = state;
+    return `
+      <section class="onboarding-hero">
+        <div class="page-intro">
+          <span class="kicker kicker-coral">Küche einrichten</span>
+          <h1>Willkommen bei Menüplan</h1>
+          <p>Kurz deine Küche einrichten — alles bleibt lokal auf deinem Gerät und ist jederzeit änderbar.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Welche Küchengeräte stehen dir zur Verfügung?</h2>
+          <p class="card-sub">Wir zeigen dir bevorzugt Rezepte, die zu deiner Küche passen.</p>
+          <div class="appliance-grid">
+            ${APPLIANCES.map(
+              (a) => `
+              <button type="button" class="appliance-tile ${setup.appliances.includes(a.id) ? 'selected' : ''}" data-action="toggle-setup-appliance" data-id="${a.id}">
+                <strong>${setup.appliances.includes(a.id) ? '✓ ' : ''}${escapeHtml(a.label)}</strong>
+                <span>${escapeHtml(a.hint)}</span>
+              </button>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="grid-2">
+            <div class="field">
+              <label for="setup-store">Bevorzugter Laden (CHF-Richtwert)</label>
+              <select id="setup-store" class="select" data-action="setup-store">
+                ${STORES.map(
+                  (s) => `<option value="${s.id}" ${setup.store === s.id ? 'selected' : ''}>${escapeHtml(s.label)} — ${escapeHtml(s.note)}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Standard-Personen / Portionen</label>
+              <div class="stepper-box" style="padding: 6px 10px;">
+                <span style="font-size:0.86rem;color:var(--text-muted);">Pro Gericht</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" data-action="setup-portions" data-delta="-1" aria-label="Weniger">−</button>
+                  <span class="stepper-value tabular">${setup.defaultPortions}</span>
+                  <button type="button" class="stepper-btn" data-action="setup-portions" data-delta="1" aria-label="Mehr">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sticky-cta">
+            <button type="button" class="btn btn-primary btn-block" data-action="complete-setup">
+              Einrichtung abschliessen & Menüplan starten
+            </button>
+          </div>
+          <p class="muted-note">
+            100 % kostenlos, kein Login, keine Cookies. Rezepte werden ausschliesslich mit Link und Metadaten geführt (keine Volltext-Kopien).
+          </p>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderPlannerView(state) {
+    const { planInput, setup } = state;
+    const dayCount = planInput.days.length || 1;
+    const totalPortions = dayCount * planInput.portionsPerRecipe;
+    const workLunchActive = planInput.workLunch !== false;
+    const totalWorkLunches = workLunchActive && planInput.portionsPerRecipe >= 2 ? dayCount : 0;
+    const homePortions = totalPortions - totalWorkLunches;
+    const dayNames = planInput.days.map((id) => getWeekdayLabel(id).slice(0, 2)).join(', ');
+    const store = getStore(planInput.store);
+    const sumTargets = Object.values(planInput.targets).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+    return `
+      <div class="page-intro">
+        <span class="kicker kicker-coral">Wochenplanung</span>
+        <h1>Woche planen</h1>
+        <p>Einfache Zählwerte wählen — dein Plan nutzt ${setup.appliances.length} aktive Küchengeräte und ${escapeHtml(store.label)}-Richtpreise.</p>
+      </div>
+
+      <div class="card">
+        <span class="kicker kicker-coral">Schritt 1</span>
+        <h2 class="card-title">Kochtage & Portionen</h2>
+        <p class="card-sub">Wähle deine Kochtage (1 Hauptgericht pro Kochtag) und wie viele Portionen jeweils entstehen sollen.</p>
+        <div class="day-chips">
+          ${WEEKDAYS.map(
+            (d) => `
+            <button type="button" class="day-chip ${planInput.days.includes(d.id) ? 'selected' : ''}" data-action="toggle-day" data-id="${d.id}" aria-label="${d.label}">
+              ${d.short}
+            </button>`
+          ).join('')}
+        </div>
+
+        <div class="stepper-box" style="margin-top:12px;">
+          <div class="stepper-label">
+            <strong>Portionen pro Gericht</strong>
+            <small>z. B. 4 Portionen für Reste / Left-Overs am Folgetag</small>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-action="step-portions" data-delta="-1" aria-label="Weniger Portionen">−</button>
+            <span class="stepper-value tabular">${planInput.portionsPerRecipe}</span>
+            <button type="button" class="stepper-btn" data-action="step-portions" data-delta="1" aria-label="Mehr Portionen">+</button>
+          </div>
+        </div>
+
+        <div class="helper-banner tabular">
+          <span>📅</span>
+          <span><strong>${dayCount} ${dayCount === 1 ? 'Kochtag' : 'Kochtage'}</strong> (${escapeHtml(dayNames)}) = <strong>${dayCount} ${dayCount === 1 ? 'Hauptgericht' : 'Hauptgerichte'}</strong> · <strong>${totalPortions} Portionen</strong> total${totalWorkLunches > 0 ? ` (davon <strong>${totalWorkLunches}× Arbeit</strong> & ${homePortions}× zu Hause)` : ''}.</span>
+        </div>
+
+        <label class="toggle-row work-lunch-toggle">
+          <div>
+            <strong>💼 1 Portion zur Arbeit mitnehmen</strong>
+            <small>${planInput.portionsPerRecipe >= 2 ? 'Pro Kochtag wird 1 Portion desselben Essens für die Arbeit eingeplant' : 'Erhöhe die Portionen auf mind. 2, damit 1 für die Arbeit bleibt'}</small>
+          </div>
+          <span class="switch">
+            <input type="checkbox" data-action="toggle-work-lunch" ${workLunchActive ? 'checked' : ''} />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="toggle-row leftover-toggle">
+          <div>
+            <strong>♻️ Left-Over-Rezepte mitplanen</strong>
+            <small>z. B. Risotto → Arancini am Folgetag (Grundzutat wird nicht doppelt gekauft)</small>
+          </div>
+          <span class="switch">
+            <input type="checkbox" data-action="toggle-leftovers" ${planInput.includeLeftovers !== false ? 'checked' : ''} />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="card">
+        <span class="kicker kicker-teal">Schritt 2</span>
+        <h2 class="card-title">Wochenbudget (nur Zukäufe)</h2>
+        <p class="card-sub">Schätzung in CHF exklusive bereits vorhandener Vorräte.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="budget-input">Budget in CHF</label>
+            <input id="budget-input" type="number" min="0" max="1000" step="5" class="input tabular" value="${planInput.budgetChf}" data-action="set-budget" />
+          </div>
+          <div class="field">
+            <label for="store-select">Bevorzugter Laden</label>
+            <select id="store-select" class="select" data-action="set-store">
+              ${STORES.map(
+                (s) => `<option value="${s.id}" ${planInput.store === s.id ? 'selected' : ''}>${escapeHtml(s.label)} (${escapeHtml(s.note)})</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="kicker kicker-sage">Schritt 3</span>
+        <h2 class="card-title">Vorräte zu Hause</h2>
+        <p class="card-sub">Einfach eintippen oder antippen — Vorhandenes wird vom Budget und Einkaufszettel abgezogen.</p>
+        <form class="inline-form" data-action="add-pantry-form">
+          <input id="pantry-input" class="input" type="text" placeholder="z. B. Eier, Rahm, Pasta (mit Komma trennbar)" />
+          <button type="submit" class="btn btn-primary btn-sm">Hinzufügen</button>
+        </form>
+
+        ${
+          planInput.pantry.length > 0
+            ? `<div class="tag-list">
+                ${planInput.pantry
+                  .map(
+                    (tag) => `<span class="tag-item">${escapeHtml(tag)} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`
+                  )
+                  .join('')}
+              </div>`
+            : `<p class="muted-note">Noch keine Vorräte erfasst.</p>`
+        }
+
+        <div class="divider"></div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:7px;font-weight:600;">Schnell hinzufügen:</div>
+        <div class="chip-row">
+          ${PANTRY_SUGGESTIONS.filter((s) => !planInput.pantry.some((p) => p.toLowerCase() === s.toLowerCase()))
+            .slice(0, 12)
+            .map(
+              (s) => `<button type="button" class="chip chip-sm" data-action="quick-pantry" data-tag="${escapeHtml(s)}">+ ${escapeHtml(s)}</button>`
+            )
+            .join('')}
+        </div>
+
+        <label class="toggle-row">
+          <div>
+            <strong>«Aus Vorräten kochen»-Modus</strong>
+            <small>Priorisiert Gerichte mit möglichst wenigen Zukäufen</small>
+          </div>
+          <span class="switch">
+            <input type="checkbox" data-action="toggle-pantry-mode" ${planInput.pantryMode ? 'checked' : ''} />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="kicker kicker-orange">Schritt 4</span>
+            <h2 class="card-title" style="margin-bottom:2px;">Zählwerte nach Kategorie</h2>
+            <p class="card-sub" style="margin-bottom:0;">Überschneidungen sind erlaubt (z. B. vegetarisch & proteinreich).</p>
+          </div>
+          ${sumTargets > 0 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="reset-targets">Auf 0</button>` : ''}
+        </div>
+        <div class="counter-list">
+          ${CATEGORIES.map((cat) => {
+            const val = Number(planInput.targets[cat.id] || 0);
+            return `
+              <div class="counter-row ${val > 0 ? 'active' : ''}">
+                <span>${escapeHtml(cat.label)}</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" data-action="step-target" data-id="${cat.id}" data-delta="-1" aria-label="Weniger ${escapeHtml(cat.label)}">−</button>
+                  <span class="stepper-value tabular">${val}</span>
+                  <button type="button" class="stepper-btn" data-action="step-target" data-id="${cat.id}" data-delta="1" aria-label="Mehr ${escapeHtml(cat.label)}">+</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="kicker kicker-red">Schritt 5</span>
+        <h2 class="card-title">Rezept-Quellen</h2>
+        <p class="card-sub">Alle 5 Schweizer Plattformen + deine eigenen Rezepte.</p>
+        <div class="chip-row">
+          ${SOURCES.map((s) => {
+            const active = planInput.enabledSources.includes(s.id);
+            return `
+              <button type="button" class="chip ${active ? 'selected' : ''}" data-action="toggle-source" data-id="${s.id}">
+                ${active ? '✓ ' : ''}${escapeHtml(s.label)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="sticky-cta">
+          <button type="button" class="btn btn-primary btn-block" data-action="generate-plan">
+            Menüplan erstellen
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPlanView(state) {
+    const plan = state.currentPlan;
+    const allRecipes = getAllRecipes();
+
+    if (!plan || !plan.entries || plan.entries.length === 0) {
+      return `
+        <div class="card empty-state">
+          <h2>Noch kein Menüplan vorhanden</h2>
+          <p>Lege im Planer deine Kochtage, Zählwerte, Vorräte und dein Wochenbudget fest.</p>
+          <button type="button" class="btn btn-primary" data-action="go-tab" data-tab="planner">Zum Planer</button>
+        </div>
+      `;
+    }
+
+    const resolvedEntries = plan.entries
+      .map((entry) => ({
+        entry,
+        recipe: allRecipes.find((r) => r.id === entry.recipeId)
+      }))
+      .filter((item) => item.recipe);
+
+    const store = getStore(plan.store);
+    let totalBuy = 0;
+    let totalSaved = 0;
+    let totalPortions = 0;
+    let totalWorkLunch = 0;
+
+    const evaluatedMap = new Map();
+    for (const { entry, recipe } of resolvedEntries) {
+      const info = evaluateRecipeCost(recipe, entry.portions, plan.store, state.planInput.pantry);
+      evaluatedMap.set(entry.entryId, info);
+      totalBuy += info.buyCost;
+      totalSaved += info.savedCost;
+      totalPortions += Number(entry.portions || 0);
+      totalWorkLunch += Number(entry.workLunchPortions || 0);
+    }
+
+    const budget = Number(plan.budgetChf || 0);
+    const ratio = budget > 0 ? Math.min(100, (totalBuy / budget) * 100) : 0;
+    const barClass = budget > 0 && totalBuy > budget ? 'over' : ratio > 85 ? 'warn' : '';
+    const targetChecks = evaluateTargets(
+      resolvedEntries.map((x) => x.recipe),
+      state.planInput.targets
+    );
+
+    // Nach Wochentag-Reihenfolge gruppieren
+    const orderedDayIds = WEEKDAYS.map((w) => w.id).filter((id) =>
+      resolvedEntries.some((x) => x.entry.day === id)
+    );
+
+    return `
+      <div class="page-intro">
+        <h1>Dein Menüplan</h1>
+        <p>${escapeHtml(store.label)}-Richtpreise · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
+      </div>
+
+      <div class="card">
+        <div class="stats-grid tabular">
+          <div class="stat-tile">
+            <small>Zukäufe (ca.)</small>
+            <strong style="color:${budget > 0 && totalBuy > budget ? 'var(--danger)' : 'var(--text)'};">${formatChf(totalBuy)}</strong>
+          </div>
+          <div class="stat-tile">
+            <small>Wochenbudget</small>
+            <strong>${budget > 0 ? formatChf(budget) : 'offen'}</strong>
+          </div>
+          <div class="stat-tile">
+            <small>Durch Vorräte gespart</small>
+            <strong style="color:var(--ok);">${formatChf(totalSaved)}</strong>
+          </div>
+          <div class="stat-tile">
+            <small>Portionen total</small>
+            <strong>${totalPortions}${totalWorkLunch > 0 ? ` <span style="font-size:0.76rem;font-weight:500;color:var(--ink-muted);">(${totalWorkLunch}× Arbeit)</span>` : ''}</strong>
+          </div>
+        </div>
+
+        ${
+          budget > 0
+            ? `<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${ratio}%;"></div></div>`
+            : ''
+        }
+
+        ${
+          targetChecks.length > 0
+            ? `<div class="chip-row" style="margin-bottom:12px;">
+                ${targetChecks
+                  .map((t) => {
+                    const cls = t.desired === 0 ? '' : t.met ? 'chip-ok' : 'chip-warn';
+                    const mark = t.desired === 0 ? '' : t.met ? '✓ ' : '! ';
+                    const countText = t.desired > 0 ? `${t.actual}/${t.desired}` : `${t.actual}`;
+                    return `<span class="chip chip-sm ${cls} tabular">${mark}${escapeHtml(t.short)} ${countText}</span>`;
+                  })
+                  .join('')}
+              </div>`
+            : ''
+        }
+
+        ${
+          plan.notices && plan.notices.length > 0
+            ? `<div class="notice-box"><ul>${plan.notices.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul></div>`
+            : ''
+        }
+
+        <div class="chip-row">
+          <button type="button" class="btn btn-primary btn-sm" data-action="go-tab" data-tab="shopping">Zur Einkaufsliste →</button>
+          <button type="button" class="btn btn-sm" data-action="generate-plan">↻ Neu würfeln</button>
+          <button type="button" class="btn btn-sm" data-action="open-add-to-plan">+ Gericht hinzufügen</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="go-tab" data-tab="planner">Eingaben ändern</button>
+        </div>
+      </div>
+
+      ${orderedDayIds
+        .map((dayId) => {
+          const items = resolvedEntries.filter((x) => x.entry.day === dayId);
+          return `
+            <h2 class="day-group-title">${getWeekdayLabel(dayId)}</h2>
+            ${items
+              .map(({ entry, recipe }) => {
+                const info = evaluatedMap.get(entry.entryId);
+                const src = getSource(recipe.source);
+                const hasDirect = recipe.linkType === 'direct' && recipe.url;
+                const linkUrl = recipe.url || src.homeUrl;
+                const linkLabel = hasDirect
+                  ? `Zum Rezept ↗`
+                  : recipe.source === 'custom'
+                    ? ''
+                    : `Bei ${src.label} suchen ↗`;
+                const noteOpen = openNoteEntryId === entry.entryId;
+                const parentEntry = entry.leftoverOfEntryId
+                  ? resolvedEntries.find((x) => x.entry.entryId === entry.leftoverOfEntryId)
+                  : null;
+                const leftoverSuggestions = !recipe.isLeftover
+                  ? getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).filter(
+                      (lo) => !resolvedEntries.some((x) => x.recipe.id === lo.id)
+                    )
+                  : [];
+
+                return `
+                  <article class="meal-card ${recipe.isLeftover ? 'meal-card-leftover' : ''}">
+                    <div class="meal-top">
+                      <div>
+                        ${
+                          entry.workLunchPortions > 0 && !recipe.isLeftover
+                            ? `<div class="work-lunch-chip">💼 ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
+                            : ''
+                        }
+                        ${
+                          recipe.isLeftover
+                            ? `<div class="leftover-chip">♻️ Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
+                            : ''
+                        }
+                        <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
+                        <div class="meta-row">
+                          <span class="source-badge" style="background:${src.color};">${escapeHtml(src.label)}</span>
+                          <span class="pill tabular">${recipe.prepMinutes} Min.</span>
+                          ${(recipe.categories || [])
+                            .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
+                            .join('')}
+                        </div>
+                      </div>
+                      <div class="meal-price tabular">
+                        <strong>${formatChf(info.buyCost)}</strong>
+                        <small>${recipe.isLeftover ? 'Zusatz-Zukauf' : 'Zukauf'} · ${entry.portions} Port.</small>
+                      </div>
+                    </div>
+
+                    ${
+                      leftoverSuggestions.length > 0
+                        ? `<div class="leftover-suggest">
+                            <span>♻️ Reste-Idee:</span>
+                            <button type="button" class="btn btn-sm btn-link" data-action="add-leftover" data-parent="${entry.entryId}" data-recipe="${leftoverSuggestions[0].id}">
+                              + ${escapeHtml(leftoverSuggestions[0].title)} (${getWeekdayLabel(getNextDayId(entry.day))})
+                            </button>
+                          </div>`
+                        : ''
+                    }
+
+                    ${
+                      info.matchedPantry.length > 0
+                        ? `<div class="pantry-hit">✓ Vorhanden: ${escapeHtml(info.matchedPantry.join(', '))} (spart ca. ${formatChf(info.savedCost)})</div>`
+                        : ''
+                    }
+
+                    ${
+                      !hasDirect && recipe.searchQuery && recipe.source !== 'custom'
+                        ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Suchbegriff auf ${escapeHtml(src.domain)}: <strong>«${escapeHtml(recipe.searchQuery)}»</strong></div>`
+                        : ''
+                    }
+
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+                      Geräte: ${(recipe.appliances || []).map(getApplianceLabel).join(', ') || 'Keine Angabe'}
+                    </div>
+
+                    ${entry.note && !noteOpen ? `<div class="saved-note">📝 ${escapeHtml(entry.note)}</div>` : ''}
+
+                    ${
+                      noteOpen
+                        ? `<div class="note-editor">
+                            <textarea class="textarea" data-action="edit-note" data-entry="${entry.entryId}" placeholder="Eigene Notiz (z. B. weniger Chili, für Dienstag doppelt kochen...)">${escapeHtml(entry.note || '')}</textarea>
+                          </div>`
+                        : ''
+                    }
+
+                    <div class="meal-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${entry.portions}">
+                        Kochmodus starten
+                      </button>
+                      ${
+                        linkUrl && linkLabel
+                          ? `<a class="btn btn-link btn-sm" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`
+                          : ''
+                      }
+                      <button type="button" class="btn btn-sm" data-action="open-swap" data-entry="${entry.entryId}">Tauschen</button>
+                      <button type="button" class="btn btn-sm" data-action="toggle-note" data-entry="${entry.entryId}">${noteOpen ? 'Notiz schliessen' : 'Notiz'}</button>
+                      <button type="button" class="btn btn-sm btn-danger" data-action="remove-entry" data-entry="${entry.entryId}" aria-label="Gericht entfernen">Entfernen</button>
+
+                      <div class="meal-inline-controls">
+                        <select class="select select-compact" data-action="change-entry-day" data-entry="${entry.entryId}" aria-label="Kochtag ändern">
+                          ${WEEKDAYS.map(
+                            (w) => `<option value="${w.id}" ${entry.day === w.id ? 'selected' : ''}>${w.short}</option>`
+                          ).join('')}
+                        </select>
+                        <div class="stepper">
+                          <button type="button" class="stepper-btn" style="width:28px;height:28px;font-size:0.95rem;" data-action="step-entry-portions" data-entry="${entry.entryId}" data-delta="-1" aria-label="Weniger Portionen">−</button>
+                          <span class="stepper-value tabular" style="min-width:20px;font-size:0.86rem;">${entry.portions}</span>
+                          <button type="button" class="stepper-btn" style="width:28px;height:28px;font-size:0.95rem;" data-action="step-entry-portions" data-entry="${entry.entryId}" data-delta="1" aria-label="Mehr Portionen">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+          `;
+        })
+        .join('')}
+
+      <footer class="app-footer">
+        <strong>Hinweis:</strong> Es werden nur strukturierte Metadaten, ungefähre CHF-Schätzwerte und Links gespeichert. Die vollständige Zubereitungsanleitung öffnest du direkt auf der Originalwebsite.
+      </footer>
+    `;
+  }
+
+  function renderShoppingView(state) {
+    const plan = state.currentPlan;
+    const allRecipes = getAllRecipes();
+    const rawItems = buildShoppingList(allRecipes, plan, state.planInput.pantry, state.customShoppingItems);
+
+    if (rawItems.length === 0) {
+      return `
+        <div class="card empty-state">
+          <h2>Einkaufsliste ist leer</h2>
+          <p>Erstelle zuerst einen Menüplan oder füge manuell Artikel hinzu.</p>
+          <div class="chip-row" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" data-action="go-tab" data-tab="planner">Zum Planer</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const items = rawItems.map((item) => {
+      const override = state.checkedItems[item.key];
+      const done = override !== undefined ? Boolean(override) : item.inPantry;
+      return { ...item, done };
+    });
+
+    const openItems = items.filter((i) => !i.done);
+    const doneItems = items.filter((i) => i.done);
+    const openTotal = openItems.reduce((sum, i) => sum + i.chf, 0);
+    const doneTotal = doneItems.reduce((sum, i) => sum + i.chf, 0);
+    const store = getStore((plan && plan.store) || state.planInput.store);
+    const shortcutName = state.setup.shortcutName || DEFAULT_SHORTCUT_NAME;
+
+    return `
+      <div class="page-intro">
+        <h1>Einkaufsliste</h1>
+        <p>${openItems.length} Artikel zu kaufen · ${doneItems.length} erledigt / vorrätig · Richtwert ${escapeHtml(store.label)}.</p>
+      </div>
+
+      <div class="card export-card">
+        <div class="section-header" style="margin-bottom:8px;">
+          <div>
+            <h2 class="card-title" style="margin-bottom:2px;">An Apple Erinnerungen senden</h2>
+            <p class="card-sub" style="margin-bottom:0;">1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.</p>
+          </div>
+          <div style="text-align:right;" class="tabular">
+            <strong style="font-size:1.15rem;">${formatChf(openTotal)}</strong>
+            <div style="font-size:0.75rem;color:var(--text-muted);">noch offen</div>
+          </div>
+        </div>
+
+        <div class="chip-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" data-action="export-reminders">
+            ✓ In Erinnerungen öffnen
+          </button>
+          <button type="button" class="btn" data-action="copy-list">Liste kopieren</button>
+          ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="share-list">Teilen</button>` : ''}
+        </div>
+
+        <div class="chip-row">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" data-action="toggle-export-prices" ${state.setup.includePricesInExport ? 'checked' : ''} />
+            Richtpreise mitsenden
+          </label>
+        </div>
+
+        <details>
+          <summary>Kurzbefehl einmalig einrichten (dauert ca. 1 Minute)</summary>
+          <ol class="shortcut-steps">
+            <li>Öffne auf dem iPhone, iPad oder Mac die App <strong>Kurzbefehle</strong> und tippe auf <strong>+</strong>.</li>
+            <li>Benenne den Kurzbefehl genau <strong>${escapeHtml(shortcutName)}</strong> (oder passe den Namen in den Einstellungen an).</li>
+            <li>Füge diese 3 Aktionen hinzu:
+              <ul>
+                <li><strong>Text teilen</strong>: «Kurzbefehleingabe» nach <em>Neue Zeilen</em></li>
+                <li><strong>Mit jedem Objekt wiederholen</strong> (Wiederholungs-Objekt)</li>
+                <li>Darin: <strong>Neue Erinnerung hinzufügen</strong> («Wiederholungs-Objekt») in deine Liste <em>Einkaufsliste</em></li>
+              </ul>
+            </li>
+            <li>Danach genügt ein einziger Tipp auf <strong>«In Erinnerungen öffnen»</strong>.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="card">
+        <form class="inline-form" data-action="add-custom-item">
+          <input id="custom-item-name" class="input" type="text" placeholder="Artikel ergänzen (z. B. 2 l Milch, Haushaltpapier)" />
+          <input id="custom-item-chf" class="input tabular" type="number" step="0.05" min="0" placeholder="CHF" style="max-width:90px;" />
+          <button type="submit" class="btn btn-primary btn-sm">+</button>
+        </form>
+      </div>
+
+      ${AISLES.map((aisle) => {
+        const group = items.filter((i) => i.aisle === aisle);
+        if (group.length === 0) return '';
+        return `
+          <h2 class="aisle-heading">${escapeHtml(aisle)}</h2>
+          ${group
+            .map(
+              (item) => `
+              <div class="shopping-row ${item.done ? 'done' : ''}">
+                <button type="button" class="check-circle" data-action="toggle-item" data-key="${escapeHtml(item.key)}" aria-label="${item.done ? 'Wieder offen' : 'Abhaken'}">
+                  ${item.done ? '✓' : ''}
+                </button>
+                <div class="shopping-body">
+                  <div class="shopping-name">${item.amountLabel ? `<span class="tabular">${escapeHtml(item.amountLabel)}</span> ` : ''}${escapeHtml(item.name)}</div>
+                  <div class="shopping-meta">${item.inPantry ? 'Vorrätig · ' : ''}${escapeHtml(item.sources.join(', '))}</div>
+                </div>
+                <span class="shopping-price tabular">${item.chf > 0 ? formatChf(item.chf) : '–'}</span>
+                ${
+                  item.isCustom
+                    ? `<button type="button" class="tag-remove" data-action="delete-custom-item" data-id="${escapeHtml(item.customId)}" aria-label="Artikel löschen">×</button>`
+                    : ''
+                }
+              </div>
+            `
+            )
+            .join('')}
+        `;
+      }).join('')}
+
+      ${
+        doneItems.length > 0
+          ? `<div class="card" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="font-size:0.86rem;color:var(--text-muted);">
+                Erledigt / vorrätig: <strong class="tabular">${formatChf(doneTotal)}</strong>
+              </div>
+              <button type="button" class="btn btn-sm" data-action="reset-checks">Häkchen zurücksetzen</button>
+            </div>`
+          : ''
+      }
+    `;
+  }
+
+  function renderRecipesView(state) {
+    const allRecipes = getAllRecipes();
+    const q = recipeFilter.query.trim().toLowerCase();
+
+    const filtered = allRecipes.filter((r) => {
+      if (recipeFilter.source !== 'all' && r.source !== recipeFilter.source) return false;
+      if (recipeFilter.category !== 'all' && !(r.categories || []).includes(recipeFilter.category)) return false;
+      if (recipeFilter.onlyCompatible && !isRecipeCompatibleWithAppliances(r, state.setup.appliances)) return false;
+      if (recipeFilter.onlyLeftovers && !r.isLeftover) return false;
+      if (q) {
+        const hay = `${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return `
+      <div class="page-intro">
+        <div class="section-header" style="margin-bottom:4px;">
+          <h1 style="margin:0;">Rezept-Katalog</h1>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-add-recipe">+ Eigenes Rezept</button>
+        </div>
+        <p>${allRecipes.length} kuratierte Rezepte & Links (nur Metadaten, keine Volltext-Kopien). ${filtered.length} Treffer.</p>
+      </div>
+
+      <div class="card">
+        <div class="recipe-search-bar">
+          <input id="recipe-search" class="input" type="search" placeholder="Suchen nach Gericht oder Zutat..." value="${escapeHtml(recipeFilter.query)}" data-action="recipe-search" />
+          <select class="select" style="width:auto;" data-action="recipe-source-filter">
+            <option value="all" ${recipeFilter.source === 'all' ? 'selected' : ''}>Alle Quellen</option>
+            ${SOURCES.map((s) => `<option value="${s.id}" ${recipeFilter.source === s.id ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
+          </select>
+          <select class="select" style="width:auto;" data-action="recipe-cat-filter">
+            <option value="all" ${recipeFilter.category === 'all' ? 'selected' : ''}>Alle Kategorien</option>
+            ${CATEGORIES.map((c) => `<option value="${c.id}" ${recipeFilter.category === c.id ? 'selected' : ''}>${escapeHtml(c.short)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="chip-row">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" data-action="recipe-compatible-only" ${recipeFilter.onlyCompatible ? 'checked' : ''} />
+            Nur mit meinen Küchengeräten kochbar
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" data-action="recipe-leftovers-only" ${recipeFilter.onlyLeftovers ? 'checked' : ''} />
+            ♻️ Nur Left-Over-Rezepte
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        ${filtered
+          .map((recipe) => {
+            const src = getSource(recipe.source);
+            const info = evaluateRecipeCost(
+              recipe,
+              state.planInput.portionsPerRecipe,
+              state.planInput.store,
+              state.planInput.pantry
+            );
+            const compat = isRecipeCompatibleWithAppliances(recipe, state.setup.appliances);
+            const hasDirect = recipe.linkType === 'direct' && recipe.url;
+
+            return `
+              <article class="meal-card">
+                <div class="meal-top">
+                  <div>
+                    <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
+                    <div class="meta-row">
+                      <span class="source-badge" style="background:${src.color};">${escapeHtml(src.label)}</span>
+                      <span class="pill tabular">${recipe.prepMinutes} Min.</span>
+                      ${recipe.isLeftover ? `<span class="chip chip-sm chip-ok">♻️ Reste: ${escapeHtml(recipe.leftoverBaseLabel || 'Vortag')}</span>` : ''}
+                      ${!compat ? `<span class="chip chip-sm chip-warn">Anderes Gerät nötig</span>` : ''}
+                      ${(recipe.categories || [])
+                        .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
+                        .join('')}
+                    </div>
+                  </div>
+                  <div class="meal-price tabular">
+                    <strong>${formatChf(info.buyCost)}</strong>
+                    <small>für ${state.planInput.portionsPerRecipe} Port.</small>
+                  </div>
+                </div>
+                <div style="font-size:0.79rem;color:var(--text-muted);">
+                  Zutaten-Richtwerte: ${(recipe.ingredients || []).map((i) => escapeHtml(i.name)).join(', ')}
+                </div>
+                <div class="meal-actions">
+                  <button type="button" class="btn btn-sm btn-primary" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${state.planInput.portionsPerRecipe}">
+                    Kochmodus starten
+                  </button>
+                  ${
+                    recipe.url
+                      ? `<a class="btn btn-sm btn-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
+                      : ''
+                  }
+                  <button type="button" class="btn btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}">+ In Menüplan</button>
+                  ${
+                    recipe.isCustom
+                      ? `<button type="button" class="btn btn-sm btn-danger" data-action="delete-custom-recipe" data-id="${recipe.id}">Löschen</button>`
+                      : ''
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  // ==================== MODALS ====================
+
+  function renderModal() {
+    if (!modalState) {
+      modalRoot.innerHTML = '';
+      return;
+    }
+
+    const state = getState();
+    let content = '';
+
+    if (modalState.type === 'settings') {
+      content = `
+        <div class="modal-header">
+          <h2>Einstellungen & Küche</h2>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
+        </div>
+
+        <h3 class="card-title">Verfügbare Küchengeräte</h3>
+        <p class="card-sub">Aktiviere alle Geräte, die du nutzen möchtest.</p>
+        <div class="appliance-grid">
+          ${APPLIANCES.map(
+            (a) => `
+            <button type="button" class="appliance-tile ${state.setup.appliances.includes(a.id) ? 'selected' : ''}" data-action="toggle-setup-appliance" data-id="${a.id}">
+              <strong>${state.setup.appliances.includes(a.id) ? '✓ ' : ''}${escapeHtml(a.label)}</strong>
+              <span>${escapeHtml(a.hint)}</span>
+            </button>`
+          ).join('')}
+        </div>
+
+        <div class="divider"></div>
+        <div class="field">
+          <label for="shortcut-name-input">Name des Apple Kurzbefehls</label>
+          <input id="shortcut-name-input" class="input" type="text" value="${escapeHtml(state.setup.shortcutName || DEFAULT_SHORTCUT_NAME)}" data-action="set-shortcut-name" />
+        </div>
+
+        <div class="divider"></div>
+        <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:12px;">
+          <strong style="font-size:0.86rem;">Datenschutz & Urheberrecht</strong>
+          <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);">
+            Alle Daten (Geräte, Vorräte, Menüplan, eigene Rezepte) liegen ausschliesslich lokal im Browser (localStorage). Kein Login, kein Server, kein Tracking. Rezept-Einträge verweisen per Link auf die 5 Originalquellen ohne Volltext-Kopien.
+          </p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:16px;">
+          <button type="button" class="btn btn-danger btn-sm" data-action="reset-all">Alle Daten zurücksetzen</button>
+          <button type="button" class="btn btn-primary" data-action="close-modal">Fertig</button>
+        </div>
+      `;
+    } else if (modalState.type === 'swap') {
+      const alts = getSwapAlternatives(
+        getAllRecipes(),
+        state.currentPlan,
+        modalState.entryId,
+        state.planInput,
+        state.setup.appliances,
+        10
+      );
+      content = `
+        <div class="modal-header">
+          <h2>Gericht tauschen</h2>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
+        </div>
+        <p class="card-sub">Beste Alternativen nach Kategorien, Vorräten, Geräten und Budget.</p>
+        ${
+          alts.length === 0
+            ? `<p class="muted-note">Keine weiteren unbenutzten Rezepte gefunden.</p>`
+            : alts
+                .map(({ recipe, costInfo, compatible }) => {
+                  const src = getSource(recipe.source);
+                  return `
+                    <div class="alt-item">
+                      <div class="alt-item-body">
+                        <strong>${escapeHtml(recipe.title)}</strong>
+                        <small>${escapeHtml(src.label)} · ${recipe.prepMinutes} Min. · Zukauf ${formatChf(costInfo.buyCost)}${costInfo.matchedPantry.length > 0 ? ` · ${costInfo.matchedPantry.length} Vorräte` : ''}${!compatible ? ' · anderes Gerät' : ''}</small>
+                      </div>
+                      <button type="button" class="btn btn-primary btn-sm" data-action="confirm-swap" data-entry="${modalState.entryId}" data-recipe="${recipe.id}">Wählen</button>
+                    </div>
+                  `;
+                })
+                .join('')
+        }
+      `;
+    } else if (modalState.type === 'addToPlan') {
+      const used = new Set((state.currentPlan?.entries || []).map((e) => e.recipeId));
+      const available = getAllRecipes().filter((r) => !used.has(r.id));
+      content = `
+        <div class="modal-header">
+          <h2>Gericht zum Plan hinzufügen</h2>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
+        </div>
+        ${available
+          .map((recipe) => {
+            const src = getSource(recipe.source);
+            const info = evaluateRecipeCost(recipe, state.planInput.portionsPerRecipe, state.planInput.store, state.planInput.pantry);
+            return `
+              <div class="alt-item">
+                <div class="alt-item-body">
+                  <strong>${escapeHtml(recipe.title)}</strong>
+                  <small>${escapeHtml(src.label)} · ${recipe.prepMinutes} Min. · ca. ${formatChf(info.buyCost)}</small>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}">Hinzufügen</button>
+              </div>
+            `;
+          })
+          .join('')}
+      `;
+    } else if (modalState.type === 'addRecipe') {
+      content = `
+        <div class="modal-header">
+          <h2>Eigenes Rezept / Link hinzufügen</h2>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
+        </div>
+        <form id="custom-recipe-form" data-action="submit-custom-recipe">
+          <div class="field" style="margin-bottom:10px;">
+            <label for="cr-title">Titel *</label>
+            <input id="cr-title" class="input" required placeholder="z. B. Ghackets mit Hörnli" />
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="cr-url">Rezept-URL (optional — Quelle wird automatisch erkannt)</label>
+            <input id="cr-url" class="input" type="url" placeholder="https://fooby.ch/de/rezepte/..." />
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="cr-portions">Basis-Portionen</label>
+              <input id="cr-portions" class="input tabular" type="number" min="1" max="12" value="${state.planInput.portionsPerRecipe}" />
+            </div>
+            <div class="field">
+              <label for="cr-time">Zeit (Min.)</label>
+              <input id="cr-time" class="input tabular" type="number" min="5" max="300" value="30" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="cr-ingredients">Zutaten (1 pro Zeile, z. B. «400 g Spaghetti»)</label>
+            <textarea id="cr-ingredients" class="textarea" placeholder="400 g Spaghetti&#10;200 g Hackfleisch&#10;1 Dose Pelati"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="cr-steps">Kochanleitung / Schritte für den Kochmodus (optional, 1 Schritt pro Zeile)</label>
+            <textarea id="cr-steps" class="textarea" placeholder="Wasser salzen und Pasta al dente kochen.&#10;Hackfleisch anbraten, Pelati beigeben und würzen.&#10;Alles mischen und servieren."></textarea>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Kategorien</label>
+            <div class="chip-row">
+              ${CATEGORIES.map(
+                (c) => `<label class="chip chip-sm" style="cursor:pointer;"><input type="checkbox" name="cr-cat" value="${c.id}" style="margin-right:4px;" />${escapeHtml(c.short)}</label>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label>Benötigte Geräte</label>
+            <div class="chip-row">
+              ${APPLIANCES.map(
+                (a) => `<label class="chip chip-sm" style="cursor:pointer;"><input type="checkbox" name="cr-app" value="${a.id}" ${a.id === 'kochherd' ? 'checked' : ''} style="margin-right:4px;" />${escapeHtml(a.label.split(' (')[0])}</label>`
+              ).join('')}
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:7px;font-size:0.85rem;margin-bottom:14px;cursor:pointer;">
+            <input type="checkbox" id="cr-add-now" checked />
+            Direkt in den aktuellen Menüplan aufnehmen
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn" data-action="close-modal">Abbrechen</button>
+            <button type="submit" class="btn btn-primary">Speichern</button>
+          </div>
+        </form>
+      `;
+    }
+
+    modalRoot.innerHTML = `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal" role="dialog" aria-modal="true">
+          ${content}
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const state = getState();
+    updateThemeIcon();
+    syncNav();
+
+    if (!state.setup.completed) {
+      mainEl.innerHTML = renderOnboarding(state);
+      return;
+    }
+
+    if (activeTab === 'planner') {
+      mainEl.innerHTML = renderPlannerView(state);
+    } else if (activeTab === 'plan') {
+      mainEl.innerHTML = renderPlanView(state);
+    } else if (activeTab === 'shopping') {
+      mainEl.innerHTML = renderShoppingView(state);
+    } else if (activeTab === 'recipes') {
+      mainEl.innerHTML = renderRecipesView(state);
+    }
+  }
+
+  // ==================== HELPERS ====================
+
+  function addEntryToPlan(recipeId) {
+    const state = getState();
+    const dayPool = state.planInput.days.length > 0 ? state.planInput.days : ['mo'];
+    let plan = state.currentPlan;
+    if (!plan) {
+      plan = {
+        createdAt: new Date().toISOString(),
+        store: state.planInput.store,
+        budgetChf: state.planInput.budgetChf,
+        pantryMode: state.planInput.pantryMode,
+        entries: [],
+        notices: []
+      };
+    }
+    const nextDay = dayPool[plan.entries.length % dayPool.length];
+    const nextEntries = [
+      ...plan.entries,
+      {
+        entryId: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        recipeId,
+        day: nextDay,
+        portions: state.planInput.portionsPerRecipe,
+        note: ''
+      }
+    ];
+    setState({ currentPlan: { ...plan, entries: nextEntries } });
+    showToast('Zum Menüplan hinzugefügt');
+  }
+
+  function addPantryTags(raw) {
+    const parts = String(raw || '')
+      .split(/[,;\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    const state = getState();
+    const existingLower = new Set(state.planInput.pantry.map((p) => p.toLowerCase()));
+    const additions = parts.filter((p) => !existingLower.has(p.toLowerCase()));
+    if (additions.length === 0) return;
+    setState({
+      planInput: {
+        ...state.planInput,
+        pantry: [...state.planInput.pantry, ...additions]
+      }
+    });
+    render();
+  }
+
+  function getExportPayload() {
+    const state = getState();
+    const rawItems = buildShoppingList(
+      getAllRecipes(),
+      state.currentPlan,
+      state.planInput.pantry,
+      state.customShoppingItems
+    );
+    const items = rawItems.map((item) => {
+      const override = state.checkedItems[item.key];
+      const done = override !== undefined ? Boolean(override) : item.inPantry;
+      return { ...item, done };
+    });
+    return formatShoppingListText(items, {
+      includePrices: state.setup.includePricesInExport
+    });
+  }
+
+  // ==================== EVENT DELEGATION ====================
+
+  document.addEventListener('click', async (e) => {
+    const navBtn = e.target.closest('[data-tab]');
+    if (navBtn && !navBtn.dataset.action) {
+      setTab(navBtn.dataset.tab);
+      return;
+    }
+
+    const actionEl = e.target.closest('[data-action]');
+    if (!actionEl) return;
+    const action = actionEl.dataset.action;
+    const state = getState();
+
+    if (action === 'backdrop-close') {
+      if (e.target === actionEl) closeModal();
+      return;
+    }
+
+    if (action === 'close-modal') {
+      closeModal();
+      return;
+    }
+
+    if (action === 'go-tab') {
+      setTab(actionEl.dataset.tab);
+      return;
+    }
+
+    if (action === 'toggle-setup-appliance') {
+      const id = actionEl.dataset.id;
+      const list = state.setup.appliances.includes(id)
+        ? state.setup.appliances.filter((a) => a !== id)
+        : [...state.setup.appliances, id];
+      setState({ setup: { ...state.setup, appliances: list } });
+      render();
+      if (modalState?.type === 'settings') renderModal();
+      return;
+    }
+
+    if (action === 'setup-portions') {
+      const delta = Number(actionEl.dataset.delta);
+      const next = Math.max(1, Math.min(8, state.setup.defaultPortions + delta));
+      setState({
+        setup: { ...state.setup, defaultPortions: next },
+        planInput: { ...state.planInput, portionsPerRecipe: next }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'complete-setup') {
+      setState({
+        setup: { ...state.setup, completed: true },
+        planInput: {
+          ...state.planInput,
+          store: state.setup.store,
+          portionsPerRecipe: state.setup.defaultPortions
+        }
+      });
+      showToast('Küche gespeichert — viel Spass beim Planen!');
+      setTab('planner');
+      return;
+    }
+
+    if (action === 'toggle-day') {
+      const id = actionEl.dataset.id;
+      const exists = state.planInput.days.includes(id);
+      let next = exists
+        ? state.planInput.days.filter((d) => d !== id)
+        : [...state.planInput.days, id];
+      if (next.length === 0) next = [id];
+      const ordered = WEEKDAYS.map((w) => w.id).filter((wId) => next.includes(wId));
+      setState({ planInput: { ...state.planInput, days: ordered } });
+      render();
+      return;
+    }
+
+    if (action === 'step-portions') {
+      const next = Math.max(1, Math.min(8, state.planInput.portionsPerRecipe + Number(actionEl.dataset.delta)));
+      setState({ planInput: { ...state.planInput, portionsPerRecipe: next } });
+      render();
+      return;
+    }
+
+    if (action === 'step-target') {
+      const id = actionEl.dataset.id;
+      const current = Number(state.planInput.targets[id] || 0);
+      const maxVal = Math.max(7, state.planInput.days.length * 2);
+      const next = Math.max(0, Math.min(maxVal, current + Number(actionEl.dataset.delta)));
+      setState({
+        planInput: {
+          ...state.planInput,
+          targets: { ...state.planInput.targets, [id]: next }
+        }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'reset-targets') {
+      const zeroed = {};
+      CATEGORIES.forEach((c) => (zeroed[c.id] = 0));
+      setState({ planInput: { ...state.planInput, targets: zeroed } });
+      render();
+      return;
+    }
+
+    if (action === 'quick-pantry') {
+      addPantryTags(actionEl.dataset.tag);
+      return;
+    }
+
+    if (action === 'remove-pantry') {
+      const tag = actionEl.dataset.tag;
+      setState({
+        planInput: {
+          ...state.planInput,
+          pantry: state.planInput.pantry.filter((p) => p !== tag)
+        }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'toggle-source') {
+      const id = actionEl.dataset.id;
+      const list = state.planInput.enabledSources.includes(id)
+        ? state.planInput.enabledSources.filter((s) => s !== id)
+        : [...state.planInput.enabledSources, id];
+      if (list.length === 0) return;
+      setState({ planInput: { ...state.planInput, enabledSources: list } });
+      render();
+      return;
+    }
+
+    if (action === 'generate-plan') {
+      const plan = generateMenuPlan(getAllRecipes(), state.planInput, state.setup.appliances);
+      setState({ currentPlan: plan, checkedItems: {} });
+      openNoteEntryId = null;
+      showToast('Menüplan erstellt!');
+      setTab('plan');
+      return;
+    }
+
+    if (action === 'open-swap') {
+      openModal({ type: 'swap', entryId: actionEl.dataset.entry });
+      return;
+    }
+
+    if (action === 'confirm-swap') {
+      const { entry, recipe } = actionEl.dataset;
+      const entries = state.currentPlan.entries.map((item) =>
+        item.entryId === entry ? { ...item, recipeId: recipe } : item
+      );
+      setState({ currentPlan: { ...state.currentPlan, entries, notices: [] }, checkedItems: {} });
+      closeModal();
+      showToast('Gericht getauscht & Einkaufsliste aktualisiert');
+      render();
+      return;
+    }
+
+    if (action === 'open-add-to-plan') {
+      openModal({ type: 'addToPlan' });
+      return;
+    }
+
+    if (action === 'quick-add-to-plan') {
+      addEntryToPlan(actionEl.dataset.id);
+      if (modalState?.type === 'addToPlan') closeModal();
+      render();
+      return;
+    }
+
+    if (action === 'step-entry-portions') {
+      const entryId = actionEl.dataset.entry;
+      const delta = Number(actionEl.dataset.delta);
+      const entries = state.currentPlan.entries.map((item) => {
+        if (item.entryId !== entryId) return item;
+        const nextPortions = Math.max(1, Math.min(12, item.portions + delta));
+        const keepWork =
+          state.currentPlan.workLunch !== false && !item.leftoverOfEntryId && nextPortions >= 2
+            ? 1
+            : 0;
+        return { ...item, portions: nextPortions, workLunchPortions: keepWork };
+      });
+      setState({ currentPlan: { ...state.currentPlan, entries } });
+      render();
+      return;
+    }
+
+    if (action === 'remove-entry') {
+      const entryId = actionEl.dataset.entry;
+      const entries = state.currentPlan.entries
+        .filter((item) => item.entryId !== entryId)
+        .map((item) =>
+          item.leftoverOfEntryId === entryId ? { ...item, leftoverOfEntryId: null } : item
+        );
+      setState({ currentPlan: { ...state.currentPlan, entries } });
+      showToast('Gericht entfernt');
+      render();
+      return;
+    }
+
+    if (action === 'add-leftover') {
+      const parentId = actionEl.dataset.parent;
+      const loRecipeId = actionEl.dataset.recipe;
+      const parentEntry = state.currentPlan.entries.find((e) => e.entryId === parentId);
+      if (!parentEntry) return;
+      const nextDay = getNextDayId(parentEntry.day);
+      const loPortions = Math.max(1, Math.min(4, Math.floor(parentEntry.portions / 2) || 2));
+      const newEntry = {
+        entryId: `leftover-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        recipeId: loRecipeId,
+        day: nextDay,
+        portions: loPortions,
+        note: '',
+        leftoverOfEntryId: parentId
+      };
+      setState({
+        currentPlan: {
+          ...state.currentPlan,
+          entries: [...state.currentPlan.entries, newEntry]
+        }
+      });
+      showToast(`Left-Over für ${getWeekdayLabel(nextDay)} eingeplant!`);
+      render();
+      return;
+    }
+
+    if (action === 'toggle-note') {
+      const entryId = actionEl.dataset.entry;
+      openNoteEntryId = openNoteEntryId === entryId ? null : entryId;
+      render();
+      return;
+    }
+
+    if (action === 'toggle-item') {
+      const key = actionEl.dataset.key;
+      const rawItems = buildShoppingList(
+        getAllRecipes(),
+        state.currentPlan,
+        state.planInput.pantry,
+        state.customShoppingItems
+      );
+      const item = rawItems.find((i) => i.key === key);
+      const current = state.checkedItems[key] !== undefined ? Boolean(state.checkedItems[key]) : Boolean(item?.inPantry);
+      setState({
+        checkedItems: { ...state.checkedItems, [key]: !current }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'delete-custom-item') {
+      const id = actionEl.dataset.id;
+      setState({
+        customShoppingItems: state.customShoppingItems.filter((i) => i.id !== id)
+      });
+      render();
+      return;
+    }
+
+    if (action === 'reset-checks') {
+      setState({ checkedItems: {} });
+      showToast('Häkchen zurückgesetzt');
+      render();
+      return;
+    }
+
+    if (action === 'export-reminders') {
+      const text = getExportPayload();
+      if (!text) {
+        showToast('Keine offenen Artikel zum Exportieren');
+        return;
+      }
+      await copyToClipboard(text);
+      const url = buildAppleShortcutUrl(text, state.setup.shortcutName || DEFAULT_SHORTCUT_NAME);
+      showToast('Liste kopiert & Kurzbefehl wird geöffnet...');
+      window.location.href = url;
+      return;
+    }
+
+    if (action === 'copy-list') {
+      const text = getExportPayload();
+      if (!text) {
+        showToast('Keine offenen Artikel');
+        return;
+      }
+      const ok = await copyToClipboard(text);
+      showToast(ok ? 'Einkaufsliste kopiert!' : 'Kopieren fehlgeschlagen');
+      return;
+    }
+
+    if (action === 'share-list') {
+      const text = getExportPayload();
+      if (!text) {
+        showToast('Keine offenen Artikel');
+        return;
+      }
+      const ok = await shareShoppingList(text);
+      if (!ok) {
+        await copyToClipboard(text);
+        showToast('Teilen nicht verfügbar — Liste kopiert');
+      }
+      return;
+    }
+
+    if (action === 'open-add-recipe') {
+      openModal({ type: 'addRecipe' });
+      return;
+    }
+
+    if (action === 'start-cook-mode') {
+      const recipe = getAllRecipes().find((r) => r.id === actionEl.dataset.recipe);
+      if (!recipe) return;
+      cookMode.open(recipe, Number(actionEl.dataset.portions || state.planInput.portionsPerRecipe));
+      return;
+    }
+
+    if (action === 'delete-custom-recipe') {
+      const id = actionEl.dataset.id;
+      const customRecipes = state.customRecipes.filter((r) => r.id !== id);
+      const entries = state.currentPlan
+        ? state.currentPlan.entries.filter((e) => e.recipeId !== id)
+        : [];
+      setState({
+        customRecipes,
+        currentPlan: state.currentPlan ? { ...state.currentPlan, entries } : null
+      });
+      showToast('Eigenes Rezept gelöscht');
+      render();
+      return;
+    }
+
+    if (action === 'reset-all') {
+      if (confirm('Wirklich alle gespeicherten Daten (Geräte, Vorräte, Plan, eigene Rezepte) löschen?')) {
+        resetAll();
+        closeModal();
+        activeTab = 'planner';
+        showToast('Daten zurückgesetzt');
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    const action = el.dataset.action;
+    if (!action) return;
+    const state = getState();
+
+    if (action === 'setup-store') {
+      setState({
+        setup: { ...state.setup, store: el.value },
+        planInput: { ...state.planInput, store: el.value }
+      });
+      return;
+    }
+
+    if (action === 'set-store') {
+      const nextStore = el.value;
+      setState({
+        planInput: { ...state.planInput, store: nextStore },
+        currentPlan: state.currentPlan ? { ...state.currentPlan, store: nextStore } : null
+      });
+      render();
+      return;
+    }
+
+    if (action === 'set-budget') {
+      const val = Math.max(0, Number(el.value || 0));
+      setState({
+        planInput: { ...state.planInput, budgetChf: val },
+        currentPlan: state.currentPlan ? { ...state.currentPlan, budgetChf: val } : null
+      });
+      return;
+    }
+
+    if (action === 'toggle-pantry-mode') {
+      setState({ planInput: { ...state.planInput, pantryMode: el.checked } });
+      return;
+    }
+
+    if (action === 'toggle-leftovers') {
+      setState({ planInput: { ...state.planInput, includeLeftovers: el.checked } });
+      return;
+    }
+
+    if (action === 'toggle-work-lunch') {
+      const enabled = el.checked;
+      const nextEntries = state.currentPlan
+        ? state.currentPlan.entries.map((item) =>
+            item.leftoverOfEntryId
+              ? item
+              : {
+                  ...item,
+                  workLunchPortions: enabled && item.portions >= 2 ? 1 : 0
+                }
+          )
+        : null;
+      setState({
+        planInput: { ...state.planInput, workLunch: enabled },
+        currentPlan: state.currentPlan
+          ? { ...state.currentPlan, workLunch: enabled, entries: nextEntries }
+          : null
+      });
+      render();
+      return;
+    }
+
+    if (action === 'change-entry-day') {
+      const entryId = el.dataset.entry;
+      const entries = state.currentPlan.entries.map((item) =>
+        item.entryId === entryId ? { ...item, day: el.value } : item
+      );
+      setState({ currentPlan: { ...state.currentPlan, entries } });
+      render();
+      return;
+    }
+
+    if (action === 'toggle-export-prices') {
+      setState({ setup: { ...state.setup, includePricesInExport: el.checked } });
+      return;
+    }
+
+    if (action === 'set-shortcut-name') {
+      setState({ setup: { ...state.setup, shortcutName: el.value.trim() || DEFAULT_SHORTCUT_NAME } });
+      return;
+    }
+
+    if (action === 'recipe-source-filter') {
+      recipeFilter.source = el.value;
+      render();
+      return;
+    }
+
+    if (action === 'recipe-cat-filter') {
+      recipeFilter.category = el.value;
+      render();
+      return;
+    }
+
+    if (action === 'recipe-compatible-only') {
+      recipeFilter.onlyCompatible = el.checked;
+      render();
+      return;
+    }
+
+    if (action === 'recipe-leftovers-only') {
+      recipeFilter.onlyLeftovers = el.checked;
+      render();
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    const action = el.dataset.action;
+    if (!action) return;
+    const state = getState();
+
+    if (action === 'edit-note') {
+      const entryId = el.dataset.entry;
+      const entries = state.currentPlan.entries.map((item) =>
+        item.entryId === entryId ? { ...item, note: el.value } : item
+      );
+      setState({ currentPlan: { ...state.currentPlan, entries } });
+      return;
+    }
+
+    if (action === 'recipe-search') {
+      recipeFilter.query = el.value;
+      const pos = el.selectionStart;
+      render();
+      const ref = document.getElementById('recipe-search');
+      if (ref) {
+        ref.focus();
+        if (pos !== null) ref.setSelectionRange(pos, pos);
+      }
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    const action = form.dataset.action;
+    if (!action) return;
+    e.preventDefault();
+    const state = getState();
+
+    if (action === 'add-pantry-form') {
+      const input = document.getElementById('pantry-input');
+      if (input && input.value.trim()) {
+        addPantryTags(input.value);
+      }
+      return;
+    }
+
+    if (action === 'add-custom-item') {
+      const nameInput = document.getElementById('custom-item-name');
+      const chfInput = document.getElementById('custom-item-chf');
+      const name = (nameInput?.value || '').trim();
+      if (!name) return;
+      const item = {
+        id: `ci-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        amount: 0,
+        unit: '',
+        aisle: 'Sonstiges',
+        chf: Number(chfInput?.value || 0)
+      };
+      setState({
+        customShoppingItems: [...state.customShoppingItems, item]
+      });
+      render();
+      return;
+    }
+
+    if (action === 'submit-custom-recipe') {
+      const title = document.getElementById('cr-title').value.trim();
+      if (!title) return;
+      const url = document.getElementById('cr-url').value.trim();
+      const basePortions = Math.max(1, Number(document.getElementById('cr-portions').value || 2));
+      const prepMinutes = Math.max(5, Number(document.getElementById('cr-time').value || 30));
+      const ingText = document.getElementById('cr-ingredients').value;
+      const stepsText = document.getElementById('cr-steps')?.value || '';
+      const steps = parseStepLines(stepsText);
+      const categories = Array.from(form.querySelectorAll('input[name="cr-cat"]:checked')).map((i) => i.value);
+      const appliances = Array.from(form.querySelectorAll('input[name="cr-app"]:checked')).map((i) => i.value);
+      const addNow = document.getElementById('cr-add-now').checked;
+      const source = url ? detectSourceFromUrl(url) : 'custom';
+
+      const newRecipe = {
+        id: `custom-${Date.now()}`,
+        title,
+        source,
+        url,
+        linkType: url ? 'direct' : 'source',
+        prepMinutes,
+        basePortions,
+        categories,
+        appliances: appliances.length > 0 ? appliances : ['kochherd'],
+        ingredients: parseIngredientLines(ingText),
+        steps,
+        isCustom: true
+      };
+
+      const nextRecipeSteps =
+        steps.length > 0
+          ? { ...(state.recipeSteps || {}), [newRecipe.id]: steps }
+          : state.recipeSteps || {};
+      setState({ customRecipes: [newRecipe, ...state.customRecipes], recipeSteps: nextRecipeSteps });
+      if (addNow) addEntryToPlan(newRecipe.id);
+      closeModal();
+      showToast('Eigenes Rezept gespeichert');
+      setTab(addNow ? 'plan' : 'recipes');
+    }
+  });
+
+  // Header Buttons
+  document.getElementById('brand-btn').addEventListener('click', () => setTab('planner'));
+  document.getElementById('settings-btn').addEventListener('click', () => openModal({ type: 'settings' }));
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    toggleTheme();
+    updateThemeIcon();
+  });
+
+  return { render };
+}

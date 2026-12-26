@@ -1,0 +1,73 @@
+import { CATALOG } from './data/catalog.js';
+import { loadState, saveState, clearAllState } from './storage.js';
+import { createUI } from './ui.js';
+
+let state = loadState();
+
+function resolveTheme() {
+  if (state.theme === 'light' || state.theme === 'dark') {
+    return state.theme;
+  }
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', resolveTheme());
+}
+
+function toggleTheme() {
+  const next = resolveTheme() === 'dark' ? 'light' : 'dark';
+  state = { ...state, theme: next };
+  saveState(state);
+  applyTheme();
+}
+
+function getState() {
+  return state;
+}
+
+function setState(patch) {
+  state = { ...state, ...patch };
+  saveState(state);
+}
+
+function getAllRecipes() {
+  return [...state.customRecipes, ...CATALOG];
+}
+
+function resetAll() {
+  state = clearAllState();
+  applyTheme();
+}
+
+applyTheme();
+
+const ui = createUI({
+  getState,
+  setState,
+  getAllRecipes,
+  resetAll,
+  toggleTheme,
+  getTheme: resolveTheme
+});
+
+ui.render();
+
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (!state.theme) {
+      applyTheme();
+      ui.render();
+    }
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Offline-Cache optional beim direkten Öffnen via file://
+    });
+  });
+}

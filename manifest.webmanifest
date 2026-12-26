@@ -1,0 +1,31 @@
+{
+  "name": "Menüplan Schweiz",
+  "short_name": "Menüplan",
+  "description": "Schlanker, lokaler Menüplaner für die Schweiz mit CHF-Budget, Vorrats-Abgleich, Küchengeräte-Filter und Apple-Erinnerungen-Export.",
+  "lang": "de-CH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fefdfc",
+  "theme_color": "#e34432",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
