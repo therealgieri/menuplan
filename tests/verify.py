@@ -78,6 +78,8 @@ for (const r of CATALOG) {
   assert(sourceIds.has(r.source), 'Unbekannte Quelle: ' + r.source + ' in ' + r.id);
   usedSources.add(r.source);
   assert(typeof r.url === 'string' && r.url.startsWith('https://'), 'Ungültige URL in ' + r.id);
+  assert(r.linkType === 'direct', 'Kein direkter Rezept-Link in ' + r.id);
+  assert(detectSourceFromUrl(r.url) === r.source, 'URL passt nicht zur Quelle in ' + r.id + ': ' + r.url);
   assert(r.ingredients && r.ingredients.length >= 2, 'Zu wenige Zutaten in ' + r.id);
   for (const c of r.categories) assert(catIds.has(c), 'Unbekannte Kategorie ' + c + ' in ' + r.id);
   for (const a of r.appliances) assert(appIds.has(a), 'Unbekanntes Gerät ' + a + ' in ' + r.id);
@@ -87,18 +89,91 @@ for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'miche
   assert(usedSources.has(needed), 'Quelle fehlt im Katalog: ' + needed);
 }
 
-// Test: Planer mit Montag/Donnerstag = 2 Hauptgerichte (ohne Anzahl-Gerichte-Feld) + 1 Portion Arbeit
+// Test: Planer mit Standard-Wochenschema (Mo/Do kochen & essen, Di/Fr Arbeit Reste)
 const plan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: false }, ['kochherd', 'backofen', 'stabmixer']);
 assert(plan.entries.length === 2, 'Plan ohne Leftovers enthält exakt 2 Hauptgerichte (1 pro Kochtag)');
 assert(plan.entries.every(e => e.day === 'mo' || e.day === 'do'), 'Alle Tage sind Mo oder Do');
 assert(plan.entries.every(e => e.workLunchPortions === 1), 'Jedes Hauptgericht reserviert 1 Portion für die Arbeit');
+assert(plan.entries.every(e => e.portions === 3 && e.homePortions === 2), 'Standard: 2 Port. Essen + 1 Port. Arbeit = 3 Port.');
 assert(new Set(plan.entries.map(e => e.recipeId)).size === 2, 'Keine doppelten Rezepte');
 
-// Test: workLunch aus oder nur 1 Portion => 0 Arbeits-Portionen
-const singlePortionPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: false, portionsPerRecipe: 1 }, ['kochherd', 'backofen', 'stabmixer']);
-assert(singlePortionPlan.entries.every(e => e.workLunchPortions === 0), 'Bei 1 Portion bleibt keine Extra-Portion für die Arbeit');
-const noWorkPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: false, workLunch: false }, ['kochherd', 'backofen', 'stabmixer']);
-assert(noWorkPlan.entries.every(e => e.workLunchPortions === 0), 'Ohne Work-Lunch-Toggle sind 0 Portionen reserviert');
+// Test: Dienstag Abend vorkochen für Mittwoch & Donnerstag (inkl. Reste zur Arbeit)
+const tuePrepSchedule = {
+  mo: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  di: { cook: true,  eat: false, workLeftover: false, prepForNextDays: false },
+  mi: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  do: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+};
+const tueSessions = computeCookingSessions(tuePrepSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
+assert(tueSessions.sessions.length === 1, 'Genau 1 Kochsession am Dienstag');
+assert(tueSessions.sessions[0].cookDay === 'di', 'Kochtag ist Dienstag');
+assert(tueSessions.sessions[0].isPrepAhead === true, 'Dienstag wird automatisch als Vorkoch-Abend erkannt');
+assert(tueSessions.sessions[0].eatDays.join(',') === 'mi,do', 'Dienstag versorgt Essen an Mi & Do');
+assert(tueSessions.sessions[0].workDays.join(',') === 'mi,do', 'Dienstag versorgt Arbeits-Reste an Mi & Do');
+assert(tueSessions.sessions[0].homePortions === 4 && tueSessions.sessions[0].workPortions === 2 && tueSessions.sessions[0].totalPortions === 6, 'Portionen: 4 Essen + 2 Arbeit = 6 Portionen');
+assert(tueSessions.unassignedEatDays.length === 0 && tueSessions.unassignedWorkDays.length === 0, 'Keine unzugeordneten Tage');
+
+const tuePrepPlan = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  includeLeftovers: false,
+  weekSchedule: tuePrepSchedule,
+  portionsPerMeal: 2,
+  workPortionsPerDay: 1
+}, ['kochherd', 'backofen', 'stabmixer']);
+assert(tuePrepPlan.entries.length === 1, 'Dienstag-Vorkoch-Plan enthält 1 Hauptgericht');
+assert(tuePrepPlan.entries[0].day === 'di' && tuePrepPlan.entries[0].prepForNextDays === true, 'Eintrag ist als Di-Abend-Vorkochen markiert');
+assert(tuePrepPlan.entries[0].portions === 6 && tuePrepPlan.entries[0].workLunchPortions === 2, 'Eintrag skaliert auf 6 Portionen (2 davon Arbeit)');
+
+// Test: Montag kocht für Mo+Di, Dienstag Abend kocht explizit vor (prepForNextDays=true) für Mi+Do
+const overlapPrepSchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false },
+  di: { cook: true,  eat: true,  workLeftover: true,  prepForNextDays: true  },
+  mi: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  do: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+};
+const overlapSessions = computeCookingSessions(overlapPrepSchedule, { portionsPerMeal: 1, workPortionsPerDay: 1 });
+assert(overlapSessions.sessions.length === 2, '2 Kochsessions (Mo & Di Abend)');
+assert(overlapSessions.sessions[0].eatDays.join(',') === 'mo,di' && overlapSessions.sessions[0].workDays.join(',') === 'di', 'Montag versorgt Mo+Di Essen und Di Arbeit');
+assert(overlapSessions.sessions[1].isPrepAhead === true && overlapSessions.sessions[1].eatDays.join(',') === 'mi,do' && overlapSessions.sessions[1].workDays.join(',') === 'mi,do', 'Dienstag Abend versorgt Mi+Do Essen und Mi+Do Arbeit');
+
+// Test: Sonntag Abend kochen versorgt Montag & Dienstag (Wochenübergang)
+const sunPrepSchedule = {
+  mo: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  di: { cook: false, eat: true,  workLeftover: true,  prepForNextDays: false },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  do: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: true,  eat: false, workLeftover: false, prepForNextDays: false }
+};
+const sunSessions = computeCookingSessions(sunPrepSchedule, { portionsPerMeal: 1, workPortionsPerDay: 1 });
+assert(sunSessions.sessions.length === 1 && sunSessions.sessions[0].cookDay === 'so', 'Sonntag ist Kochtag');
+assert(sunSessions.sessions[0].eatDays.join(',') === 'mo,di' && sunSessions.sessions[0].workDays.join(',') === 'mo,di', 'Sonntag versorgt Mo & Di');
+
+// Test: Unzugeordnete Tage werden erkannt (z. B. Mo Essen bei nur Di Kochen)
+const unassignedSchedule = {
+  mo: { cook: false, eat: true,  workLeftover: false, prepForNextDays: false },
+  di: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  do: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+};
+const unassignedRes = computeCookingSessions(unassignedSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
+assert(unassignedRes.unassignedEatDays.join(',') === 'mo', 'Montag ohne vorherigen Kochtag wird als unzugeordnet gemeldet');
+
+// Test: Legacy-Eingaben ohne weekSchedule (Abwärtskompatibilität)
+const legacySingle = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 1, workLunch: true }, ['kochherd', 'backofen', 'stabmixer']);
+assert(legacySingle.entries.every(e => e.workLunchPortions === 0), 'Legacy: Bei 1 Portion bleibt keine Extra-Portion für die Arbeit');
+const legacyNoWork = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 4, workLunch: false }, ['kochherd', 'backofen', 'stabmixer']);
+assert(legacyNoWork.entries.every(e => e.workLunchPortions === 0 && e.portions === 4), 'Legacy: Ohne Work-Lunch-Toggle sind 0 Portionen reserviert');
 
 // Test: Left-Over-Verknüpfung (Risotto -> Arancini) & keine doppelten Basis-Zutaten
 const risotto = CATALOG.find(r => r.id === 'michelin-dinkelrisotto-baerlauch');
@@ -148,9 +223,9 @@ assert(shortcutUrl.startsWith('shortcuts://run-shortcut?name='), 'Kurzbefehl-URL
 // Test: URL Quellenerkennung & Zutaten-Parser
 assert(detectSourceFromUrl('https://www.swissmilk.ch/de/rezepte-kochideen/') === 'swissmilk', 'Erkennt swissmilk');
 assert(detectSourceFromUrl('https://fooby.ch/de/rezepte/14870/kuerbis-spinat-lasagne') === 'fooby', 'Erkennt fooby');
-assert(detectSourceFromUrl('https://meintiptopf.ch/rezepte/carbonara') === 'meintiptopf', 'Erkennt meintiptopf');
-assert(detectSourceFromUrl('https://www.gaultmillau.ch/rezepte/hackbraten-mit-stock') === 'gaultmillau', 'Erkennt gaultmillau');
-assert(detectSourceFromUrl('https://guide.michelin.com/ch/de/tags/Rezepte') === 'michelin', 'Erkennt michelin');
+assert(detectSourceFromUrl('https://meintiptopf.ch/rezepte/317') === 'meintiptopf', 'Erkennt meintiptopf');
+assert(detectSourceFromUrl('https://www.gaultmillau.ch/rezepte/hackbraten-mit-stock-122677') === 'gaultmillau', 'Erkennt gaultmillau');
+assert(detectSourceFromUrl('https://guide.michelin.com/de/de/article/dining-in/rezept-dinkelrisotto-baerlauch-confiertes-eigelb') === 'michelin', 'Erkennt michelin');
 
 const parsed = parseIngredientLines('400 g Spaghetti\n2 Stk. Eier\n2 dl Rahm');
 assert(parsed.length === 3 && parsed[0].amount === 400 && parsed[0].unit === 'g', 'Zutaten-Parser funktioniert');

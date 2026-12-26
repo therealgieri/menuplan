@@ -1631,3 +1631,194 @@ body.cook-mode-open {
   max-width: 700px;
   margin: 14px auto 0;
 }
+
+/* ===== Wochenplan-Matrix (Kochen / Essen / Reste Arbeit) ===== */
+.week-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.week-matrix-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.week-matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.week-matrix-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.week-matrix-label strong {
+  font-weight: 600;
+}
+
+.week-matrix-label small {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 450;
+}
+
+.week-matrix .day-chips {
+  gap: 6px;
+}
+
+.week-matrix .day-chip {
+  padding: 11px 0;
+  border-radius: var(--rounded-md);
+  font-size: 0.86rem;
+}
+
+.day-chip-cook.selected {
+  background: var(--tint-mint);
+  color: var(--tag-sage-ink);
+  font-weight: 700;
+}
+
+.day-chip-eat.selected {
+  background: var(--tint-peach);
+  color: var(--accent-coral);
+  font-weight: 700;
+}
+
+.day-chip-work.selected {
+  background: var(--tint-butter);
+  color: var(--accent-orange);
+  font-weight: 700;
+}
+
+/* Live-Vorschau der Kochsessions (inkl. Vorkochen am Vorabend) */
+.cook-plan-preview {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--rounded-md);
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cook-plan-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.cook-session-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+}
+
+.cook-session-row.prep-ahead {
+  background: color-mix(in srgb, var(--tint-mint) 55%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent-teal) 40%, var(--hairline-soft));
+}
+
+.cook-session-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cook-session-info strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cook-session-info small {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.cook-session-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prep-toggle-btn {
+  border: 1px solid var(--hairline-soft);
+  background: var(--surface-idle);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.prep-toggle-btn:hover {
+  background: var(--fill-subtle);
+  color: var(--ink);
+}
+
+.prep-toggle-btn.selected {
+  background: var(--tint-mint);
+  border-color: transparent;
+  color: var(--tag-sage-ink);
+}
+
+/* Menüplan-Karten: Badges für Vorkochen / Essen / Arbeit */
+.meal-schedule-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.meal-schedule-badges .work-lunch-chip,
+.meal-schedule-badges .leftover-chip,
+.prep-ahead-chip,
+.eat-days-chip {
+  margin-bottom: 0;
+  margin-right: 0;
+}
+
+.prep-ahead-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--rounded-xs);
+  background: var(--tint-mint);
+  color: var(--tag-sage-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.eat-days-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--rounded-xs);
+  background: var(--tint-peach);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+}

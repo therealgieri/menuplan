@@ -53,14 +53,14 @@ export const SOURCES = [
     id: 'swissmilk',
     label: 'Swissmilk',
     domain: 'swissmilk.ch',
-    homeUrl: 'https://www.swissmilk.ch/de/rezepte-kochideen/rezepte/',
+    homeUrl: 'https://www.swissmilk.ch/de/rezepte-kochideen/',
     color: '#2d7a4f'
   },
   {
     id: 'fooby',
     label: 'Fooby',
     domain: 'fooby.ch',
-    homeUrl: 'https://fooby.ch/de/rezepte/',
+    homeUrl: 'https://fooby.ch/de/rezepte.html',
     color: '#c95c2d'
   },
   {
@@ -81,7 +81,7 @@ export const SOURCES = [
     id: 'michelin',
     label: 'Guide MICHELIN',
     domain: 'guide.michelin.com',
-    homeUrl: 'https://guide.michelin.com/ch/de/tags/Rezepte',
+    homeUrl: 'https://guide.michelin.com/ch/de/articles/dining-in',
     color: '#a3242b'
   },
   {
@@ -127,6 +127,16 @@ export const PANTRY_SUGGESTIONS = [
 
 export const DEFAULT_SHORTCUT_NAME = 'Einkaufsliste Erinnerungen';
 
+export const DEFAULT_WEEK_SCHEDULE = {
+  mo: { cook: true, eat: true, workLeftover: false, prepForNextDays: false },
+  di: { cook: false, eat: false, workLeftover: true, prepForNextDays: false },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  do: { cook: true, eat: true, workLeftover: false, prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: true, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+};
+
 export const DEFAULT_SETUP = {
   completed: false,
   appliances: ['kochherd', 'backofen', 'stabmixer'],
@@ -138,7 +148,10 @@ export const DEFAULT_SETUP = {
 
 export const DEFAULT_PLAN_INPUT = {
   days: ['mo', 'do'],
-  portionsPerRecipe: 4,
+  weekSchedule: DEFAULT_WEEK_SCHEDULE,
+  portionsPerMeal: 2,
+  workPortionsPerDay: 1,
+  portionsPerRecipe: 3,
   workLunch: true,
   includeLeftovers: true,
   budgetChf: 75,

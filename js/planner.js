@@ -68,6 +68,163 @@ export function getNextDayId(dayId) {
   return order[(idx + 1) % order.length];
 }
 
+/**
+ * Normalisiert ein Wochenschema (Mo-So mit kochen, essen, arbeit-reste, abends vorkochen).
+ * Unterstützt auch Legacy-Eingaben ohne weekSchedule (nur days + workLunch).
+ */
+export function resolveWeekSchedule(planInput = {}) {
+  const order = WEEKDAYS.map((w) => w.id);
+  const schedule = {};
+  for (const id of order) {
+    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false };
+  }
+
+  if (planInput.weekSchedule && typeof planInput.weekSchedule === 'object') {
+    for (const id of order) {
+      const dayCfg = planInput.weekSchedule[id] || {};
+      schedule[id] = {
+        cook: Boolean(dayCfg.cook),
+        eat: Boolean(dayCfg.eat),
+        workLeftover: Boolean(dayCfg.workLeftover),
+        prepForNextDays: Boolean(dayCfg.prepForNextDays)
+      };
+    }
+    return schedule;
+  }
+
+  const days = Array.isArray(planInput.days) && planInput.days.length > 0 ? planInput.days : ['mo', 'do'];
+  const legacyPortions = Math.max(1, Number(planInput.portionsPerRecipe || 4));
+  const workLunch = planInput.workLunch !== false && legacyPortions >= 2;
+  for (const d of days) {
+    if (!schedule[d]) continue;
+    schedule[d].cook = true;
+    schedule[d].eat = true;
+    if (workLunch) {
+      const next = getNextDayId(d);
+      schedule[next].workLeftover = true;
+    }
+  }
+  return schedule;
+}
+
+/**
+ * Ordnet alle markierten Essens- und Arbeits-Reste-Tage den jeweiligen Kochtagen zu
+ * und berechnet Portionen je Kochsession (inkl. abends Vorkochen für Folgetage,
+ * z. B. Dienstag Abend für Mittwoch & Donnerstag, oder Sonntag für Montag & Dienstag).
+ */
+export function computeCookingSessions(weekSchedule, options = {}) {
+  const order = WEEKDAYS.map((w) => w.id);
+  const schedule = resolveWeekSchedule({ weekSchedule });
+  const portionsPerMeal = Math.max(1, Math.min(8, Number(options.portionsPerMeal || 2)));
+  const workPortionsPerDay = Math.max(1, Math.min(4, Number(options.workPortionsPerDay || 1)));
+
+  const sessions = order
+    .map((id, idx) => ({ id, idx, cfg: schedule[id] }))
+    .filter((item) => item.cfg.cook)
+    .map(({ id, idx, cfg }) => ({
+      cookDay: id,
+      cookDayIndex: idx,
+      explicitPrepAhead: Boolean(cfg.prepForNextDays),
+      isPrepAhead: Boolean(cfg.prepForNextDays) || !cfg.eat,
+      eatDays: [],
+      workDays: [],
+      homePortions: 0,
+      workPortions: 0,
+      totalPortions: 0,
+      usedFallbackPortions: false
+    }));
+
+  const findSupplyingSession = (targetIdx, { allowSameDay = true, maxWrapDist = 3 } = {}) => {
+    if (sessions.length === 0) return null;
+
+    if (allowSameDay) {
+      const sameDay = sessions.find((s) => s.cookDayIndex === targetIdx && !s.explicitPrepAhead);
+      if (sameDay) return sameDay;
+    }
+
+    // Letzter Kochtag strikt vor targetIdx innerhalb derselben Woche
+    let bestEarlier = null;
+    for (const s of sessions) {
+      if (s.cookDayIndex < targetIdx) {
+        bestEarlier = s;
+      }
+    }
+    if (bestEarlier) return bestEarlier;
+
+    // Wochenübergang (z. B. Sonntag Abend kochen für Montag & Dienstag) innerhalb maxWrapDist Tagen
+    const last = sessions[sessions.length - 1];
+    const dist = (targetIdx - last.cookDayIndex + 7) % 7;
+    if (dist > 0 && dist <= maxWrapDist) {
+      return last;
+    }
+
+    return null;
+  };
+
+  const unassignedEatDays = [];
+  const unassignedWorkDays = [];
+
+  for (let idx = 0; idx < order.length; idx++) {
+    const id = order[idx];
+    const cfg = schedule[id];
+
+    if (cfg.eat) {
+      const supplier = findSupplyingSession(idx, { allowSameDay: true, maxWrapDist: 3 });
+      if (supplier) {
+        supplier.eatDays.push(id);
+      } else {
+        unassignedEatDays.push(id);
+      }
+    }
+
+    if (cfg.workLeftover) {
+      let supplier = findSupplyingSession(idx, { allowSameDay: false, maxWrapDist: 3 });
+      // Fallback: falls kein früherer Kochtag existiert, aber am selben Tag gekocht wird
+      if (!supplier) {
+        supplier = sessions.find((s) => s.cookDayIndex === idx && !s.explicitPrepAhead) || null;
+      }
+      if (supplier) {
+        supplier.workDays.push(id);
+      } else {
+        unassignedWorkDays.push(id);
+      }
+    }
+  }
+
+  let totalHomePortions = 0;
+  let totalWorkPortions = 0;
+  let totalPortions = 0;
+
+  for (const s of sessions) {
+    s.homePortions = s.eatDays.length * portionsPerMeal;
+    s.workPortions = s.workDays.length * workPortionsPerDay;
+    if (s.homePortions + s.workPortions > 0) {
+      s.totalPortions = s.homePortions + s.workPortions;
+      s.usedFallbackPortions = false;
+    } else {
+      s.totalPortions = portionsPerMeal;
+      s.usedFallbackPortions = true;
+    }
+    s.isPrepAhead =
+      s.explicitPrepAhead ||
+      (!schedule[s.cookDay].eat && (s.eatDays.length > 0 || s.workDays.length > 0));
+
+    totalHomePortions += s.homePortions;
+    totalWorkPortions += s.workPortions;
+    totalPortions += s.totalPortions;
+  }
+
+  return {
+    sessions,
+    cookDays: sessions.map((s) => s.cookDay),
+    unassignedEatDays,
+    unassignedWorkDays,
+    totalHomePortions,
+    totalWorkPortions,
+    totalPortions
+  };
+}
+
 export function getLeftoverSuggestionsForRecipe(allRecipes, recipeId) {
   return allRecipes.filter(
     (r) => r.isLeftover && Array.isArray(r.leftoverFromIds) && r.leftoverFromIds.includes(recipeId)
@@ -211,18 +368,53 @@ function scoreCandidate({
 
 /**
  * Erstellt einen intelligenten Menüplan (rein regelbasiert, lokal, CHF 0).
- * 1 Hauptgericht pro gewähltem Kochtag; optional passende Left-Over-Rezepte für den Folgetag.
+ * 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Reste-Zuordnung
+ * (auch Vorkochen am Vorabend, z. B. Di Abend für Mi & Do).
  */
 export function generateMenuPlan(allRecipes, planInput, appliances) {
-  const activeDays =
-    planInput.days && planInput.days.length > 0 ? [...planInput.days] : ['mo', 'do'];
-  const count = activeDays.length;
-  const portions = Math.max(1, Math.min(8, Number(planInput.portionsPerRecipe || 4)));
+  const hasExplicitSchedule = Boolean(planInput.weekSchedule && typeof planInput.weekSchedule === 'object');
+  const schedule = resolveWeekSchedule(planInput);
+  const legacyPortions = Math.max(1, Math.min(20, Number(planInput.portionsPerRecipe || 4)));
+  const legacyWorkLunch = planInput.workLunch !== false && legacyPortions >= 2;
+  const portionsPerMeal = hasExplicitSchedule
+    ? Math.max(1, Math.min(8, Number(planInput.portionsPerMeal || 2)))
+    : Math.max(1, legacyPortions - (legacyWorkLunch ? 1 : 0));
+  const workPortionsPerDay = hasExplicitSchedule
+    ? Math.max(1, Math.min(4, Number(planInput.workPortionsPerDay || 1)))
+    : 1;
+
+  const sessionSummary = computeCookingSessions(schedule, {
+    portionsPerMeal,
+    workPortionsPerDay
+  });
+
+  const notices = [];
+  let sessions = sessionSummary.sessions;
+
+  if (sessions.length === 0) {
+    sessions = [
+      {
+        cookDay: 'mo',
+        cookDayIndex: 0,
+        explicitPrepAhead: false,
+        isPrepAhead: false,
+        eatDays: ['mo'],
+        workDays: [],
+        homePortions: portionsPerMeal,
+        workPortions: 0,
+        totalPortions: portionsPerMeal,
+        usedFallbackPortions: true
+      }
+    ];
+    notices.push('Kein Kochtag markiert — es wurde automatisch Montag als Kochtag gewählt.');
+  }
+
+  const count = sessions.length;
   const budget = Math.max(0, Number(planInput.budgetChf || 0));
   const storeId = planInput.store || 'migros';
   const pantryTags = planInput.pantry || [];
   const pantryMode = Boolean(planInput.pantryMode);
-  const workLunch = planInput.workLunch !== false;
+  const workLunch = sessionSummary.totalWorkPortions > 0;
   const includeLeftovers = planInput.includeLeftovers !== false;
   const targets = planInput.targets || {};
   const enabledSources = new Set(
@@ -230,8 +422,6 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
       ? planInput.enabledSources
       : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
   );
-
-  const notices = [];
 
   // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte)
   let pool = allRecipes.filter((r) => !r.isLeftover && enabledSources.has(r.source));
@@ -260,9 +450,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
   const sourceCounts = {};
   let spentSoFar = 0;
 
-  // Greedy-Auswahl mit mehrdimensionalem Scoring
+  // Greedy-Auswahl mit mehrdimensionalem Scoring (skaliert pro Kochsession-Portionenzahl)
   const maxSlots = Math.min(count, pool.length);
   for (let slot = 0; slot < maxSlots; slot++) {
+    const slotPortions = sessions[slot].totalPortions;
     const remainingBudget = budget - spentSoFar;
     const remainingSlots = maxSlots - slot;
     let best = null;
@@ -278,7 +469,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         storeId,
         pantryTags,
         pantryMode,
-        portionsPerRecipe: portions,
+        portionsPerRecipe: slotPortions,
         sourceCounts
       });
       // Bonus für Hauptgerichte mit passendem Left-Over-Rezept
@@ -300,13 +491,14 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
   // 2. Durchgang: Wenn über Budget, versuche teures Gericht gegen günstigeres zu tauschen
   if (budget > 0 && spentSoFar > budget) {
     for (let i = 0; i < chosen.length && spentSoFar > budget; i++) {
+      const slotPortions = sessions[i].totalPortions;
       const current = chosen[i];
-      const currentCost = evaluateRecipeCost(current, portions, storeId, pantryTags).buyCost;
+      const currentCost = evaluateRecipeCost(current, slotPortions, storeId, pantryTags).buyCost;
       let betterSwap = null;
 
       for (const candidate of pool) {
         if (chosenIds.has(candidate.id)) continue;
-        const candCost = evaluateRecipeCost(candidate, portions, storeId, pantryTags).buyCost;
+        const candCost = evaluateRecipeCost(candidate, slotPortions, storeId, pantryTags).buyCost;
         if (candCost >= currentCost - 0.5) continue;
 
         const beforeMet = evaluateTargets(chosen, targets).filter(
@@ -334,16 +526,23 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
     }
   }
 
-  // 1 Hauptgericht pro gewähltem Kochtag
-  const entries = chosen.map((recipe, index) => ({
-    entryId: `entry-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
-    recipeId: recipe.id,
-    day: activeDays[index],
-    portions,
-    workLunchPortions: workLunch && portions >= 2 ? 1 : 0,
-    note: '',
-    leftoverOfEntryId: null
-  }));
+  // 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Tagen
+  const entries = chosen.map((recipe, index) => {
+    const session = sessions[index];
+    return {
+      entryId: `entry-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+      recipeId: recipe.id,
+      day: session.cookDay,
+      prepForNextDays: session.isPrepAhead,
+      eatDays: [...session.eatDays],
+      workDays: [...session.workDays],
+      homePortions: session.homePortions,
+      portions: session.totalPortions,
+      workLunchPortions: session.workPortions,
+      note: '',
+      leftoverOfEntryId: null
+    };
+  });
 
   // Optional: Passende Left-Over-Rezepte automatisch für den Folgetag einplanen
   if (includeLeftovers) {
@@ -358,7 +557,11 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
       if (suggestions.length === 0) continue;
 
       const loRecipe = suggestions[0];
-      const nextDay = getNextDayId(mainEntry.day);
+      const baseDay =
+        mainEntry.prepForNextDays && mainEntry.eatDays && mainEntry.eatDays.length > 0
+          ? mainEntry.eatDays[mainEntry.eatDays.length - 1]
+          : mainEntry.day;
+      const nextDay = getNextDayId(baseDay);
       if (occupiedDays.has(nextDay)) continue;
 
       const availableForLeftover = mainEntry.portions - (mainEntry.workLunchPortions || 0);
@@ -371,6 +574,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         entryId: `leftover-${Date.now()}-${leftoverEntries.length}-${Math.random().toString(36).slice(2, 6)}`,
         recipeId: loRecipe.id,
         day: nextDay,
+        prepForNextDays: false,
+        eatDays: [nextDay],
+        workDays: [],
+        homePortions: loPortions,
         portions: loPortions,
         workLunchPortions: 0,
         note: '',
@@ -389,6 +596,24 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
   if (count > pool.length) {
     notices.push(
       `Der Katalog enthält aktuell ${pool.length} passende Hauptgerichte. Füge eigene Rezepte hinzu, um noch mehr Vielfalt zu planen.`
+    );
+  }
+
+  if (sessionSummary.unassignedEatDays.length > 0) {
+    const labels = sessionSummary.unassignedEatDays
+      .map((id) => WEEKDAYS.find((w) => w.id === id)?.short || id)
+      .join(', ');
+    notices.push(
+      `Für Essen an ${labels} war kein vorheriger Kochtag markiert. Markiere bei Bedarf einen früheren Kochtag (z. B. am Vortag oder Sonntag).`
+    );
+  }
+
+  if (sessionSummary.unassignedWorkDays.length > 0) {
+    const labels = sessionSummary.unassignedWorkDays
+      .map((id) => WEEKDAYS.find((w) => w.id === id)?.short || id)
+      .join(', ');
+    notices.push(
+      `Für Reste zur Arbeit an ${labels} war kein vorheriger Kochtag markiert.`
     );
   }
 

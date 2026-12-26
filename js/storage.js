@@ -1,6 +1,40 @@
-import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT } from './config.js';
+import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS } from './config.js';
 
 const STORAGE_KEY = 'menuplan_ch_state_v1';
+
+function cloneWeekSchedule(source = DEFAULT_WEEK_SCHEDULE) {
+  const result = {};
+  for (const w of WEEKDAYS) {
+    const entry = (source && source[w.id]) || {};
+    result[w.id] = {
+      cook: Boolean(entry.cook),
+      eat: Boolean(entry.eat),
+      workLeftover: Boolean(entry.workLeftover),
+      prepForNextDays: Boolean(entry.prepForNextDays)
+    };
+  }
+  return result;
+}
+
+function deriveScheduleFromLegacyPlanInput(legacy) {
+  const days = Array.isArray(legacy?.days) && legacy.days.length > 0 ? legacy.days : ['mo', 'do'];
+  const workLunch = legacy?.workLunch !== false;
+  const order = WEEKDAYS.map((w) => w.id);
+  const schedule = {};
+  for (const id of order) {
+    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false };
+  }
+  for (const d of days) {
+    if (!schedule[d]) continue;
+    schedule[d].cook = true;
+    schedule[d].eat = true;
+    if (workLunch) {
+      const next = order[(order.indexOf(d) + 1) % order.length];
+      schedule[next].workLeftover = true;
+    }
+  }
+  return schedule;
+}
 
 export function createInitialState() {
   return {
@@ -8,6 +42,7 @@ export function createInitialState() {
     planInput: {
       ...DEFAULT_PLAN_INPUT,
       days: [...DEFAULT_PLAN_INPUT.days],
+      weekSchedule: cloneWeekSchedule(DEFAULT_WEEK_SCHEDULE),
       pantry: [...DEFAULT_PLAN_INPUT.pantry],
       targets: { ...DEFAULT_PLAN_INPUT.targets },
       enabledSources: [...DEFAULT_PLAN_INPUT.enabledSources]
@@ -40,16 +75,35 @@ export function loadState() {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw);
+    const parsedInput = parsed.planInput || {};
+    const weekSchedule = parsedInput.weekSchedule
+      ? cloneWeekSchedule(parsedInput.weekSchedule)
+      : deriveScheduleFromLegacyPlanInput(parsedInput);
+    const cookDays = WEEKDAYS.map((w) => w.id).filter((id) => weekSchedule[id].cook);
+    const setupMerged = { ...base.setup, ...(parsed.setup || {}) };
+    const portionsPerMeal =
+      parsedInput.portionsPerMeal !== undefined
+        ? Math.max(1, Math.min(8, Number(parsedInput.portionsPerMeal) || 2))
+        : Math.max(1, Math.min(8, Number(setupMerged.defaultPortions) || 2));
+    const workPortionsPerDay =
+      parsedInput.workPortionsPerDay !== undefined
+        ? Math.max(1, Math.min(4, Number(parsedInput.workPortionsPerDay) || 1))
+        : 1;
+
     return {
       ...base,
       ...parsed,
-      setup: { ...base.setup, ...(parsed.setup || {}) },
+      setup: setupMerged,
       planInput: {
         ...base.planInput,
-        ...(parsed.planInput || {}),
+        ...parsedInput,
+        weekSchedule,
+        days: cookDays.length > 0 ? cookDays : base.planInput.days,
+        portionsPerMeal,
+        workPortionsPerDay,
         targets: {
           ...base.planInput.targets,
-          ...((parsed.planInput && parsed.planInput.targets) || {})
+          ...(parsedInput.targets || {})
         }
       },
       checkedItems: parsed.checkedItems || {},
