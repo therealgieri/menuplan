@@ -1,5 +1,6 @@
 import { CATALOG } from './data/catalog.js';
 import { loadState, saveState, clearAllState } from './storage.js';
+import { initPhotoStore, clearAllPhotos } from './photos.js';
 import { createUI } from './ui.js';
 
 let state = loadState();
@@ -39,6 +40,7 @@ function getAllRecipes() {
 
 function resetAll() {
   state = clearAllState();
+  clearAllPhotos();
   applyTheme();
 }
 
@@ -55,11 +57,23 @@ const ui = createUI({
 
 ui.render();
 
+initPhotoStore().then((count) => {
+  if (count > 0) {
+    ui.render();
+  }
+});
+
 if (window.matchMedia) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (!state.theme) {
       applyTheme();
       ui.render();
+
+initPhotoStore().then((count) => {
+  if (count > 0) {
+    ui.render();
+  }
+});
     }
   });
 }

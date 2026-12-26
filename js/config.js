@@ -128,13 +128,13 @@ export const PANTRY_SUGGESTIONS = [
 export const DEFAULT_SHORTCUT_NAME = 'Einkaufsliste Erinnerungen';
 
 export const DEFAULT_WEEK_SCHEDULE = {
-  mo: { cook: true, eat: true, workLeftover: false, prepForNextDays: false },
-  di: { cook: false, eat: false, workLeftover: true, prepForNextDays: false },
-  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
-  do: { cook: true, eat: true, workLeftover: false, prepForNextDays: false },
-  fr: { cook: false, eat: false, workLeftover: true, prepForNextDays: false },
-  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
-  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+  mo: { cook: true, eat: true, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  di: { cook: false, eat: false, workLeftover: true, prepForNextDays: false, extraPortions: 0 },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  do: { cook: true, eat: true, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  fr: { cook: false, eat: false, workLeftover: true, prepForNextDays: false, extraPortions: 0 },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 }
 };
 
 export const DEFAULT_SETUP = {

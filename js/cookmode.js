@@ -58,11 +58,12 @@ function playTimerChime() {
   }
 }
 
-export function createCookModeController({ getState, setState, getSource, showToast }) {
+export function createCookModeController({ getState, setState, getSource, showToast, getPhotosForRecipe, openLightbox }) {
   let rootEl = null;
   let active = null; // { recipe, portions }
   let checkedIng = new Set();
   let stepIndex = 0;
+  let photoIndex = 0;
   let editingSteps = false;
 
   // Wake Lock
@@ -195,6 +196,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
     active = { recipe, portions: Number(portions || recipe.basePortions || 2) };
     checkedIng = new Set();
     stepIndex = 0;
+    photoIndex = 0;
     editingSteps = false;
     document.body.classList.add('cook-mode-open');
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -237,6 +239,8 @@ export function createCookModeController({ getState, setState, getSource, showTo
     const src = getSource(recipe.source);
     const scale = portions / (recipe.basePortions || 2);
     const steps = getStepsForRecipe(recipe);
+    const photos = typeof getPhotosForRecipe === 'function' ? getPhotosForRecipe(recipe) : [];
+    if (photoIndex >= photos.length) photoIndex = Math.max(0, photos.length - 1);
     const hasDirect = recipe.linkType === 'direct' && recipe.url;
     const linkUrl = recipe.url || src.homeUrl;
     const linkLabel = hasDirect
@@ -310,6 +314,40 @@ export function createCookModeController({ getState, setState, getSource, showTo
             </div>
           </section>
 
+          <!-- 1b. Kochbuch-Fotos (falls vorhanden) -->
+          ${
+            photos.length > 0
+              ? `<section class="card cook-card">
+                  <div class="section-header" style="margin-bottom:10px;">
+                    <div>
+                      <span class="kicker kicker-coral" style="margin-bottom:2px;">Rezept-Fotos</span>
+                      <h3 class="card-title" style="margin:0;">
+                        ${photos.length > 1 ? `Seite ${photoIndex + 1} von ${photos.length}` : 'Abfotografiertes Rezept'}
+                      </h3>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link" data-cook="zoom-photo">🔍 Vergrössern</button>
+                  </div>
+                  <button type="button" class="cook-photo-stage" data-cook="zoom-photo" aria-label="Rezept-Foto vergrössern">
+                    <img src="${photos[photoIndex].dataUrl}" alt="${escapeHtml(recipe.title)} — Foto ${photoIndex + 1}" />
+                  </button>
+                  ${
+                    photos.length > 1
+                      ? `<div class="chip-row" style="margin-top:10px;">
+                          ${photos
+                            .map(
+                              (_, idx) => `
+                              <button type="button" class="chip chip-sm ${idx === photoIndex ? 'selected' : ''}" data-cook="select-photo" data-idx="${idx}">
+                                Seite ${idx + 1}
+                              </button>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </section>`
+              : ''
+          }
+
           <!-- 2. Kochanleitung / Schritte -->
           <section class="card cook-card">
             <div class="section-header" style="margin-bottom:10px;">
@@ -360,7 +398,14 @@ export function createCookModeController({ getState, setState, getSource, showTo
                           </div>`
                         : ''
                     }`
-                  : `<div class="cook-no-steps">
+                  : photos.length > 0
+                    ? `<div class="cook-no-steps">
+                        <p>Du kannst direkt von deinem abfotografierten Rezept oben kochen oder bei Bedarf eigene Text-Schritte ergänzen.</p>
+                        <button type="button" class="btn btn-link btn-sm" data-cook="toggle-edit-steps">
+                          + Eigene Text-Schritte ergänzen
+                        </button>
+                      </div>`
+                    : `<div class="cook-no-steps">
                       <p>Für dieses Rezept öffnen wir die Original-Kochanleitung direkt auf <strong>${escapeHtml(src.domain)}</strong> — rechtlich sauber ohne Volltext-Kopie.</p>
                       ${
                         !hasDirect && recipe.searchQuery && recipe.source !== 'custom'
@@ -382,35 +427,39 @@ export function createCookModeController({ getState, setState, getSource, showTo
           </section>
 
           <!-- 3. Skalierte Zutaten-Checkliste -->
-          <section class="card cook-card">
-            <div class="section-header" style="margin-bottom:10px;">
-              <div>
-                <span class="kicker kicker-sage" style="margin-bottom:2px;">Mise en place</span>
-                <h3 class="card-title" style="margin:0;">Zutaten für ${portions} Portionen</h3>
-              </div>
-              <span class="chip chip-sm ${checkedCount === totalIng && totalIng > 0 ? 'chip-ok' : ''} tabular">
-                ${checkedCount}/${totalIng} bereit
-              </span>
-            </div>
+          ${
+            totalIng > 0
+              ? `<section class="card cook-card">
+                  <div class="section-header" style="margin-bottom:10px;">
+                    <div>
+                      <span class="kicker kicker-sage" style="margin-bottom:2px;">Mise en place</span>
+                      <h3 class="card-title" style="margin:0;">Zutaten für ${portions} Portionen</h3>
+                    </div>
+                    <span class="chip chip-sm ${checkedCount === totalIng && totalIng > 0 ? 'chip-ok' : ''} tabular">
+                      ${checkedCount}/${totalIng} bereit
+                    </span>
+                  </div>
 
-            <div class="cook-ing-list">
-              ${(recipe.ingredients || [])
-                .map((ing, idx) => {
-                  const done = checkedIng.has(idx);
-                  const qty = formatIngredientAmount((Number(ing.amount) || 0) * scale, ing.unit || '');
-                  return `
-                    <button type="button" class="cook-ing-row ${done ? 'done' : ''}" data-cook="toggle-ing" data-idx="${idx}">
-                      <span class="check-circle">${done ? '✓' : ''}</span>
-                      <span class="cook-ing-label">
-                        ${qty ? `<strong class="tabular">${escapeHtml(qty)}</strong> ` : ''}${escapeHtml(ing.name)}
-                        ${ing.isLeftoverBase ? ` <span class="chip chip-sm chip-ok">♻️ Reste</span>` : ''}
-                      </span>
-                    </button>
-                  `;
-                })
-                .join('')}
-            </div>
-          </section>
+                  <div class="cook-ing-list">
+                    ${(recipe.ingredients || [])
+                      .map((ing, idx) => {
+                        const done = checkedIng.has(idx);
+                        const qty = formatIngredientAmount((Number(ing.amount) || 0) * scale, ing.unit || '');
+                        return `
+                          <button type="button" class="cook-ing-row ${done ? 'done' : ''}" data-cook="toggle-ing" data-idx="${idx}">
+                            <span class="check-circle">${done ? '✓' : ''}</span>
+                            <span class="cook-ing-label">
+                              ${qty ? `<strong class="tabular">${escapeHtml(qty)}</strong> ` : ''}${escapeHtml(ing.name)}
+                              ${ing.isLeftoverBase ? ` <span class="chip chip-sm chip-ok">♻️ Reste</span>` : ''}
+                            </span>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </section>`
+              : ''
+          }
         </div>
       </div>
     `;
@@ -460,6 +509,13 @@ export function createCookModeController({ getState, setState, getSource, showTo
           } else {
             showToast('Guten Appetit! 🎉');
             close();
+          }
+        } else if (action === 'select-photo') {
+          photoIndex = Number(el.dataset.idx);
+          render();
+        } else if (action === 'zoom-photo') {
+          if (typeof openLightbox === 'function' && photos.length > 0) {
+            openLightbox(photos, photoIndex, recipe.title);
           }
         } else if (action === 'toggle-ing') {
           const idx = Number(el.dataset.idx);

@@ -39,7 +39,7 @@ for m in re.findall(r"'(\./[^']+)'", sw_text):
         errors.append(f"SW Asset fehlt: {full}")
 
 # 3. Schweizer Rechtschreibung (kein 'ß')
-for rel in ["index.html", "README.md", "js/config.js", "js/ui.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/data/catalog.js"]:
+for rel in ["index.html", "README.md", "js/config.js", "js/ui.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/data/catalog.js"]:
     content = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     # Ignoriere die Replace-Regel in normalizeText
     cleaned = content.replace("replace(/ß/g, 'ss')", "")
@@ -53,7 +53,7 @@ def strip_esm(code):
     return code
 
 bundle_parts = []
-for rel in ["js/config.js", "js/data/catalog.js", "js/planner.js", "js/export.js", "js/cookmode.js"]:
+for rel in ["js/config.js", "js/data/catalog.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js"]:
     raw = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     bundle_parts.append(f"// === {rel} ===\n" + strip_esm(raw))
 
@@ -126,6 +126,29 @@ const tuePrepPlan = generateMenuPlan(CATALOG, {
 assert(tuePrepPlan.entries.length === 1, 'Dienstag-Vorkoch-Plan enthält 1 Hauptgericht');
 assert(tuePrepPlan.entries[0].day === 'di' && tuePrepPlan.entries[0].prepForNextDays === true, 'Eintrag ist als Di-Abend-Vorkochen markiert');
 assert(tuePrepPlan.entries[0].portions === 6 && tuePrepPlan.entries[0].workLunchPortions === 2, 'Eintrag skaliert auf 6 Portionen (2 davon Arbeit)');
+
+// Test: Grundportionen + Extra-Portionen pro einzelner Kochsession getrennt sichtbar & summiert
+const extraSchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  di: { cook: false, eat: false, workLeftover: true,  prepForNextDays: false, extraPortions: 0 },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  do: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false, extraPortions: 3 },
+  fr: { cook: false, eat: false, workLeftover: true,  prepForNextDays: false, extraPortions: 0 },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 }
+};
+const extraSessions = computeCookingSessions(extraSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
+assert(extraSessions.sessions[0].basePortions === 3 && extraSessions.sessions[0].extraPortions === 0 && extraSessions.sessions[0].totalPortions === 3, 'Montag: 3 Basis + 0 Extra = 3');
+assert(extraSessions.sessions[1].basePortions === 3 && extraSessions.sessions[1].extraPortions === 3 && extraSessions.sessions[1].totalPortions === 6, 'Donnerstag: 3 Basis + 3 Extra = 6');
+assert(extraSessions.totalBasePortions === 6 && extraSessions.totalExtraPortions === 3 && extraSessions.totalPortions === 9, 'Summe: 6 Basis + 3 Extra = 9 Portionen');
+const extraPlan = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  includeLeftovers: false,
+  weekSchedule: extraSchedule,
+  portionsPerMeal: 2,
+  workPortionsPerDay: 1
+}, ['kochherd', 'backofen', 'stabmixer']);
+assert(extraPlan.entries[1].basePortions === 3 && extraPlan.entries[1].extraPortions === 3 && extraPlan.entries[1].portions === 6, 'Plan-Eintrag übernimmt Basis + Extra korrekt');
 
 // Test: Montag kocht für Mo+Di, Dienstag Abend kocht explizit vor (prepForNextDays=true) für Mi+Do
 const overlapPrepSchedule = {
@@ -240,6 +263,16 @@ assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');
 assert(formatTimerSeconds(900) === '15:00', 'Timer 15min');
 const stepsParsed = parseStepLines('1. Zwiebeln hacken\n2) Reis anrösten\n\nBouillon beigeben');
 assert(stepsParsed.length === 3 && stepsParsed[0] === 'Zwiebeln hacken' && stepsParsed[1] === 'Reis anrösten', 'Schritt-Parser entfernt Nummerierung');
+
+// Test: Foto-Skalierung & Inline-Fallback für eigene Kochbuch-Fotos
+const scaledLandscape = computeScaledDimensions(4032, 3024, 1400);
+assert(scaledLandscape.width === 1400 && scaledLandscape.height === 1050, 'Querformat wird exakt auf 1400x1050 skaliert');
+const scaledPortrait = computeScaledDimensions(1500, 3000, 1400);
+assert(scaledPortrait.height === 1400 && scaledPortrait.width === 700, 'Hochformat wird exakt auf 700x1400 skaliert');
+const scaledSmall = computeScaledDimensions(800, 600, 1400);
+assert(scaledSmall.width === 800 && scaledSmall.height === 600, 'Kleine Bilder werden nicht hochskaliert');
+const inlinePhotos = getPhotosForRecipe({ photos: [{ id: 'p1', dataUrl: 'data:image/jpeg;base64,abc' }] });
+assert(inlinePhotos.length === 1 && inlinePhotos[0].id === 'p1', 'getPhotosForRecipe liefert Fotos korrekt zurück');
 
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);
 """

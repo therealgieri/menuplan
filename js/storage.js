@@ -10,7 +10,8 @@ function cloneWeekSchedule(source = DEFAULT_WEEK_SCHEDULE) {
       cook: Boolean(entry.cook),
       eat: Boolean(entry.eat),
       workLeftover: Boolean(entry.workLeftover),
-      prepForNextDays: Boolean(entry.prepForNextDays)
+      prepForNextDays: Boolean(entry.prepForNextDays),
+      extraPortions: Math.max(0, Math.min(12, Math.round(Number(entry.extraPortions) || 0)))
     };
   }
   return result;
@@ -22,7 +23,7 @@ function deriveScheduleFromLegacyPlanInput(legacy) {
   const order = WEEKDAYS.map((w) => w.id);
   const schedule = {};
   for (const id of order) {
-    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false };
+    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 };
   }
   for (const d of days) {
     if (!schedule[d]) continue;

@@ -76,7 +76,7 @@ export function resolveWeekSchedule(planInput = {}) {
   const order = WEEKDAYS.map((w) => w.id);
   const schedule = {};
   for (const id of order) {
-    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false };
+    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 };
   }
 
   if (planInput.weekSchedule && typeof planInput.weekSchedule === 'object') {
@@ -86,7 +86,8 @@ export function resolveWeekSchedule(planInput = {}) {
         cook: Boolean(dayCfg.cook),
         eat: Boolean(dayCfg.eat),
         workLeftover: Boolean(dayCfg.workLeftover),
-        prepForNextDays: Boolean(dayCfg.prepForNextDays)
+        prepForNextDays: Boolean(dayCfg.prepForNextDays),
+        extraPortions: Math.max(0, Math.min(12, Math.round(Number(dayCfg.extraPortions) || 0)))
       };
     }
     return schedule;
@@ -130,6 +131,8 @@ export function computeCookingSessions(weekSchedule, options = {}) {
       workDays: [],
       homePortions: 0,
       workPortions: 0,
+      basePortions: 0,
+      extraPortions: Math.max(0, Math.min(12, Math.round(Number(cfg.extraPortions) || 0))),
       totalPortions: 0,
       usedFallbackPortions: false
     }));
@@ -193,24 +196,29 @@ export function computeCookingSessions(weekSchedule, options = {}) {
 
   let totalHomePortions = 0;
   let totalWorkPortions = 0;
+  let totalBasePortions = 0;
+  let totalExtraPortions = 0;
   let totalPortions = 0;
 
   for (const s of sessions) {
     s.homePortions = s.eatDays.length * portionsPerMeal;
     s.workPortions = s.workDays.length * workPortionsPerDay;
     if (s.homePortions + s.workPortions > 0) {
-      s.totalPortions = s.homePortions + s.workPortions;
+      s.basePortions = s.homePortions + s.workPortions;
       s.usedFallbackPortions = false;
     } else {
-      s.totalPortions = portionsPerMeal;
+      s.basePortions = portionsPerMeal;
       s.usedFallbackPortions = true;
     }
+    s.totalPortions = s.basePortions + s.extraPortions;
     s.isPrepAhead =
       s.explicitPrepAhead ||
       (!schedule[s.cookDay].eat && (s.eatDays.length > 0 || s.workDays.length > 0));
 
     totalHomePortions += s.homePortions;
     totalWorkPortions += s.workPortions;
+    totalBasePortions += s.basePortions;
+    totalExtraPortions += s.extraPortions;
     totalPortions += s.totalPortions;
   }
 
@@ -221,6 +229,8 @@ export function computeCookingSessions(weekSchedule, options = {}) {
     unassignedWorkDays,
     totalHomePortions,
     totalWorkPortions,
+    totalBasePortions,
+    totalExtraPortions,
     totalPortions
   };
 }
@@ -402,6 +412,8 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         workDays: [],
         homePortions: portionsPerMeal,
         workPortions: 0,
+        basePortions: portionsPerMeal,
+        extraPortions: 0,
         totalPortions: portionsPerMeal,
         usedFallbackPortions: true
       }
@@ -537,6 +549,8 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
       eatDays: [...session.eatDays],
       workDays: [...session.workDays],
       homePortions: session.homePortions,
+      basePortions: session.basePortions,
+      extraPortions: session.extraPortions,
       portions: session.totalPortions,
       workLunchPortions: session.workPortions,
       note: '',
