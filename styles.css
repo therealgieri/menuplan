@@ -1,39 +1,40 @@
 /* ==========================================================================
-   Menüplan Schweiz — Design Tokens nach Todoist DESIGN.md (getdesign.md)
-   Warm off-white canvas, tactile red primary CTA with peach lip,
-   pastel selection states (mint / peach / butter / sage), hairline cards.
+   Menüplan Schweiz — Nordisches Schiefer-/Stahlblau-Design
+   Ruhiger hellgrau-weisser Canvas (#f8fafc), klare Stahlblau-Akzente (#2563eb / #1e3a5f),
+   schlichte Blau-/Graustufen, feine Linien-Symbole statt Emojis.
    ========================================================================== */
 
 :root {
-  /* Palette aus DESIGN.md */
-  --primary: #e34432;
-  --primary-hover: #cf3928;
-  --primary-lip: #ffb399;
+  /* Nordische Blau-/Schiefer-Palette */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-deep: #1e3a5f;
+  --primary-lip: #bfdbfe;
   --on-primary: #ffffff;
-  --link-blue: #0f66ae;
+  --link-blue: #1d4ed8;
 
-  --accent-coral: #ee6449;
-  --accent-sage: #78a271;
-  --accent-teal: #6b9fa0;
-  --accent-orange: #e87600;
+  --accent-coral: #2563eb;
+  --accent-sage: #1e3a5f;
+  --accent-teal: #3b6e8c;
+  --accent-orange: #475569;
 
-  --tag-orange: #fdf0e4;
-  --tag-sage: #f0f6df;
-  --tag-sage-ink: #4c7a45;
+  --tag-orange: #f1f5f9;
+  --tag-sage: #eff6ff;
+  --tag-sage-ink: #1e40af;
 
-  --canvas: #fefdfc;
-  --canvas-peach: #fff6f0;
+  --canvas: #f8fafc;
+  --canvas-peach: #f0f5fb;
   --surface: #ffffff;
-  --tint-mint: #ebf5f0;
-  --tint-peach: #ffefe5;
-  --tint-butter: #fff5db;
-  --surface-idle: #f9f7f6;
-  --fill-subtle: #f0efef;
+  --tint-mint: #eff6ff;
+  --tint-peach: #e8f0fe;
+  --tint-butter: #f1f5f9;
+  --surface-idle: #f1f5f9;
+  --fill-subtle: #e9eff6;
 
-  --hairline: #d8d7d6;
-  --hairline-soft: #e4e4e4;
-  --ink: #25221e;
-  --ink-muted: #6f6c69;
+  --hairline: #cbd5e1;
+  --hairline-soft: #e2e8f0;
+  --ink: #0f172a;
+  --ink-muted: #475569;
 
   /* App Aliase */
   --bg: var(--canvas);
@@ -46,22 +47,22 @@
   --accent-hover: var(--primary-hover);
   --accent-soft: var(--tint-mint);
   --accent-text: var(--on-primary);
-  --warn: var(--accent-orange);
-  --warn-soft: var(--tag-orange);
-  --danger: #c62828;
-  --danger-soft: #fdecec;
-  --ok: var(--tag-sage-ink);
-  --ok-soft: var(--tag-sage);
+  --warn: #1e3a5f;
+  --warn-soft: #eef2f7;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --ok: #1e40af;
+  --ok-soft: #eff6ff;
 
-  /* Elevation: Hairline + ultra-soft */
-  --shadow-hairline: 0 1px 0 rgba(37, 34, 30, 0.04);
-  --shadow-lg: 0 14px 36px rgba(37, 34, 30, 0.14);
+  /* Elevation: Subtil & ruhig */
+  --shadow-hairline: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.12);
 
-  /* Radius Scale aus DESIGN.md */
+  /* Radius Scale */
   --rounded-xs: 6px;
   --rounded-sm: 8px;
-  --rounded-md: 10px;
-  --rounded-lg: 15px;
+  --rounded-md: 11px;
+  --rounded-lg: 14px;
   --rounded-full: 9999px;
 
   --header-h: 64px;
@@ -70,42 +71,47 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* Harmonisiertes warmes Espresso-Dark-Theme */
+/* Harmonisiertes nordisches Mitternachtsblau-Dark-Theme */
 [data-theme='dark'] {
-  --primary: #ea5745;
-  --primary-hover: #f26c5c;
-  --primary-lip: #7a2d23;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-deep: #93c5fd;
+  --primary-lip: #1d4ed8;
   --on-primary: #ffffff;
-  --link-blue: #6cb4ee;
+  --link-blue: #93c5fd;
 
-  --accent-coral: #f07b63;
-  --accent-sage: #8fbe88;
-  --accent-teal: #7db8b9;
-  --accent-orange: #f59e42;
+  --accent-coral: #60a5fa;
+  --accent-sage: #93c5fd;
+  --accent-teal: #7dd3fc;
+  --accent-orange: #94a3b8;
 
-  --tag-orange: #362619;
-  --tag-sage: #222e1f;
-  --tag-sage-ink: #a8d99f;
+  --tag-orange: #1e293b;
+  --tag-sage: #172554;
+  --tag-sage-ink: #bfdbfe;
 
-  --canvas: #171513;
-  --canvas-peach: #241b17;
-  --surface: #201d1a;
-  --tint-mint: #1d2b25;
-  --tint-peach: #30211c;
-  --tint-butter: #2f2a1d;
-  --surface-idle: #26231f;
-  --fill-subtle: #2e2a25;
+  --canvas: #0b1120;
+  --canvas-peach: #111c33;
+  --surface: #111827;
+  --tint-mint: #172554;
+  --tint-peach: #1e2d4d;
+  --tint-butter: #1e293b;
+  --surface-idle: #1e293b;
+  --fill-subtle: #243247;
 
-  --hairline: #3b3630;
-  --hairline-soft: #312c27;
-  --ink: #f4f1ec;
-  --ink-muted: #a69f96;
+  --hairline: #334155;
+  --hairline-soft: #1f2b3d;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
 
+  --warn: #cbd5e1;
+  --warn-soft: #1e293b;
   --danger: #f87171;
-  --danger-soft: #3a1d1d;
+  --danger-soft: #311a1e;
+  --ok: #93c5fd;
+  --ok-soft: #172554;
 
-  --shadow-hairline: 0 1px 0 rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --shadow-hairline: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
 }
 
 * {
@@ -198,11 +204,17 @@ a:hover {
   width: 32px;
   height: 32px;
   border-radius: var(--rounded-sm);
-  background: var(--primary);
+  background: var(--primary-deep);
   color: var(--on-primary);
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 0 var(--primary-lip);
+  box-shadow: var(--shadow-hairline);
+}
+
+.ui-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
 }
 
 .desktop-nav {
@@ -382,27 +394,27 @@ a:hover {
   border-color: var(--primary-hover);
 }
 
-/* Grosser CTA mit charakteristischer Peach-Lip */
+/* Grosser CTA schlicht & klar (ohne Lippe) */
 .btn-block {
   width: 100%;
-  min-height: 58px;
+  min-height: 52px;
   padding: 13px 20px;
-  font-size: 1.05rem;
-  border-radius: var(--rounded-lg);
+  font-size: 1rem;
+  border-radius: var(--rounded-md);
 }
 
 .btn-primary.btn-block {
-  box-shadow: 0 4px 0 var(--primary-lip);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 24%, transparent);
 }
 
 .btn-primary.btn-block:hover {
   transform: translateY(-1px);
-  box-shadow: 0 5px 0 var(--primary-lip);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .btn-primary.btn-block:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--primary-lip);
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 /* Ruhige Link-Aktion (für externe Rezepte, damit Rot exklusiv für Hauptaktion bleibt) */
@@ -945,13 +957,22 @@ a:hover {
 .source-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 6px;
+  padding: 3px 9px;
   border-radius: var(--rounded-xs);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+  color: var(--ink);
+}
+
+.source-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .meta-row {
@@ -1550,7 +1571,7 @@ body.cook-mode-open {
 }
 
 .cook-nav-btn.btn-primary {
-  box-shadow: 0 3px 0 var(--primary-lip);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .cook-source-row {
@@ -1682,20 +1703,22 @@ body.cook-mode-open {
 }
 
 .day-chip-cook.selected {
-  background: var(--tint-mint);
-  color: var(--tag-sage-ink);
+  background: var(--primary);
+  color: var(--on-primary);
   font-weight: 700;
 }
 
 .day-chip-eat.selected {
   background: var(--tint-peach);
-  color: var(--accent-coral);
+  color: var(--primary-deep);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
   font-weight: 700;
 }
 
 .day-chip-work.selected {
-  background: var(--tint-butter);
-  color: var(--accent-orange);
+  background: var(--surface-idle);
+  color: var(--ink);
+  border-color: var(--hairline);
   font-weight: 700;
 }
 
@@ -2153,4 +2176,65 @@ body.cook-mode-open {
 .lightbox-footer .chip.selected {
   background: var(--primary);
   color: #ffffff;
+}
+
+/* ===== Lokale Texterkennung (OCR) Status-Banner ===== */
+.ocr-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--rounded-sm);
+  font-size: 0.82rem;
+  border: 1px solid var(--hairline-soft);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.ocr-banner-active {
+  background: var(--tint-mint);
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--hairline-soft));
+}
+
+.ocr-banner-done {
+  background: var(--tint-mint);
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--hairline-soft));
+  color: var(--primary-deep);
+}
+
+.ocr-banner-error {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--hairline-soft));
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ocr-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ocr-raw-details {
+  margin-top: 6px;
+}
+
+.ocr-raw-details summary {
+  margin-top: 4px;
+  font-size: 0.78rem;
+}
+
+.ocr-raw-pre {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--rounded-xs);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  white-space: pre-wrap;
+  max-height: 150px;
+  overflow-y: auto;
 }

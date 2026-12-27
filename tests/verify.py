@@ -38,13 +38,18 @@ for m in re.findall(r"'(\./[^']+)'", sw_text):
     if not os.path.exists(full):
         errors.append(f"SW Asset fehlt: {full}")
 
-# 3. Schweizer Rechtschreibung (kein 'ß')
-for rel in ["index.html", "README.md", "js/config.js", "js/ui.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/data/catalog.js"]:
+# 3. Schweizer Rechtschreibung (kein 'ß') & keine Emojis in UI/Daten
+EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\U00002300-\U000023FF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\uFE0F]")
+for rel in ["index.html", "README.md", "js/config.js", "js/icons.js", "js/ui.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/ocr.js", "js/data/catalog.js"]:
     content = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     # Ignoriere die Replace-Regel in normalizeText
     cleaned = content.replace("replace(/ß/g, 'ss')", "")
     if "ß" in cleaned:
         errors.append(f"Eszett (ß) gefunden in {rel}")
+    if rel != "README.md":
+        emojis = [c for c in EMOJI_RE.findall(content) if c != "\u2713"]
+        if emojis:
+            errors.append(f"Emoji(s) gefunden in {rel}: {''.join(set(emojis))}")
 
 # 4. Syntax-Check aller JS-Dateien + Logiktests in JavaScriptCore
 def strip_esm(code):
@@ -53,7 +58,7 @@ def strip_esm(code):
     return code
 
 bundle_parts = []
-for rel in ["js/config.js", "js/data/catalog.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js"]:
+for rel in ["js/config.js", "js/icons.js", "js/data/catalog.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/ocr.js"]:
     raw = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     bundle_parts.append(f"// === {rel} ===\n" + strip_esm(raw))
 
@@ -65,7 +70,7 @@ function assert(cond, msg) {
 }
 
 // Katalog-Integrität prüfen
-assert(Array.isArray(CATALOG) && CATALOG.length >= 30, 'Katalog hat >= 30 Rezepte (ist ' + CATALOG.length + ')');
+assert(Array.isArray(CATALOG) && CATALOG.length >= 400, 'Katalog hat >= 400 Rezepte (ist ' + CATALOG.length + ')');
 const ids = new Set();
 const sourceIds = new Set(SOURCES.map(s => s.id));
 const catIds = new Set(CATEGORIES.map(c => c.id));
@@ -318,6 +323,34 @@ const scaledSmall = computeScaledDimensions(800, 600, 1400);
 assert(scaledSmall.width === 800 && scaledSmall.height === 600, 'Kleine Bilder werden nicht hochskaliert');
 const inlinePhotos = getPhotosForRecipe({ photos: [{ id: 'p1', dataUrl: 'data:image/jpeg;base64,abc' }] });
 assert(inlinePhotos.length === 1 && inlinePhotos[0].id === 'p1', 'getPhotosForRecipe liefert Fotos korrekt zurück');
+
+// Test: OCR Rezept-Parser (Kochbuchseite mit Titel, Portionen, Zeit, Zutaten & umbrochener Anleitung)
+const sampleOcr = `Älplermagronen klassisch
+Für 4 Personen · ca. 35 Min.
+
+Zutaten
+400 g Magronen oder Penne
+500 g Kartoffeln festkochend
+2 dl Halbrahm
+150 g Gruyère gerieben
+2 Zwiebeln
+1 ½ EL Bratbutter
+
+Zubereitung
+1. Kartoffeln schälen, würfeln und zusammen mit den Magronen in Salzwasser al dente ko-
+chen.
+2. Zwiebeln in Ringe schneiden und in der Bratbutter goldbraun rösten.
+3. Alles lagenweise mit Käse mischen, Rahm dazugiessen und im Backofen bei 180 °C kurz
+überbacken.`;
+const ocrParsed = parseRecipeFromOcrText(sampleOcr);
+assert(ocrParsed.title === 'Älplermagronen klassisch', 'OCR-Titel erkannt: ' + ocrParsed.title);
+assert(ocrParsed.basePortions === 4, 'OCR-Portionen erkannt: ' + ocrParsed.basePortions);
+assert(ocrParsed.prepMinutes === 35, 'OCR-Zeit erkannt: ' + ocrParsed.prepMinutes);
+assert(ocrParsed.ingredientLines.length === 6, 'OCR-Zutaten erkannt: ' + ocrParsed.ingredientLines.length);
+assert(ocrParsed.ingredientLines[5].includes('1.5 EL'), 'Bruchzahl 1 ½ korrekt zu 1.5 normalisiert: ' + ocrParsed.ingredientLines[5]);
+assert(ocrParsed.steps.length === 3, 'OCR-Schritte zusammengeführt: ' + ocrParsed.steps.length);
+assert(ocrParsed.steps[0].includes('kochen.'), 'Silbentrennung ko-\\nchen sauber verbunden');
+assert(ocrParsed.categories.includes('vegetarisch') && ocrParsed.appliances.includes('backofen'), 'Kategorien & Backofen automatisch erkannt');
 
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);
 """

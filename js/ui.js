@@ -32,12 +32,14 @@ import {
   shareShoppingList
 } from './export.js';
 import { createCookModeController, parseStepLines } from './cookmode.js';
+import { icon } from './icons.js';
 import {
   compressImageFile,
   savePhotoRecord,
   deletePhotos,
   getPhotosForRecipe
 } from './photos.js';
+import { recognizeRecipeFromPhotos } from './ocr.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -80,9 +82,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let activeTab = 'planner';
   let modalState = null; // { type: 'settings' | 'swap' | 'addRecipe' | 'addToPlan', entryId?, editRecipeId? }
   let modalDraftPhotos = []; // [{ id, dataUrl, thumbUrl, isNew? }]
+  let modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
+  let modalOcrRunId = 0;
   let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
   let openNoteEntryId = null;
   let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
+  let recipeDisplayLimit = 40;
+  let addToPlanQuery = '';
 
   const mainEl = document.getElementById('main-content');
   const modalRoot = document.getElementById('modal-root');
@@ -135,7 +141,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           </div>
           <div class="lightbox-actions">
             <button type="button" class="btn btn-sm" data-action="lightbox-zoom">
-              ${zoomed ? '🔎 Anpassen' : '🔍 Vergrössern'}
+              ${zoomed ? `${icon('zoomOut', 14)} Anpassen` : `${icon('zoomIn', 14)} Vergrössern`}
             </button>
             <button type="button" class="icon-btn" data-action="lightbox-close" aria-label="Schliessen">×</button>
           </div>
@@ -204,6 +210,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   function openModal(next) {
     modalState = next;
+    modalOcrRunId += 1;
+    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
     if (next && next.type === 'addRecipe') {
       if (next.editRecipeId) {
         const existing = getState().customRecipes.find((r) => r.id === next.editRecipeId);
@@ -222,7 +230,151 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   function closeModal() {
     modalState = null;
     modalDraftPhotos = [];
+    modalOcrRunId += 1;
+    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
     modalRoot.innerHTML = '';
+  }
+
+  function renderModalOcrStatusHtml() {
+    if (modalOcrState.running) {
+      return `
+        <div class="ocr-banner ocr-banner-active">
+          <div class="ocr-banner-head">
+            <span>${icon('note', 14)} <strong>${escapeHtml(modalOcrState.label || 'Texterkennung läuft...')}</strong></span>
+            <span class="tabular">${modalOcrState.progress} %</span>
+          </div>
+          <div class="progress-track" style="margin:6px 0 0;">
+            <div class="progress-fill" style="width:${modalOcrState.progress}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+    if (modalOcrState.error) {
+      return `
+        <div class="ocr-banner ocr-banner-error">
+          ${icon('alert', 14)} ${escapeHtml(modalOcrState.error)}
+        </div>
+      `;
+    }
+    if (modalOcrState.done) {
+      return `
+        <div class="ocr-banner ocr-banner-done">
+          <div class="ocr-banner-head">
+            <span>${icon('check', 14)} <strong>Texterkennung abgeschlossen</strong> — Felder wurden vorausgefüllt, bitte kurz prüfen.</span>
+          </div>
+          ${
+            modalOcrState.rawText
+              ? `<details class="ocr-raw-details">
+                  <summary>Erkannten Rohtext anzeigen</summary>
+                  <pre class="ocr-raw-pre">${escapeHtml(modalOcrState.rawText)}</pre>
+                </details>`
+              : ''
+          }
+        </div>
+      `;
+    }
+    return '';
+  }
+
+  function refreshModalOcrStatus() {
+    const el = document.getElementById('cr-ocr-status');
+    if (el) el.innerHTML = renderModalOcrStatusHtml();
+    const runBtn = document.getElementById('cr-ocr-run-btn');
+    if (runBtn) {
+      runBtn.disabled = modalOcrState.running || modalDraftPhotos.length === 0;
+    }
+  }
+
+  function applyOcrResultToForm(parsed, { forceOverwrite = false } = {}) {
+    const form = document.getElementById('custom-recipe-form');
+    if (!form || !parsed) return;
+
+    const titleEl = document.getElementById('cr-title');
+    if (titleEl && parsed.title && (forceOverwrite || !titleEl.value.trim())) {
+      titleEl.value = parsed.title;
+    }
+
+    const portionsEl = document.getElementById('cr-portions');
+    if (portionsEl && parsed.basePortions) {
+      portionsEl.value = String(parsed.basePortions);
+    }
+
+    const timeEl = document.getElementById('cr-time');
+    if (timeEl && parsed.prepMinutes) {
+      timeEl.value = String(parsed.prepMinutes);
+    }
+
+    const ingEl = document.getElementById('cr-ingredients');
+    if (ingEl && parsed.ingredientsText && (forceOverwrite || !ingEl.value.trim())) {
+      ingEl.value = parsed.ingredientsText;
+    }
+
+    const stepsEl = document.getElementById('cr-steps');
+    if (stepsEl && parsed.stepsText && (forceOverwrite || !stepsEl.value.trim())) {
+      stepsEl.value = parsed.stepsText;
+    }
+
+    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+      const catSet = new Set(parsed.categories);
+      form.querySelectorAll('input[name="cr-cat"]').forEach((cb) => {
+        if (catSet.has(cb.value)) cb.checked = true;
+      });
+    }
+
+    if (Array.isArray(parsed.appliances) && parsed.appliances.length > 0) {
+      const appSet = new Set(parsed.appliances);
+      form.querySelectorAll('input[name="cr-app"]').forEach((cb) => {
+        if (appSet.has(cb.value)) cb.checked = true;
+      });
+    }
+  }
+
+  async function runModalOcr({ forceOverwrite = false } = {}) {
+    if (modalDraftPhotos.length === 0) return;
+    const runId = ++modalOcrRunId;
+    modalOcrState = {
+      running: true,
+      progress: 4,
+      label: 'Texterkennung wird gestartet...',
+      done: false,
+      error: '',
+      rawText: ''
+    };
+    refreshModalOcrStatus();
+
+    try {
+      const parsed = await recognizeRecipeFromPhotos(modalDraftPhotos, ({ progress, label }) => {
+        if (runId !== modalOcrRunId) return;
+        modalOcrState = { ...modalOcrState, running: true, progress, label };
+        refreshModalOcrStatus();
+      });
+      if (runId !== modalOcrRunId) return;
+
+      applyOcrResultToForm(parsed, { forceOverwrite });
+      modalOcrState = {
+        running: false,
+        progress: 100,
+        label: 'Fertig',
+        done: true,
+        error: '',
+        rawText: parsed.rawText || ''
+      };
+      refreshModalOcrStatus();
+      showToast('Rezepttext erkannt und vorausgefüllt');
+    } catch (err) {
+      if (runId !== modalOcrRunId) return;
+      modalOcrState = {
+        running: false,
+        progress: 0,
+        label: '',
+        done: false,
+        error:
+          (err && err.message) ||
+          'Texterkennung fehlgeschlagen — du kannst die Felder auch direkt ausfüllen und das Foto behalten.',
+        rawText: ''
+      };
+      refreshModalOcrStatus();
+    }
   }
 
   function renderModalPhotoGalleryHtml() {
@@ -294,7 +446,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const rows = [
       {
         field: 'cook',
-        icon: '🍳',
+        icon: icon('cook', 15),
         label: 'Kochen',
         hint: 'An welchen Tagen kochst du?',
         count: cookCount,
@@ -302,7 +454,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       },
       {
         field: 'eat',
-        icon: '🍽️',
+        icon: icon('eat', 15),
         label: 'Essen (zu Hause)',
         hint: 'An welchen Tagen isst du davon?',
         count: eatCount,
@@ -310,7 +462,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       },
       {
         field: 'workLeftover',
-        icon: '💼',
+        icon: icon('work', 15),
         label: 'Reste zur Arbeit',
         hint: 'An welchen Tagen nimmst du Reste mit?',
         count: workCount,
@@ -370,11 +522,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                   const sameDayEaten = Boolean(schedule[s.cookDay].eat);
                   const eatText =
                     s.eatDays.length > 0
-                      ? `🍽️ Essen: ${s.eatDays.map(getWeekdayShort).join(', ')} (${s.homePortions} Port.)`
+                      ? `${icon('eat', 13)} Essen: ${s.eatDays.map(getWeekdayShort).join(', ')} (${s.homePortions} Port.)`
                       : '';
                   const workText =
                     s.workDays.length > 0
-                      ? `💼 Arbeit: ${s.workDays.map(getWeekdayShort).join(', ')} (${s.workPortions} Port.)`
+                      ? `${icon('work', 13)} Arbeit: ${s.workDays.map(getWeekdayShort).join(', ')} (${s.workPortions} Port.)`
                       : '';
                   const detailParts = [eatText, workText].filter(Boolean);
 
@@ -384,8 +536,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         <strong>
                           ${
                             s.isPrepAhead
-                              ? `🌙 ${getWeekdayLabel(s.cookDay)} Abend (Vorkochen)`
-                              : `🍳 ${getWeekdayLabel(s.cookDay)} kochen`
+                              ? `${icon('moon', 14)} ${getWeekdayLabel(s.cookDay)} Abend (Vorkochen)`
+                              : `${icon('cook', 14)} ${getWeekdayLabel(s.cookDay)} kochen`
                           }
                         </strong>
                         <small>
@@ -421,7 +573,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                                 data-day="${s.cookDay}"
                                 title="Am ${getWeekdayLabel(s.cookDay)} Abend für die Folgetage vorkochen"
                               >
-                                ${s.explicitPrepAhead ? '✓ ' : ''}🌙 Abends vorkochen
+                                ${s.explicitPrepAhead ? '✓ ' : ''}${icon('moon', 13)} Abends vorkochen
                               </button>`
                             : ''
                         }
@@ -432,7 +584,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 .join('')}
             </div>`
           : `<div class="notice-box" style="margin-top:12px;margin-bottom:0;">
-              Markiere oben mindestens 1 Tag bei <strong>🍳 Kochen</strong>, damit dein Menüplan erstellt werden kann.
+              Markiere oben mindestens 1 Tag bei <strong>${icon('cook', 14)} Kochen</strong>, damit dein Menüplan erstellt werden kann.
             </div>`
       }
 
@@ -485,7 +637,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ${
               cookCount > 0
                 ? `<div class="helper-banner tabular">
-                    <span>📅</span>
+                    <span>${icon('calendar', 16)}</span>
                     <span><strong>${cookCount} ${cookCount === 1 ? 'Kochtag' : 'Kochtage'}</strong> (${escapeHtml(cookDaySummaryLabels)}) = <strong>${cookCount} ${cookCount === 1 ? 'Hauptgericht' : 'Hauptgerichte'}</strong> · <strong>${summary.totalPortions} Portionen</strong> total (${summary.totalHomePortions}× Essen${summary.totalWorkPortions > 0 ? ` · <strong>${summary.totalWorkPortions}× Arbeit</strong>` : ''}${summary.totalExtraPortions > 0 ? ` · <strong>+${summary.totalExtraPortions} Extra</strong>` : ''}).</span>
                   </div>`
                 : ''
@@ -583,7 +735,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
         <label class="toggle-row leftover-toggle">
           <div>
-            <strong>♻️ Left-Over-Rezepte mitplanen</strong>
+            <strong>${icon('recycle', 15)} Left-Over-Rezepte mitplanen</strong>
             <small>z. B. Risotto → Arancini am Folgekochtag (max. 3 Tage später, Grundzutat wird nicht doppelt gekauft)</small>
           </div>
           <span class="switch">
@@ -860,35 +1012,35 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         <div class="meal-schedule-badges">
                           ${
                             recipe.isLeftover
-                              ? `<div class="leftover-chip">♻️ Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
+                              ? `<div class="leftover-chip">${icon('recycle', 13)} Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
                               : ''
                           }
                           ${
                             entry.prepForNextDays
-                              ? `<div class="prep-ahead-chip">🌙 Vorgekocht am ${getWeekdayLabel(entry.day)} Abend</div>`
+                              ? `<div class="prep-ahead-chip">${icon('moon', 13)} Vorgekocht am ${getWeekdayLabel(entry.day)} Abend</div>`
                               : ''
                           }
                           ${
                             Array.isArray(entry.eatDays) && entry.eatDays.length > 0
-                              ? `<div class="eat-days-chip">🍽️ Essen: ${entry.eatDays.map(getWeekdayShort).join(', ')}${entry.homePortions > 0 ? ` (${entry.homePortions} Port.)` : ''}</div>`
+                              ? `<div class="eat-days-chip">${icon('eat', 13)} Essen: ${entry.eatDays.map(getWeekdayShort).join(', ')}${entry.homePortions > 0 ? ` (${entry.homePortions} Port.)` : ''}</div>`
                               : ''
                           }
                           ${
                             entry.workLunchPortions > 0
                               ? Array.isArray(entry.workDays) && entry.workDays.length > 0
-                                ? `<div class="work-lunch-chip">💼 Arbeit Reste: ${entry.workDays.map(getWeekdayShort).join(', ')} (${entry.workLunchPortions} Port.)</div>`
-                                : `<div class="work-lunch-chip">💼 ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
+                                ? `<div class="work-lunch-chip">${icon('work', 13)} Arbeit Reste: ${entry.workDays.map(getWeekdayShort).join(', ')} (${entry.workLunchPortions} Port.)</div>`
+                                : `<div class="work-lunch-chip">${icon('work', 13)} ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
                               : ''
                           }
                           ${
                             entry.extraPortions > 0
-                              ? `<div class="extra-portions-chip">➕ +${entry.extraPortions} Extra (Gäste/Vorrat)</div>`
+                              ? `<div class="extra-portions-chip">${icon('plus', 13)} +${entry.extraPortions} Extra (Gäste/Vorrat)</div>`
                               : ''
                           }
                         </div>
                         <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
                         <div class="meta-row">
-                          <span class="source-badge" style="background:${src.color};">${escapeHtml(src.label)}</span>
+                          <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
                           ${(recipe.categories || [])
                             .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
@@ -904,7 +1056,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     ${
                       leftoverSuggestions.length > 0 && nextCookEntry
                         ? `<div class="leftover-suggest">
-                            <span>♻️ Reste-Idee für ${getWeekdayLabel(nextCookEntry.day)}:</span>
+                            <span>${icon('recycle', 14)} Reste-Idee für ${getWeekdayLabel(nextCookEntry.day)}:</span>
                             <button type="button" class="btn btn-sm btn-link" data-action="add-leftover" data-parent="${entry.entryId}" data-target="${nextCookEntry.entryId}" data-recipe="${leftoverSuggestions[0].id}">
                               «${escapeHtml(leftoverSuggestions[0].title)}» anwenden
                             </button>
@@ -930,7 +1082,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
                     ${renderPhotoStripHtml(recipe)}
 
-                    ${entry.note && !noteOpen ? `<div class="saved-note">📝 ${escapeHtml(entry.note)}</div>` : ''}
+                    ${entry.note && !noteOpen ? `<div class="saved-note">${icon('note', 14)} ${escapeHtml(entry.note)}</div>` : ''}
 
                     ${
                       noteOpen
@@ -946,7 +1098,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       </button>
                       ${
                         getPhotosForRecipe(recipe).length > 0
-                          ? `<button type="button" class="btn btn-link btn-sm" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">📸 Fotos (${getPhotosForRecipe(recipe).length})</button>`
+                          ? `<button type="button" class="btn btn-link btn-sm" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos (${getPhotosForRecipe(recipe).length})</button>`
                           : ''
                       }
                       ${
@@ -1159,13 +1311,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           </label>
           <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--text-muted);cursor:pointer;">
             <input type="checkbox" data-action="recipe-leftovers-only" ${recipeFilter.onlyLeftovers ? 'checked' : ''} />
-            ♻️ Nur Left-Over-Rezepte
+            ${icon('recycle', 14)} Nur Left-Over-Rezepte
           </label>
         </div>
       </div>
 
       <div style="margin-top:14px;">
         ${filtered
+          .slice(0, recipeDisplayLimit)
           .map((recipe) => {
             const src = getSource(recipe.source);
             const info = evaluateRecipeCost(
@@ -1183,9 +1336,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                   <div>
                     <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
                     <div class="meta-row">
-                      <span class="source-badge" style="background:${src.color};">${escapeHtml(src.label)}</span>
+                      <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                       <span class="pill tabular">${recipe.prepMinutes} Min.</span>
-                      ${recipe.isLeftover ? `<span class="chip chip-sm chip-ok">♻️ Reste: ${escapeHtml(recipe.leftoverBaseLabel || 'Vortag')}</span>` : ''}
+                      ${recipe.isLeftover ? `<span class="chip chip-sm chip-ok">${icon('recycle', 12)} Reste: ${escapeHtml(recipe.leftoverBaseLabel || 'Vortag')}</span>` : ''}
                       ${!compat ? `<span class="chip chip-sm chip-warn">Anderes Gerät nötig</span>` : ''}
                       ${(recipe.categories || [])
                         .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
@@ -1211,7 +1364,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                   </button>
                   ${
                     getPhotosForRecipe(recipe).length > 0
-                      ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">📸 Fotos (${getPhotosForRecipe(recipe).length})</button>`
+                      ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos (${getPhotosForRecipe(recipe).length})</button>`
                       : ''
                   }
                   ${
@@ -1231,6 +1384,15 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             `;
           })
           .join('')}
+        ${
+          filtered.length > recipeDisplayLimit
+            ? `<div style="margin-top:16px;text-align:center;">
+                <button type="button" class="btn" data-action="load-more-recipes">
+                  Weitere Rezepte laden (${recipeDisplayLimit} von ${filtered.length})
+                </button>
+              </div>`
+            : ''
+        }
       </div>
     `;
   }
@@ -1250,20 +1412,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       </div>
 
       <div class="card photo-capture-card">
-        <span class="kicker kicker-teal">Schnell erfassen</span>
-        <h2 class="card-title">📸 Kochbuch abfotografieren oder Foto hochladen</h2>
-        <p class="card-sub">Nimm eine oder mehrere Seiten direkt mit der Kamera auf oder wähle Fotos aus deiner Mediathek. Im Kochmodus kannst du direkt vom Foto kochen.</p>
+        <span class="kicker kicker-teal">Automatische Texterkennung (lokal)</span>
+        <h2 class="card-title">${icon('camera', 18)} Kochbuch-Rezept per Foto erfassen</h2>
+        <p class="card-sub">Foto aufnehmen oder hochladen — die lokale Texterkennung liest Titel, Zutaten mit Mengenangaben und Anleitung automatisch aus. Das Foto bleibt zusätzlich als Referenz gespeichert.</p>
         <div class="photo-capture-actions">
           <label class="btn btn-primary photo-file-label">
             <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="quick-photo-capture" />
-            📷 Mit Kamera aufnehmen
+            ${icon('camera', 15)} Mit Kamera aufnehmen
           </label>
           <label class="btn btn-link photo-file-label">
             <input type="file" accept="image/*" multiple class="sr-file-input" data-action="quick-photo-capture" />
-            🖼️ Foto hochladen
+            ${icon('image', 15)} Foto hochladen
           </label>
-          <button type="button" class="btn" data-action="open-add-recipe">
-            + Ohne Foto erfassen
+          <button type="button" class="btn btn-ghost" data-action="open-add-recipe">
+            + Manuell ohne Foto
           </button>
         </div>
       </div>
@@ -1276,7 +1438,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             </div>`
           : `<div class="section-header" style="margin:20px 0 10px;">
               <h2 class="card-title" style="margin:0;">Gespeicherte Rezepte (${customRecipes.length})</h2>
-              ${totalPhotos > 0 ? `<span class="chip chip-sm chip-ok tabular">📸 ${totalPhotos} ${totalPhotos === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
+              ${totalPhotos > 0 ? `<span class="chip chip-sm chip-ok tabular">${icon('camera', 13)} ${totalPhotos} ${totalPhotos === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
             </div>
             ${customRecipes
               .map((recipe) => {
@@ -1297,9 +1459,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       <div>
                         <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
                         <div class="meta-row">
-                          <span class="source-badge" style="background:${src.color};">${escapeHtml(src.label)}</span>
+                          <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
-                          ${photos.length > 0 ? `<span class="chip chip-sm chip-ok">📸 ${photos.length} ${photos.length === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
+                          ${photos.length > 0 ? `<span class="chip chip-sm chip-ok">${icon('camera', 12)} ${photos.length} ${photos.length === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
                           ${(recipe.categories || [])
                             .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
                             .join('')}
@@ -1332,7 +1494,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       </button>
                       ${
                         photos.length > 0
-                          ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">📸 Fotos ansehen</button>`
+                          ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos ansehen</button>`
                           : ''
                       }
                       ${
@@ -1437,13 +1599,23 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       `;
     } else if (modalState.type === 'addToPlan') {
       const used = new Set((state.currentPlan?.entries || []).map((e) => e.recipeId));
-      const available = getAllRecipes().filter((r) => !used.has(r.id));
+      const qAdd = addToPlanQuery.trim().toLowerCase();
+      const available = getAllRecipes().filter((r) => {
+        if (used.has(r.id)) return false;
+        if (!qAdd) return true;
+        const hay = `${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase();
+        return hay.includes(qAdd);
+      });
       content = `
         <div class="modal-header">
           <h2>Gericht zum Plan hinzufügen</h2>
           <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
         </div>
+        <div style="margin-bottom:12px;">
+          <input id="add-to-plan-search" class="input" type="search" placeholder="Gericht oder Zutat suchen (${available.length} verfügbar)..." value="${escapeHtml(addToPlanQuery)}" data-action="add-to-plan-search" />
+        </div>
         ${available
+          .slice(0, 40)
           .map((recipe) => {
             const src = getSource(recipe.source);
             const info = evaluateRecipeCost(recipe, state.planInput.portionsPerRecipe, state.planInput.store, state.planInput.pantry);
@@ -1458,6 +1630,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             `;
           })
           .join('')}
+        ${available.length > 40 ? `<p class="muted-note">Zeige erste 40 von ${available.length} Gerichten — nutze die Suche oben zum Filtern.</p>` : ''}
       `;
     } else if (modalState.type === 'addRecipe') {
       const editRecipe = modalState.editRecipeId
@@ -1491,18 +1664,30 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
           <div class="photo-upload-box" style="margin-bottom:12px;">
             <div class="photo-upload-head">
-              <strong>📸 Fotos / Kochbuchseiten</strong>
-              <small>Mehrere Seiten möglich — lokal gespeichert</small>
+              <strong>${icon('camera', 15)} Fotos & Texterkennung</strong>
+              <small>Lokal auf deinem Gerät — inkl. Foto-Referenz</small>
             </div>
             <div class="photo-capture-actions" style="margin-top:8px;">
               <label class="btn btn-sm btn-primary photo-file-label">
                 <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="modal-photo-input" />
-                📷 Kamera
+                ${icon('camera', 14)} Kamera
               </label>
               <label class="btn btn-sm btn-link photo-file-label">
                 <input type="file" accept="image/*" multiple class="sr-file-input" data-action="modal-photo-input" />
-                🖼️ Foto wählen
+                ${icon('image', 14)} Foto wählen
               </label>
+              <button
+                type="button"
+                id="cr-ocr-run-btn"
+                class="btn btn-sm"
+                data-action="run-modal-ocr"
+                ${modalDraftPhotos.length === 0 || modalOcrState.running ? 'disabled' : ''}
+              >
+                ${icon('note', 14)} Text erkennen
+              </button>
+            </div>
+            <div id="cr-ocr-status">
+              ${renderModalOcrStatusHtml()}
             </div>
             <div id="cr-photo-gallery">
               ${renderModalPhotoGalleryHtml()}
@@ -1955,7 +2140,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'open-add-to-plan') {
+      addToPlanQuery = '';
       openModal({ type: 'addToPlan' });
+      return;
+    }
+
+    if (action === 'load-more-recipes') {
+      recipeDisplayLimit += 40;
+      render();
       return;
     }
 
@@ -2141,7 +2333,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       if (idx >= 0 && idx < modalDraftPhotos.length) {
         modalDraftPhotos.splice(idx, 1);
         refreshModalPhotoGallery();
+        refreshModalOcrStatus();
       }
+      return;
+    }
+
+    if (action === 'run-modal-ocr') {
+      runModalOcr({ forceOverwrite: true });
       return;
     }
 
@@ -2252,17 +2450,19 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       if (action === 'quick-photo-capture') {
         openModal({ type: 'addRecipe', initialPhotos: processed });
-        const titleInput = document.getElementById('cr-title');
-        if (titleInput) titleInput.focus();
+        runModalOcr({ forceOverwrite: true });
       } else {
         modalDraftPhotos.push(...processed);
         refreshModalPhotoGallery();
+        refreshModalOcrStatus();
+        const ingVal = (document.getElementById('cr-ingredients')?.value || '').trim();
+        const stepsVal = (document.getElementById('cr-steps')?.value || '').trim();
+        if (!ingVal && !stepsVal) {
+          runModalOcr({ forceOverwrite: false });
+        } else {
+          showToast('Foto hinzugefügt — tippe auf «Text erkennen» für OCR');
+        }
       }
-      showToast(
-        processed.length === 1
-          ? 'Foto hinzugefügt'
-          : `${processed.length} Fotos hinzugefügt`
-      );
       return;
     }
 
@@ -2347,24 +2547,28 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'recipe-source-filter') {
       recipeFilter.source = el.value;
+      recipeDisplayLimit = 40;
       render();
       return;
     }
 
     if (action === 'recipe-cat-filter') {
       recipeFilter.category = el.value;
+      recipeDisplayLimit = 40;
       render();
       return;
     }
 
     if (action === 'recipe-compatible-only') {
       recipeFilter.onlyCompatible = el.checked;
+      recipeDisplayLimit = 40;
       render();
       return;
     }
 
     if (action === 'recipe-leftovers-only') {
       recipeFilter.onlyLeftovers = el.checked;
+      recipeDisplayLimit = 40;
       render();
     }
   });
@@ -2386,9 +2590,22 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'recipe-search') {
       recipeFilter.query = el.value;
+      recipeDisplayLimit = 40;
       const pos = el.selectionStart;
       render();
       const ref = document.getElementById('recipe-search');
+      if (ref) {
+        ref.focus();
+        if (pos !== null) ref.setSelectionRange(pos, pos);
+      }
+      return;
+    }
+
+    if (action === 'add-to-plan-search') {
+      addToPlanQuery = el.value;
+      const pos = el.selectionStart;
+      renderModal();
+      const ref = document.getElementById('add-to-plan-search');
       if (ref) {
         ref.focus();
         if (pos !== null) ref.setSelectionRange(pos, pos);

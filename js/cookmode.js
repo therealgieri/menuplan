@@ -11,6 +11,7 @@
  */
 
 import { formatIngredientAmount } from './planner.js';
+import { icon } from './icons.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -177,7 +178,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
             // optional
           }
         }
-        showToast('⏰ Timer abgelaufen!');
+        showToast('Timer abgelaufen!');
       }
       if (active) render();
     }, 1000);
@@ -269,7 +270,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
             ${
               wakeLockSupported
                 ? `<button type="button" class="chip chip-sm ${wakeLockActive ? 'chip-ok' : ''}" data-cook="toggle-wakelock" title="Bildschirm wach halten">
-                    ${wakeLockActive ? '☀️ Display wach' : '💤 Display normal'}
+                    ${wakeLockActive ? `${icon('sun', 13)} Display wach` : `${icon('moon', 13)} Display normal`}
                   </button>`
                 : ''
             }
@@ -325,7 +326,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
                         ${photos.length > 1 ? `Seite ${photoIndex + 1} von ${photos.length}` : 'Abfotografiertes Rezept'}
                       </h3>
                     </div>
-                    <button type="button" class="btn btn-sm btn-link" data-cook="zoom-photo">🔍 Vergrössern</button>
+                    <button type="button" class="btn btn-sm btn-link" data-cook="zoom-photo">${icon('zoomIn', 14)} Vergrössern</button>
                   </div>
                   <button type="button" class="cook-photo-stage" data-cook="zoom-photo" aria-label="Rezept-Foto vergrössern">
                     <img src="${photos[photoIndex].dataUrl}" alt="${escapeHtml(recipe.title)} — Foto ${photoIndex + 1}" />
@@ -450,7 +451,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
                             <span class="check-circle">${done ? '✓' : ''}</span>
                             <span class="cook-ing-label">
                               ${qty ? `<strong class="tabular">${escapeHtml(qty)}</strong> ` : ''}${escapeHtml(ing.name)}
-                              ${ing.isLeftoverBase ? ` <span class="chip chip-sm chip-ok">♻️ Reste</span>` : ''}
+                              ${ing.isLeftoverBase ? ` <span class="chip chip-sm chip-ok">${icon('recycle', 12)} Reste</span>` : ''}
                             </span>
                           </button>
                         `;
@@ -507,7 +508,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
             stepIndex += 1;
             render();
           } else {
-            showToast('Guten Appetit! 🎉');
+            showToast('Guten Appetit!');
             close();
           }
         } else if (action === 'select-photo') {
