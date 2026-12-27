@@ -1486,6 +1486,84 @@ export function pickRerollRecipeForEntry(allRecipes, plan, entryId, planInput, a
 }
 
 /**
+ * Findet passende Einzelrezepte basierend auf den vorhandenen Lebensmitteln im Vorrat.
+ * Sortiert wahlweise nach Vorrats-Abdeckung, günstigstem Zukauf (CHF) oder Zubereitungszeit.
+ */
+export function findRecipesByPantry(allRecipes, pantryTags, options = {}) {
+  const cleanPantry = Array.isArray(pantryTags)
+    ? pantryTags.map((t) => String(t || '').trim()).filter(Boolean)
+    : [];
+  if (cleanPantry.length === 0) {
+    return { totalMatches: 0, items: [] };
+  }
+
+  const portions = Math.max(1, Math.min(12, Number(options.portions || 2)));
+  const storeId = options.storeId || 'migros';
+  const appliances = Array.isArray(options.appliances) ? options.appliances : [];
+  const onlyCompatible = Boolean(options.onlyCompatible);
+  const category = options.category || 'all';
+  const sortBy = options.sortBy || 'coverage';
+  const seasonId = options.seasonId || getCurrentSeason().id;
+  const limit = Math.max(1, Math.min(100, Number(options.limit || 30)));
+
+  const matched = [];
+  for (const recipe of allRecipes || []) {
+    if (!recipe || recipe.isLeftover) continue;
+    if (!isStandaloneMainMeal(recipe)) continue;
+    if (category !== 'all' && !(recipe.categories || []).includes(category)) continue;
+
+    const compatible = isRecipeCompatibleWithAppliances(recipe, appliances);
+    if (onlyCompatible && !compatible) continue;
+
+    const costInfo = evaluateRecipeCost(recipe, portions, storeId, cleanPantry);
+    const matchCount = costInfo.matchedPantry.length;
+    if (matchCount === 0) continue;
+
+    const missingCount = costInfo.missingIngredients.length;
+    const totalIngredients = matchCount + missingCount;
+    const seasonInfo = evaluateSeasonality(recipe, seasonId);
+    const autoSideId = pickBestSideDishForRecipe(recipe, []);
+
+    matched.push({
+      recipe,
+      costInfo,
+      matchCount,
+      missingCount,
+      totalIngredients,
+      pantryRatio: costInfo.pantryRatio,
+      pantryPercent: Math.round(costInfo.pantryRatio * 100),
+      compatible,
+      seasonInfo,
+      autoSideId
+    });
+  }
+
+  matched.sort((a, b) => {
+    if (sortBy === 'cheapest') {
+      if (a.costInfo.buyCost !== b.costInfo.buyCost) return a.costInfo.buyCost - b.costInfo.buyCost;
+      if (b.pantryRatio !== a.pantryRatio) return b.pantryRatio - a.pantryRatio;
+      return b.matchCount - a.matchCount;
+    }
+    if (sortBy === 'fastest') {
+      if (a.recipe.prepMinutes !== b.recipe.prepMinutes) return a.recipe.prepMinutes - b.recipe.prepMinutes;
+      if (b.pantryRatio !== a.pantryRatio) return b.pantryRatio - a.pantryRatio;
+      return a.costInfo.buyCost - b.costInfo.buyCost;
+    }
+    // Standard: höchste Vorrats-Abdeckung, dann meiste Treffer, dann wenigste fehlende Zutaten, dann günstigster Zukauf
+    if (Math.abs(b.pantryRatio - a.pantryRatio) > 0.001) return b.pantryRatio - a.pantryRatio;
+    if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+    if (a.missingCount !== b.missingCount) return a.missingCount - b.missingCount;
+    if (a.costInfo.buyCost !== b.costInfo.buyCost) return a.costInfo.buyCost - b.costInfo.buyCost;
+    return b.seasonInfo.scoreDelta - a.seasonInfo.scoreDelta;
+  });
+
+  return {
+    totalMatches: matched.length,
+    items: matched.slice(0, limit)
+  };
+}
+
+/**
  * Fasst alle Zutaten des aktuellen Menüplans zu einer Einkaufsliste zusammen.
  */
 function isNonBuyableIngredient(name) {

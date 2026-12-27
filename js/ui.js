@@ -30,7 +30,8 @@ import {
   parseIngredientLines,
   detectSourceFromUrl,
   getBasicSideById,
-  pickBestSideDishForRecipe
+  pickBestSideDishForRecipe,
+  findRecipesByPantry
 } from './planner.js';
 import {
   formatShoppingListText,
@@ -101,6 +102,15 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
   let tutorialStep = null; // null | 0..4
   let openNoteEntryId = null;
+  let recipeViewMode = 'catalog'; // 'catalog' | 'pantry'
+  let pantryFinder = {
+    portions: null,
+    category: 'all',
+    onlyCompatible: true,
+    sortBy: 'coverage',
+    limit: 24,
+    spotlightId: null
+  };
   let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
   let recipeDisplayLimit = 40;
   let addToPlanQuery = '';
@@ -1564,8 +1574,211 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     `;
   }
 
+  function renderPantryFinderView(state, allRecipes) {
+    const pantry = state.planInput.pantry || [];
+    const portions = Math.max(
+      1,
+      Math.min(12, Number(pantryFinder.portions || state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2))
+    );
+    const store = getStore(state.planInput.store);
+    const season = getCurrentSeason();
+
+    const searchRes = findRecipesByPantry(allRecipes, pantry, {
+      portions,
+      storeId: store.id,
+      appliances: state.setup.appliances,
+      onlyCompatible: pantryFinder.onlyCompatible,
+      category: pantryFinder.category,
+      sortBy: pantryFinder.sortBy,
+      seasonId: season.id,
+      limit: pantryFinder.limit
+    });
+
+    const spotlightItem = pantryFinder.spotlightId
+      ? searchRes.items.find((x) => x.recipe.id === pantryFinder.spotlightId) || null
+      : null;
+
+    const renderMatchCard = (item, isSpotlight = false) => {
+      const { recipe, costInfo, matchCount, totalIngredients, pantryPercent, compatible, autoSideId } = item;
+      const src = getSource(recipe.source);
+      const hasDirect = recipe.linkType === 'direct' && recipe.url;
+      const side = getBasicSideById(autoSideId);
+      const isFullMatch = costInfo.missingIngredients.length === 0;
+
+      return `
+        <article class="meal-card ${isSpotlight ? 'spotlight-card' : ''}">
+          ${
+            isSpotlight
+              ? `<div class="kicker" style="color:var(--primary);margin-bottom:8px;">Zufälliger Vorschlag aus deinen Top-Treffern</div>`
+              : ''
+          }
+          <div class="meal-top">
+            <div>
+              <div class="meal-schedule-badges">
+                <span class="chip chip-sm tabular ${isFullMatch ? 'chip-ok' : ''}" style="${!isFullMatch ? 'background:var(--tint-mint);color:var(--primary);font-weight:600;' : ''}">
+                  ${isFullMatch ? '✓ 100 % vorrätig' : `${matchCount}/${totalIngredients} Zutaten vorhanden (${pantryPercent} %)`}
+                </span>
+                ${!compatible ? `<span class="chip chip-sm chip-warn">Anderes Gerät nötig</span>` : ''}
+              </div>
+              <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
+              <div class="meta-row">
+                <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
+                <span class="pill tabular">${recipe.prepMinutes} Min.</span>
+                ${(recipe.categories || [])
+                  .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
+                  .join('')}
+              </div>
+            </div>
+            <div class="meal-price tabular">
+              <strong style="color:${costInfo.buyCost === 0 ? 'var(--ok)' : 'var(--ink)'};">${formatChf(costInfo.buyCost)}</strong>
+              <small>${costInfo.buyCost === 0 ? 'Alles zu Hause' : 'Zukauf'} · ${portions} Port.</small>
+            </div>
+          </div>
+
+          <div class="pantry-match-bar" aria-hidden="true">
+            <div class="pantry-match-fill ${isFullMatch ? 'full' : ''}" style="width:${pantryPercent}%;"></div>
+          </div>
+
+          <div class="pantry-hit">✓ Vorhanden: ${escapeHtml(costInfo.matchedPantry.join(', '))}${costInfo.savedCost > 0 ? ` (spart ca. ${formatChf(costInfo.savedCost)})` : ''}</div>
+
+          ${
+            costInfo.missingIngredients.length > 0
+              ? `<div class="pantry-missing-line">Noch einkaufen (${costInfo.missingIngredients.length}): ${escapeHtml(costInfo.missingIngredients.join(', '))}</div>`
+              : `<div class="pantry-missing-line" style="color:var(--ok);font-weight:500;">✓ Alle Zutaten bereits zu Hause — du kannst sofort loskochen.</div>`
+          }
+
+          ${
+            side
+              ? `<div style="font-size:0.79rem;color:var(--ink-muted);margin-top:6px;">
+                  Passende Beilage (Mein Tiptopf): <strong>${escapeHtml(side.label)}</strong>${side.url ? ` · <a href="${escapeHtml(side.url)}" target="_blank" rel="noopener noreferrer">Rezept ↗</a>` : ''}
+                </div>`
+              : ''
+          }
+
+          ${renderPhotoStripHtml(recipe)}
+
+          <div class="meal-actions">
+            <button type="button" class="btn btn-sm btn-primary" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${portions}">
+              Kochmodus starten
+            </button>
+            ${
+              recipe.url
+                ? `<a class="btn btn-sm btn-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
+                : ''
+            }
+            <button type="button" class="btn btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}" data-portions="${portions}">+ In Menüplan</button>
+          </div>
+        </article>
+      `;
+    };
+
+    return `
+      <div class="card">
+        <span class="kicker">Einzelrezept-Suche</span>
+        <h2 class="card-title">Aus deinen Vorräten kochen</h2>
+        <p class="card-sub">Deine gespeicherten «Vorräte zu Hause» werden automatisch übernommen. Ergänze oder entferne Zutaten und finde sofort das beste Einzelrezept aus ${allRecipes.length} Gerichten.</p>
+
+        <form class="inline-form" data-action="add-pantry-form">
+          <input id="pantry-finder-input" class="input" type="text" placeholder="Zutat hinzufügen (z. B. Kartoffeln, Lauch, Eier, Rahm)" />
+          <button type="submit" class="btn btn-primary btn-sm">Hinzufügen</button>
+        </form>
+
+        ${
+          pantry.length > 0
+            ? `<div class="tag-list">
+                ${pantry
+                  .map(
+                    (tag) => `<span class="tag-item">${escapeHtml(tag)} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`
+                  )
+                  .join('')}
+              </div>`
+            : `<p class="muted-note">Noch keine Vorräte angegeben — tippe unten auf vorhandene Zutaten oder gib sie oben ein.</p>`
+        }
+
+        <div class="divider"></div>
+        <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:8px;">Schnell hinzufügen:</div>
+        <div class="chip-row">
+          ${PANTRY_SUGGESTIONS.map((item) => {
+            const exists = pantry.some((p) => p.toLowerCase() === item.toLowerCase());
+            return `<button type="button" class="chip chip-sm ${exists ? 'selected' : ''}" data-action="${exists ? 'remove-pantry' : 'quick-pantry'}" data-tag="${escapeHtml(item)}">${exists ? '✓ ' : '+ '}${escapeHtml(item)}</button>`;
+          }).join('')}
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="pantry-finder-controls">
+          <div class="stepper-box" style="padding:8px 12px;">
+            <div class="stepper-label">
+              <strong>Portionen</strong>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-pantry-portions" data-delta="-1" aria-label="Weniger Portionen">−</button>
+              <span class="stepper-value tabular">${portions}</span>
+              <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-pantry-portions" data-delta="1" aria-label="Mehr Portionen">+</button>
+            </div>
+          </div>
+
+          <select class="select" style="width:auto;" data-action="pantry-finder-cat" aria-label="Kategorie filtern">
+            <option value="all" ${pantryFinder.category === 'all' ? 'selected' : ''}>Alle Kategorien</option>
+            ${CATEGORIES.map((c) => `<option value="${c.id}" ${pantryFinder.category === c.id ? 'selected' : ''}>${escapeHtml(c.short)}</option>`).join('')}
+          </select>
+
+          <select class="select" style="width:auto;" data-action="pantry-finder-sort" aria-label="Sortierung wählen">
+            <option value="coverage" ${pantryFinder.sortBy === 'coverage' ? 'selected' : ''}>Beste Vorrats-Abdeckung</option>
+            <option value="cheapest" ${pantryFinder.sortBy === 'cheapest' ? 'selected' : ''}>Günstigster Zukauf (CHF)</option>
+            <option value="fastest" ${pantryFinder.sortBy === 'fastest' ? 'selected' : ''}>Schnellste Zubereitung</option>
+          </select>
+
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.84rem;color:var(--ink-muted);cursor:pointer;">
+            <input type="checkbox" data-action="pantry-finder-compatible" ${pantryFinder.onlyCompatible ? 'checked' : ''} />
+            Nur meine Küchengeräte
+          </label>
+        </div>
+
+        ${
+          searchRes.totalMatches > 0
+            ? `<div class="chip-row" style="margin-top:14px;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.84rem;color:var(--ink-muted);">${searchRes.totalMatches} passende Rezepte gefunden (${escapeHtml(store.label)}-Richtpreise · Basis: ${renderPriceSourceLink()})</span>
+                <button type="button" class="btn btn-sm btn-link" data-action="pantry-random-pick">${icon('refresh', 14)} Zufälliger Top-Treffer</button>
+              </div>`
+            : ''
+        }
+      </div>
+
+      ${
+        pantry.length === 0
+          ? `<div class="card empty-state" style="margin-top:16px;">
+              <h2>Was hast du gerade zu Hause?</h2>
+              <p>Wähle oben 2 bis 5 vorhandene Lebensmittel aus (z. B. Eier, Rahm, Pasta, Rüebli) — ich zeige dir sofort die besten Einzelrezepte mit geringstem Zukauf.</p>
+            </div>`
+          : searchRes.totalMatches === 0
+            ? `<div class="card empty-state" style="margin-top:16px;">
+                <h2>Keine direkten Treffer</h2>
+                <p>Ergänze noch 1–2 Zutaten oder lockere den Kategorie-/Geräte-Filter oben.</p>
+              </div>`
+            : `<div style="margin-top:16px;">
+                ${spotlightItem ? renderMatchCard(spotlightItem, true) : ''}
+                ${searchRes.items
+                  .filter((x) => !spotlightItem || x.recipe.id !== spotlightItem.recipe.id)
+                  .map((item) => renderMatchCard(item, false))
+                  .join('')}
+                ${
+                  searchRes.totalMatches > pantryFinder.limit
+                    ? `<div style="margin-top:16px;text-align:center;">
+                        <button type="button" class="btn" data-action="load-more-pantry-matches">
+                          Weitere Treffer laden (${searchRes.items.length} von ${searchRes.totalMatches})
+                        </button>
+                      </div>`
+                    : ''
+                }
+              </div>`
+      }
+    `;
+  }
+
   function renderRecipesView(state) {
     const allRecipes = getAllRecipes();
+    const pantryCount = (state.planInput.pantry || []).length;
     const q = recipeFilter.query.trim().toLowerCase();
 
     const filtered = allRecipes.filter((r) => {
@@ -1583,12 +1796,25 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     return `
       <div class="page-intro">
         <div class="section-header" style="margin-bottom:4px;">
-          <h1 style="margin:0;">Rezept-Katalog</h1>
+          <h1 style="margin:0;">Rezepte</h1>
           <button type="button" class="btn btn-primary btn-sm" data-action="open-add-recipe">+ Eigenes Rezept</button>
         </div>
-        <p>${allRecipes.length} kuratierte Rezepte & Links (nur Metadaten, keine Volltext-Kopien). ${filtered.length} Treffer.</p>
+        <p>${allRecipes.length} verifizierte Rezepte & Links (nur Metadaten, keine Volltext-Kopien).</p>
       </div>
 
+      <div class="segmented-control" role="tablist" aria-label="Rezepte-Ansicht wählen" style="margin-bottom:18px;">
+        <button type="button" role="tab" aria-selected="${recipeViewMode === 'catalog' ? 'true' : 'false'}" class="segmented-btn ${recipeViewMode === 'catalog' ? 'active' : ''}" data-action="set-recipe-mode" data-mode="catalog">
+          Alle Rezepte (${filtered.length})
+        </button>
+        <button type="button" role="tab" aria-selected="${recipeViewMode === 'pantry' ? 'true' : 'false'}" class="segmented-btn ${recipeViewMode === 'pantry' ? 'active' : ''}" data-action="set-recipe-mode" data-mode="pantry">
+          Aus Vorräten finden${pantryCount > 0 ? ` (${pantryCount})` : ''}
+        </button>
+      </div>
+
+      ${
+        recipeViewMode === 'pantry'
+          ? renderPantryFinderView(state, allRecipes)
+          : `
       <div class="card">
         <div class="recipe-search-bar">
           <input id="recipe-search" class="input" type="search" placeholder="Suchen nach Gericht oder Zutat..." value="${escapeHtml(recipeFilter.query)}" data-action="recipe-search" />
@@ -1690,7 +1916,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               </div>`
             : ''
         }
-      </div>
+      </div>`
+      }
     `;
   }
 
@@ -2136,7 +2363,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   // ==================== HELPERS ====================
 
-  function addEntryToPlan(recipeId) {
+  function addEntryToPlan(recipeId, customPortions = null) {
     const state = getState();
     const dayPool = state.planInput.days.length > 0 ? state.planInput.days : ['mo'];
     let plan = state.currentPlan;
@@ -2153,7 +2380,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const nextDay = dayPool[plan.entries.length % dayPool.length];
     const defaultPortions = Math.max(
       1,
-      Number(state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2)
+      Number(customPortions || state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2)
     );
     const addedRecipe = getAllRecipes().find((r) => r.id === recipeId);
     const existingSideIds = (plan.entries || []).map((e) => e.sideId).filter(Boolean);
@@ -2612,6 +2839,53 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'set-recipe-mode') {
+      recipeViewMode = actionEl.dataset.mode === 'pantry' ? 'pantry' : 'catalog';
+      pantryFinder.spotlightId = null;
+      render();
+      return;
+    }
+
+    if (action === 'step-pantry-portions') {
+      const cur = Number(pantryFinder.portions || state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2);
+      pantryFinder.portions = Math.max(1, Math.min(12, cur + Number(actionEl.dataset.delta || 0)));
+      render();
+      return;
+    }
+
+    if (action === 'pantry-random-pick') {
+      const portions = Math.max(
+        1,
+        Math.min(12, Number(pantryFinder.portions || state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2))
+      );
+      const res = findRecipesByPantry(getAllRecipes(), state.planInput.pantry || [], {
+        portions,
+        storeId: state.planInput.store,
+        appliances: state.setup.appliances,
+        onlyCompatible: pantryFinder.onlyCompatible,
+        category: pantryFinder.category,
+        sortBy: pantryFinder.sortBy,
+        limit: 12
+      });
+      if (res.items.length === 0) {
+        showToast('Keine Treffer zum Auswürfeln vorhanden');
+        return;
+      }
+      const pool = res.items.filter((x) => x.recipe.id !== pantryFinder.spotlightId);
+      const pickPool = pool.length > 0 ? pool : res.items;
+      const picked = pickPool[Math.floor(Math.random() * pickPool.length)];
+      pantryFinder.spotlightId = picked.recipe.id;
+      showToast(`Vorschlag: ${picked.recipe.title}`);
+      render();
+      return;
+    }
+
+    if (action === 'load-more-pantry-matches') {
+      pantryFinder.limit += 24;
+      render();
+      return;
+    }
+
     if (action === 'load-more-recipes') {
       recipeDisplayLimit += 40;
       render();
@@ -2619,7 +2893,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'quick-add-to-plan') {
-      addEntryToPlan(actionEl.dataset.id);
+      const pVal = actionEl.dataset.portions ? Number(actionEl.dataset.portions) : null;
+      addEntryToPlan(actionEl.dataset.id, pVal);
       if (modalState?.type === 'addToPlan') closeModal();
       render();
       return;
@@ -3159,6 +3434,29 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'pantry-finder-cat') {
+      pantryFinder.category = el.value;
+      pantryFinder.limit = 24;
+      pantryFinder.spotlightId = null;
+      render();
+      return;
+    }
+
+    if (action === 'pantry-finder-sort') {
+      pantryFinder.sortBy = el.value;
+      pantryFinder.spotlightId = null;
+      render();
+      return;
+    }
+
+    if (action === 'pantry-finder-compatible') {
+      pantryFinder.onlyCompatible = el.checked;
+      pantryFinder.limit = 24;
+      pantryFinder.spotlightId = null;
+      render();
+      return;
+    }
+
     if (action === 'toggle-export-prices') {
       setState({ setup: { ...state.setup, includePricesInExport: el.checked } });
       return;
@@ -3260,7 +3558,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const state = getState();
 
     if (action === 'add-pantry-form') {
-      const input = document.getElementById('pantry-input');
+      const input = form.querySelector('input');
       if (input && input.value.trim()) {
         addPantryTags(input.value);
       }

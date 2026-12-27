@@ -455,6 +455,24 @@ assert(BASIC_SIDES.every(s => s.source === 'meintiptopf' && typeof s.url === 'st
 const sidePdf = buildMenuPlanPdfHtml({ plan: sidePlan, allRecipes: CATALOG, pantryTags: [], storeLabel: 'Migros', seasonLabel: 'Winter' });
 assert(sidePdf.includes('Basmatireis') && sidePdf.includes('Beilage'), 'PDF-Export zeigt die Basic-Beilage im Wochenplan und in den Zutaten');
 
+// Test: Einzelrezept-Suche nach vorhandenen Lebensmitteln im Vorrat (findRecipesByPantry)
+const emptyPantryRes = findRecipesByPantry(CATALOG, []);
+assert(emptyPantryRes.totalMatches === 0 && emptyPantryRes.items.length === 0, 'Leerer Vorrat liefert 0 Treffer');
+const pantrySearchRes = findRecipesByPantry(
+  CATALOG,
+  ['Kartoffeln', 'Zwiebeln', 'Butter', 'Rahm', 'Eier', 'Pasta'],
+  { portions: 2, storeId: 'migros', appliances: ['kochherd', 'backofen'], onlyCompatible: true, sortBy: 'coverage', limit: 20 }
+);
+assert(pantrySearchRes.totalMatches >= 20, 'Vorrats-Einzelsuche findet viele passende Rezepte (' + pantrySearchRes.totalMatches + ')');
+assert(pantrySearchRes.items[0].pantryRatio >= pantrySearchRes.items[pantrySearchRes.items.length - 1].pantryRatio, 'Ergebnisse sind nach Vorrats-Abdeckung absteigend sortiert');
+assert(pantrySearchRes.items.every(x => x.matchCount >= 1 && x.compatible), 'Alle Treffer haben >= 1 Vorrats-Treffer und passen zu den Küchengeräten');
+const cheapestRes = findRecipesByPantry(
+  CATALOG,
+  ['Kartoffeln', 'Zwiebeln', 'Butter', 'Rahm', 'Eier', 'Pasta'],
+  { portions: 2, storeId: 'migros', sortBy: 'cheapest', limit: 10 }
+);
+assert(cheapestRes.items[0].costInfo.buyCost <= cheapestRes.items[cheapestRes.items.length - 1].costInfo.buyCost, 'Sortierung nach günstigstem Zukauf funktioniert');
+
 // Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
 assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
 assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');

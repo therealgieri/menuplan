@@ -1479,6 +1479,81 @@ details > summary {
   min-width: 180px;
 }
 
+/* Apple Segmented Control (Rezepte: Alle Rezepte | Aus Vorräten finden) */
+.segmented-control {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+  max-width: 440px;
+  padding: 4px;
+  border-radius: var(--rounded-full);
+  background: var(--fill-subtle);
+  gap: 4px;
+}
+
+.segmented-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 9px 16px;
+  border-radius: var(--rounded-full);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background 0.2s var(--ease-apple), color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple);
+}
+
+.segmented-btn:hover {
+  color: var(--ink);
+}
+
+.segmented-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.pantry-finder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pantry-match-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--rounded-full);
+  background: var(--fill-subtle);
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+
+.pantry-match-fill {
+  height: 100%;
+  border-radius: var(--rounded-full);
+  background: var(--primary);
+  transition: width 0.25s var(--ease-apple);
+}
+
+.pantry-match-fill.full {
+  background: var(--ok);
+}
+
+.pantry-missing-line {
+  font-size: 0.81rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.spotlight-card {
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--hairline-soft));
+  box-shadow: 0 4px 24px rgba(0, 113, 227, 0.10), var(--shadow-card);
+}
+
 .note-editor {
   margin-top: 12px;
 }
