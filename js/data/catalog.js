@@ -1,6 +1,6 @@
 /**
  * Kuratierter Rezept-Katalog (nur Metadaten & Links — KEINE Volltext-Anleitungen).
- * Preise sind grobe CH-Basis-Richtwerte (Migros = 1.00) für die angegebenen basePortions.
+ * Preise sind kalibrierte Migros-CH-Richtwerte (Basis: migros.ch, Faktor 1.00) für die angegebenen basePortions.
  * Bei linkType === 'source' führt der Link direkt auf die offizielle Rezeptübersicht
  * der jeweiligen Quelle (inkl. searchQuery zum schnellen Auffinden des Rezepts).
  */
@@ -18,14 +18,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Hokkaido-Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['kürbis'] },
-      { name: 'Blattspinat', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['spinat'] },
-      { name: 'Lasagneblätter', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.2, tags: ['pasta', 'lasagne'] },
-      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['ricotta', 'käse'] },
-      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['parmesan', 'käse'] },
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] }
+      { name: 'Hokkaido-Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kürbis'] },
+      { name: 'Blattspinat', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.85, tags: ['spinat'] },
+      { name: 'Lasagneblätter', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.95, tags: ['pasta', 'lasagne'] },
+      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['ricotta', 'käse'] },
+      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan', 'käse'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] }
     ]
   },
   {
@@ -39,12 +39,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['backofen', 'stabmixer'],
     ingredients: [
-      { name: 'Cottage Cheese', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.4, tags: ['cottage', 'käse'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eier', 'ei'] },
-      { name: 'Mozzarella light', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['mozzarella', 'käse'] },
-      { name: 'Tomatensauce / Passata', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['tomaten', 'passata', 'pelati'] },
-      { name: 'Rucola', amount: 60, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['rucola', 'salat'] },
-      { name: 'Cherrytomaten', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['tomaten'] }
+      { name: 'Cottage Cheese', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['cottage', 'käse'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier', 'ei'] },
+      { name: 'Mozzarella light', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['mozzarella', 'käse'] },
+      { name: 'Tomatensauce / Passata', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['tomaten', 'passata', 'pelati'] },
+      { name: 'Rucola', amount: 60, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['rucola', 'salat'] },
+      { name: 'Cherrytomaten', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] }
     ]
   },
   {
@@ -58,13 +58,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Udon-Nudeln', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.5, tags: ['nudeln', 'pasta', 'udon'] },
-      { name: 'Broccoli', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['broccoli'] },
+      { name: 'Udon-Nudeln', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3, tags: ['nudeln', 'pasta', 'udon'] },
+      { name: 'Broccoli', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['broccoli'] },
       { name: 'Zucchetti', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['zucchetti'] },
-      { name: 'Grüne Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['currypaste', 'curry'] },
-      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['kokosmilch'] },
-      { name: 'Edamame / Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['edamame', 'erbsen'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['limette', 'zitrone'] }
+      { name: 'Grüne Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['currypaste', 'curry'] },
+      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['kokosmilch'] },
+      { name: 'Edamame / Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['edamame', 'erbsen'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette', 'zitrone'] }
     ]
   },
   {
@@ -78,13 +78,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'schnell', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Reisnudeln', amount: 180, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['reisnudeln', 'nudeln', 'reis'] },
-      { name: 'Tofu nature', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['tofu'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['zwiebeln', 'frühlingszwiebeln'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['sojasauce'] },
-      { name: 'Erdnüsse geröstet', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['erdnüsse', 'nüsse'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['limette'] }
+      { name: 'Reisnudeln', amount: 180, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.35, tags: ['reisnudeln', 'nudeln', 'reis'] },
+      { name: 'Tofu nature', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['tofu'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['zwiebeln', 'frühlingszwiebeln'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'Erdnüsse geröstet', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['erdnüsse', 'nüsse'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] }
     ]
   },
   {
@@ -98,12 +98,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Dorschfilets', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 18.5, tags: ['dorsch', 'fisch'] },
-      { name: 'Cherrytomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['tomaten'] },
-      { name: 'Oliven schwarz', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['oliven'] },
+      { name: 'Dorschfilets', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 35.7, tags: ['dorsch', 'fisch'] },
+      { name: 'Cherrytomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['tomaten'] },
+      { name: 'Oliven schwarz', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['oliven'] },
       { name: 'Knoblauch', amount: 2, unit: 'Zehen', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['knoblauch'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['olivenöl', 'öl'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.85, tags: ['zitrone'] }
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['olivenöl', 'öl'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] }
     ]
   },
   {
@@ -117,13 +117,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Süsskartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['süsskartoffeln', 'kartoffeln'] },
-      { name: 'Kichererbsen (Dose)', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['kichererbsen'] },
-      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['kokosmilch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Süsskartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.15, tags: ['süsskartoffeln', 'kartoffeln'] },
+      { name: 'Kichererbsen (Dose)', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.4, tags: ['kichererbsen'] },
+      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['kokosmilch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
       { name: 'Knoblauch', amount: 2, unit: 'Zehen', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['knoblauch'] },
-      { name: 'Jasminreis', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['reis'] },
-      { name: 'Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['spinat'] }
+      { name: 'Jasminreis', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1, tags: ['reis'] },
+      { name: 'Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['spinat'] }
     ]
   },
   {
@@ -137,12 +137,12 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Spinat', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['spinat'] },
-      { name: 'Lasagneblätter', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.2, tags: ['pasta', 'lasagne'] },
-      { name: 'Pesto Verde', amount: 150, unit: 'g', aisle: 'Gewürze & Öle', chf: 3.4, tags: ['pesto'] },
+      { name: 'Spinat', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['spinat'] },
+      { name: 'Lasagneblätter', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.95, tags: ['pasta', 'lasagne'] },
+      { name: 'Pesto Verde', amount: 150, unit: 'g', aisle: 'Gewürze & Öle', chf: 3.9, tags: ['pesto'] },
       { name: 'Mozzarella', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.4, tags: ['mozzarella', 'käse'] },
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['rahm'] },
-      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['parmesan', 'käse'] }
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['rahm'] },
+      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['parmesan', 'käse'] }
     ]
   },
   {
@@ -156,11 +156,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['airfryer'],
     ingredients: [
-      { name: 'Pouletbrüstli', amount: 320, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.9, tags: ['poulet'] },
-      { name: 'Broccoli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['broccoli'] },
-      { name: 'Grüne Spargeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['spargel', 'spargeln'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['olivenöl', 'öl'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zitrone'] }
+      { name: 'Pouletbrüstli', amount: 320, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.7, tags: ['poulet'] },
+      { name: 'Broccoli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['broccoli'] },
+      { name: 'Grüne Spargeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['spargel', 'spargeln'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['olivenöl', 'öl'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] }
     ]
   },
   {
@@ -174,11 +174,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['airfryer', 'reiskocher'],
     ingredients: [
-      { name: 'Lachsfilets', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.8, tags: ['lachs', 'fisch'] },
-      { name: 'Basmatireis', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['reis'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['sojasauce'] },
-      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['gurke'] },
-      { name: 'Sesam', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['sesam'] }
+      { name: 'Lachsfilets', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.85, tags: ['lachs', 'fisch'] },
+      { name: 'Basmatireis', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['reis'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gurke'] },
+      { name: 'Sesam', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['sesam'] }
     ]
   },
   {
@@ -192,11 +192,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Tomaten / Pelati', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.8, tags: ['tomaten', 'pelati'] },
-      { name: 'Peperoni rot', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['peperoni'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] },
-      { name: 'Feta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['feta', 'käse'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Tomaten / Pelati', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['tomaten', 'pelati'] },
+      { name: 'Peperoni rot', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['peperoni'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] },
+      { name: 'Feta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['feta', 'käse'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
       { name: 'Knoblauch', amount: 2, unit: 'Zehen', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['knoblauch'] }
     ]
   },
@@ -211,12 +211,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['reiskocher'],
     ingredients: [
-      { name: 'Sushi-Reis', amount: 180, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.6, tags: ['reis'] },
-      { name: 'Lachs (Sushi-Qualität)', amount: 240, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.9, tags: ['lachs', 'fisch'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['avocado'] },
-      { name: 'Edamame', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['edamame'] },
+      { name: 'Sushi-Reis', amount: 180, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['reis'] },
+      { name: 'Lachs (Sushi-Qualität)', amount: 240, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['lachs', 'fisch'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Edamame', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['edamame'] },
       { name: 'Gurke', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['gurke'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['sojasauce'] }
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] }
     ]
   },
 
@@ -232,11 +232,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Fondue-Käsemischung', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 19.5, tags: ['käse', 'fondue'] },
-      { name: 'Weisswein (Kochwein)', amount: 3, unit: 'dl', aisle: 'Sonstiges', chf: 3.5, tags: ['weisswein'] },
-      { name: 'Ruchbrot / Halbweissbrot', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 3.6, tags: ['brot'] },
-      { name: 'Knoblauch', amount: 1, unit: 'Zehe', aisle: 'Gemüse & Obst', chf: 0.25, tags: ['knoblauch'] },
-      { name: 'Maizena', amount: 2, unit: 'TL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['maizena'] }
+      { name: 'Fondue-Käsemischung', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 21.2, tags: ['käse', 'fondue'] },
+      { name: 'Weisswein (Kochwein)', amount: 3, unit: 'dl', aisle: 'Sonstiges', chf: 3.3, tags: ['weisswein'] },
+      { name: 'Ruchbrot / Halbweissbrot', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 3.75, tags: ['brot'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Zehe', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['knoblauch'] },
+      { name: 'Maizena', amount: 2, unit: 'TL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['maizena'] }
     ]
   },
   {
@@ -251,12 +251,12 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Rote Linsen', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['linsen'] },
-      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['rüebli'] },
-      { name: 'Pelati (Dose)', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.6, tags: ['pelati', 'tomaten'] },
-      { name: 'Kokosmilch', amount: 250, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['kokosmilch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] },
-      { name: 'Basmatireis', amount: 240, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.6, tags: ['reis'] }
+      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Pelati (Dose)', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['pelati', 'tomaten'] },
+      { name: 'Kokosmilch', amount: 250, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['kokosmilch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] },
+      { name: 'Basmatireis', amount: 240, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['reis'] }
     ]
   },
   {
@@ -270,12 +270,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen', 'kochherd'],
     ingredients: [
-      { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['teig'] },
-      { name: 'Broccoli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['broccoli'] },
-      { name: 'Lachsfilet', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.8, tags: ['lachs', 'fisch'] },
-      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['eier', 'ei'] },
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['rahm'] },
-      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.0, tags: ['käse'] }
+      { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 7.5, tags: ['teig'] },
+      { name: 'Broccoli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['broccoli'] },
+      { name: 'Lachsfilet', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.85, tags: ['lachs', 'fisch'] },
+      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier', 'ei'] },
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['rahm'] },
+      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['käse'] }
     ]
   },
   {
@@ -289,11 +289,11 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['teig'] },
-      { name: 'Rüebli', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] },
-      { name: 'Gruyère gerieben', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['käse', 'gruyère'] },
-      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['eier', 'ei'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['milch'] }
+      { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 7.5, tags: ['teig'] },
+      { name: 'Rüebli', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['rüebli'] },
+      { name: 'Gruyère gerieben', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4, tags: ['käse', 'gruyère'] },
+      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier', 'ei'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] }
     ]
   },
   {
@@ -307,12 +307,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'proteinreich', 'schnell'],
     appliances: ['kochherd', 'steamer'],
     ingredients: [
-      { name: 'Bulgur', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['bulgur'] },
-      { name: 'Randen gekocht', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['randen'] },
-      { name: 'Federkohl', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['federkohl', 'kohl'] },
-      { name: 'Hüttenkäse / Feta', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['käse', 'feta', 'cottage'] },
-      { name: 'Kürbiskerne', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['kerne', 'nüsse'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['olivenöl', 'öl'] }
+      { name: 'Bulgur', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['bulgur'] },
+      { name: 'Randen gekocht', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['randen'] },
+      { name: 'Federkohl', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['federkohl', 'kohl'] },
+      { name: 'Hüttenkäse / Feta', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['käse', 'feta', 'cottage'] },
+      { name: 'Kürbiskerne', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.15, tags: ['kerne', 'nüsse'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['olivenöl', 'öl'] }
     ]
   },
   {
@@ -326,12 +326,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Kürbis (Butternut/Hokkaido)', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kürbis'] },
-      { name: 'Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['kartoffeln'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Gemüsebouillon', amount: 8, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['bouillon'] },
-      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['rahm'] },
-      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] }
+      { name: 'Kürbis (Butternut/Hokkaido)', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 12.8, tags: ['kürbis'] },
+      { name: 'Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['kartoffeln'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Gemüsebouillon', amount: 8, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.6, tags: ['bouillon'] },
+      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['rahm'] },
+      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] }
     ]
   },
   {
@@ -345,12 +345,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'reiskocher'],
     ingredients: [
-      { name: 'Reis (Langkorn/Basmati)', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.8, tags: ['reis'] },
-      { name: 'Tofu nature', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['tofu'] },
-      { name: 'Naturjoghurt', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['joghurt'] },
-      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 1.5, tags: ['safran'] },
-      { name: 'Gemüsebouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] }
+      { name: 'Reis (Langkorn/Basmati)', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1, tags: ['reis'] },
+      { name: 'Tofu nature', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.05, tags: ['tofu'] },
+      { name: 'Naturjoghurt', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['joghurt'] },
+      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['safran'] },
+      { name: 'Gemüsebouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1, tags: ['bouillon'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] }
     ]
   },
   {
@@ -364,12 +364,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletgeschnetzeltes', amount: 450, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.9, tags: ['poulet'] },
-      { name: 'Penne / Teigwaren', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['pasta', 'penne'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['rahm'] },
-      { name: 'Bouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'Baby-Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['spinat'] },
-      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['parmesan', 'käse'] }
+      { name: 'Pouletgeschnetzeltes', amount: 450, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.1, tags: ['poulet'] },
+      { name: 'Penne / Teigwaren', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.35, tags: ['pasta', 'penne'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['rahm'] },
+      { name: 'Bouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['bouillon'] },
+      { name: 'Baby-Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['spinat'] },
+      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['parmesan', 'käse'] }
     ]
   },
 
@@ -385,9 +385,9 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln festkochend', amount: 1000, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kartoffeln'] },
-      { name: 'Bratbutter / Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butter'] },
-      { name: 'Spiegeleier (Beilage)', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] }
+      { name: 'Kartoffeln festkochend', amount: 1000, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['kartoffeln'] },
+      { name: 'Bratbutter / Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] },
+      { name: 'Spiegeleier (Beilage)', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] }
     ]
   },
   {
@@ -401,13 +401,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rollgerste', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['gerste'] },
-      { name: 'Speck / Bündnerfleisch', amount: 120, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.5, tags: ['speck', 'fleisch'] },
-      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['lauch'] },
-      { name: 'Sellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['sellerie'] },
-      { name: 'Bouillon', amount: 12, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] },
-      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['rahm'] }
+      { name: 'Rollgerste', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1, tags: ['gerste'] },
+      { name: 'Speck / Bündnerfleisch', amount: 120, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.3, tags: ['speck', 'fleisch'] },
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Sellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['sellerie'] },
+      { name: 'Bouillon', amount: 12, unit: 'dl', aisle: 'Gewürze & Öle', chf: 2.4, tags: ['bouillon'] },
+      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['rahm'] }
     ]
   },
   {
@@ -421,11 +421,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
-      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rüebli'] },
-      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['zucchetti'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Rapsöl / Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.65, tags: ['olivenöl', 'öl'] }
+      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kartoffeln'] },
+      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rüebli'] },
+      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['zucchetti'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Rapsöl / Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['olivenöl', 'öl'] }
     ]
   },
   {
@@ -439,12 +439,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Glasnudeln', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.8, tags: ['glasnudeln', 'nudeln'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Gurke', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['gurke'] },
-      { name: 'Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['peperoni'] },
-      { name: 'Sojasauce', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['sojasauce'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['limette'] }
+      { name: 'Glasnudeln', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['glasnudeln', 'nudeln'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Gurke', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['gurke'] },
+      { name: 'Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['peperoni'] },
+      { name: 'Sojasauce', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['sojasauce'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] }
     ]
   },
   {
@@ -458,12 +458,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd', 'grill'],
     ingredients: [
-      { name: 'Rindshackfleisch', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.9, tags: ['hackfleisch', 'rind'] },
-      { name: 'Hamburger-Brötchen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.2, tags: ['brot', 'brötchen'] },
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['tomaten'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Salat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['salat'] },
-      { name: 'Käsescheiben', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['käse'] }
+      { name: 'Rindshackfleisch', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['hackfleisch', 'rind'] },
+      { name: 'Hamburger-Brötchen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 9.6, tags: ['brot', 'brötchen'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Salat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.85, tags: ['salat'] },
+      { name: 'Käsescheiben', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['käse'] }
     ]
   },
   {
@@ -477,11 +477,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Penne / Pasta', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['pasta', 'penne'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['rahm'] },
-      { name: 'Tomatenpüree', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['tomaten', 'tomatenpüree'] },
-      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['parmesan', 'käse'] },
-      { name: 'Petersilie', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['petersilie'] }
+      { name: 'Penne / Pasta', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta', 'penne'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['rahm'] },
+      { name: 'Tomatenpüree', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['tomaten', 'tomatenpüree'] },
+      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan', 'käse'] },
+      { name: 'Petersilie', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['petersilie'] }
     ]
   },
   {
@@ -495,10 +495,10 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['pasta', 'spaghetti'] },
-      { name: 'Speckwürfeli', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.8, tags: ['speck'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] },
-      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['parmesan', 'käse'] }
+      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta', 'spaghetti'] },
+      { name: 'Speckwürfeli', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.95, tags: ['speck'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] },
+      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan', 'käse'] }
     ]
   },
   {
@@ -512,10 +512,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Suppennudeln / Pasta', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['pasta', 'nudeln'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Lauch', amount: 0.5, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['lauch'] },
-      { name: 'Gemüsebouillon', amount: 12, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['bouillon'] }
+      { name: 'Suppennudeln / Pasta', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['pasta', 'nudeln'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Lauch', amount: 0.5, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] },
+      { name: 'Gemüsebouillon', amount: 12, unit: 'dl', aisle: 'Gewürze & Öle', chf: 2.4, tags: ['bouillon'] }
     ]
   },
 
@@ -531,12 +531,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.8, tags: ['kartoffeln'] },
-      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['kokosmilch'] },
-      { name: 'Schalotten / Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Thymian frisch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['thymian'] },
-      { name: 'Currypulver', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['curry'] },
-      { name: 'Reis', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['reis'] }
+      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['kartoffeln'] },
+      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['kokosmilch'] },
+      { name: 'Schalotten / Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Thymian frisch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['thymian'] },
+      { name: 'Currypulver', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['curry'] },
+      { name: 'Reis', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['reis'] }
     ]
   },
   {
@@ -550,12 +550,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Kalbshaxe (Ossobuco)', amount: 1000, unit: 'g', aisle: 'Fleisch & Fisch', chf: 36.0, tags: ['kalb', 'fleisch'] },
-      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rüebli'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Pelati', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.8, tags: ['pelati', 'tomaten'] },
-      { name: 'Weisswein', amount: 2.5, unit: 'dl', aisle: 'Sonstiges', chf: 3.0, tags: ['weisswein'] },
-      { name: 'Bouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] }
+      { name: 'Kalbshaxe (Ossobuco)', amount: 1000, unit: 'g', aisle: 'Fleisch & Fisch', chf: 52, tags: ['kalb', 'fleisch'] },
+      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rüebli'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Pelati', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['pelati', 'tomaten'] },
+      { name: 'Weisswein', amount: 2.5, unit: 'dl', aisle: 'Sonstiges', chf: 2.75, tags: ['weisswein'] },
+      { name: 'Bouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] }
     ]
   },
   {
@@ -569,12 +569,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Hackfleisch gemischt', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.5, tags: ['hackfleisch'] },
-      { name: 'Kartoffeln mehlig', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.1, tags: ['kartoffeln'] },
-      { name: 'Eier', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['eier', 'ei'] },
-      { name: 'Milch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['milch'] },
-      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butter'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] }
+      { name: 'Hackfleisch gemischt', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.3, tags: ['hackfleisch'] },
+      { name: 'Kartoffeln mehlig', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] },
+      { name: 'Eier', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eier', 'ei'] },
+      { name: 'Milch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
+      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] }
     ]
   },
   {
@@ -588,11 +588,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Paccheri / Rigatoni', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.9, tags: ['pasta'] },
-      { name: 'San-Marzano-Tomaten / Pelati', amount: 800, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.5, tags: ['tomaten', 'pelati'] },
-      { name: 'Parmesan', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['parmesan', 'käse'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['butter'] },
-      { name: 'Basilikum frisch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['basilikum'] }
+      { name: 'Paccheri / Rigatoni', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta'] },
+      { name: 'San-Marzano-Tomaten / Pelati', amount: 800, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.4, tags: ['tomaten', 'pelati'] },
+      { name: 'Parmesan', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.1, tags: ['parmesan', 'käse'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Basilikum frisch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['basilikum'] }
     ]
   },
   {
@@ -606,10 +606,10 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.6, tags: ['pasta', 'spaghetti'] },
-      { name: 'Guanciale / Pancetta', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.5, tags: ['speck', 'guanciale'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] },
-      { name: 'Pecorino / Parmesan', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['parmesan', 'pecorino', 'käse'] }
+      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta', 'spaghetti'] },
+      { name: 'Guanciale / Pancetta', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.95, tags: ['speck', 'guanciale'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] },
+      { name: 'Pecorino / Parmesan', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.1, tags: ['parmesan', 'pecorino', 'käse'] }
     ]
   },
   {
@@ -623,11 +623,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lachsfilet', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 24.0, tags: ['lachs', 'fisch'] },
-      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 2.5, tags: ['weisswein'] },
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['rahm'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] }
+      { name: 'Lachsfilet', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 23.7, tags: ['lachs', 'fisch'] },
+      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 2.2, tags: ['weisswein'] },
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['rahm'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] }
     ]
   },
 
@@ -643,12 +643,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd', 'backofen', 'thermomix'],
     ingredients: [
-      { name: 'Spaghettoni / Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['pasta', 'spaghetti'] },
-      { name: 'Strauchtomaten', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.5, tags: ['tomaten'] },
-      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['parmesan', 'käse'] },
-      { name: 'Ciabatta / altes Brot', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['brot'] },
-      { name: 'Knoblauch', amount: 3, unit: 'Zehen', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['knoblauch'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['olivenöl', 'öl'] }
+      { name: 'Spaghettoni / Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta', 'spaghetti'] },
+      { name: 'Strauchtomaten', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['tomaten'] },
+      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan', 'käse'] },
+      { name: 'Ciabatta / altes Brot', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 0.75, tags: ['brot'] },
+      { name: 'Knoblauch', amount: 3, unit: 'Zehen', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['knoblauch'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['olivenöl', 'öl'] }
     ]
   },
   {
@@ -662,11 +662,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['backofen', 'kochherd'],
     ingredients: [
-      { name: 'Lachsfilet', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 24.5, tags: ['lachs', 'fisch'] },
-      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['kokosmilch'] },
-      { name: 'Zuckerschoten / Kefen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['kefen', 'zuckerschoten'] },
-      { name: 'Zitronengras', amount: 2, unit: 'Stängel', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['zitronengras'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['limette'] }
+      { name: 'Lachsfilet', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 23.7, tags: ['lachs', 'fisch'] },
+      { name: 'Kokosmilch', amount: 400, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['kokosmilch'] },
+      { name: 'Zuckerschoten / Kefen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['kefen', 'zuckerschoten'] },
+      { name: 'Zitronengras', amount: 2, unit: 'Stängel', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['zitronengras'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] }
     ]
   },
   {
@@ -680,12 +680,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Urdinkel / Risottoreis', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['dinkel', 'risotto', 'reis'] },
-      { name: 'Bärlauch oder Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['bärlauch', 'spinat'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] },
-      { name: 'Parmesan', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan', 'käse'] },
-      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['bouillon'] },
-      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butter'] }
+      { name: 'Urdinkel / Risottoreis', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['dinkel', 'risotto', 'reis'] },
+      { name: 'Bärlauch oder Spinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['bärlauch', 'spinat'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] },
+      { name: 'Parmesan', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.15, tags: ['parmesan', 'käse'] },
+      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 2, tags: ['bouillon'] },
+      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] }
     ]
   },
   {
@@ -699,11 +699,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Urkorn / Risottoreis', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.1, tags: ['risotto', 'reis'] },
-      { name: 'Randen / Rote Bete', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['randen'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['bouillon'] },
-      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['parmesan', 'käse'] }
+      { name: 'Urkorn / Risottoreis', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['risotto', 'reis'] },
+      { name: 'Randen / Rote Bete', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['randen'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 2, tags: ['bouillon'] },
+      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['parmesan', 'käse'] }
     ]
   },
   {
@@ -717,11 +717,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Buchweizen', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.8, tags: ['buchweizen'] },
-      { name: 'Champignons / Mischpilze', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.5, tags: ['pilze', 'champignons'] },
-      { name: 'Schalotte', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['zwiebeln', 'zwiebel'] },
-      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['bouillon'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['olivenöl', 'öl'] }
+      { name: 'Buchweizen', amount: 280, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.4, tags: ['buchweizen'] },
+      { name: 'Champignons / Mischpilze', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.8, tags: ['pilze', 'champignons'] },
+      { name: 'Schalotte', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zwiebeln', 'zwiebel'] },
+      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['bouillon'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['olivenöl', 'öl'] }
     ]
   },
   {
@@ -735,11 +735,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'backofen', 'grill'],
     ingredients: [
-      { name: 'Pouletbrüstli / -schenkel', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 17.5, tags: ['poulet'] },
-      { name: 'Pak Choi', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['pak choi', 'kohl'] },
-      { name: 'Sellerie', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.8, tags: ['sellerie'] },
-      { name: 'Kokosmilch', amount: 200, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 1.6, tags: ['kokosmilch'] },
-      { name: 'Misopaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['miso'] }
+      { name: 'Pouletbrüstli / -schenkel', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21.8, tags: ['poulet'] },
+      { name: 'Pak Choi', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['pak choi', 'kohl'] },
+      { name: 'Sellerie', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['sellerie'] },
+      { name: 'Kokosmilch', amount: 200, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['kokosmilch'] },
+      { name: 'Misopaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['miso'] }
     ]
   },
 
@@ -755,10 +755,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['thermomix', 'stabmixer', 'kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
-      { name: 'Lauch', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['lauch'] },
-      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['bouillon'] },
-      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['rahm'] }
+      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kartoffeln'] },
+      { name: 'Lauch', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['lauch'] },
+      { name: 'Gemüsebouillon', amount: 10, unit: 'dl', aisle: 'Gewürze & Öle', chf: 2, tags: ['bouillon'] },
+      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['rahm'] }
     ]
   },
   {
@@ -772,11 +772,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['steamer'],
     ingredients: [
-      { name: 'Lachsfilets', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.8, tags: ['lachs', 'fisch'] },
-      { name: 'Broccoli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['broccoli'] },
-      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zitrone'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['olivenöl', 'öl'] }
+      { name: 'Lachsfilets', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.85, tags: ['lachs', 'fisch'] },
+      { name: 'Broccoli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['broccoli'] },
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl', 'öl'] }
     ]
   },
   {
@@ -790,10 +790,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['mikrowelle'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
-      { name: 'Magerquark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['quark', 'joghurt'] },
-      { name: 'Schnittlauch / Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kräuter', 'schnittlauch'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zitrone'] }
+      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kartoffeln'] },
+      { name: 'Magerquark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['quark', 'joghurt'] },
+      { name: 'Schnittlauch / Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kräuter', 'schnittlauch'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] }
     ]
   },
 
@@ -835,9 +835,9 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Risotto (Reste vom Vortag)', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0, tags: ['risotto', 'reis'], isLeftoverBase: true },
-      { name: 'Mozzarella', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['mozzarella', 'käse'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['eier', 'ei'] },
-      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['paniermehl'] },
+      { name: 'Mozzarella', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['mozzarella', 'käse'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eier', 'ei'] },
+      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['paniermehl'] },
       { name: 'Rapsöl / Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['olivenöl', 'öl'] }
     ]
   },
@@ -886,9 +886,9 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Gekochte Pasta (Reste)', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0, tags: ['pasta', 'spaghetti'], isLeftoverBase: true },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['eier', 'ei'] },
-      { name: 'Parmesan', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['parmesan', 'käse'] },
-      { name: 'Schnittlauch / Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kräuter', 'schnittlauch'] }
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier', 'ei'] },
+      { name: 'Parmesan', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.25, tags: ['parmesan', 'käse'] },
+      { name: 'Schnittlauch / Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kräuter', 'schnittlauch'] }
     ]
   },
   {
@@ -936,9 +936,9 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Gekochte Kartoffeln (Reste)', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0, tags: ['kartoffeln'], isLeftoverBase: true },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eier', 'ei'] },
-      { name: 'Frühlingszwiebeln', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['zwiebeln'] },
-      { name: 'Butter / Bratbutter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['butter'] }
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier', 'ei'] },
+      { name: 'Frühlingszwiebeln', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
+      { name: 'Butter / Bratbutter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] }
     ]
   },
   {
@@ -969,9 +969,9 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Curry-Reste vom Vortag', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0, tags: ['curry'], isLeftoverBase: true },
-      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] },
-      { name: 'Limette', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['limette', 'zitrone'] },
-      { name: 'Brot / Naan', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.8, tags: ['brot'] }
+      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] },
+      { name: 'Limette', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['limette', 'zitrone'] },
+      { name: 'Brot / Naan', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['brot'] }
     ]
   },
   {
@@ -1021,10 +1021,10 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Gegarter Fisch (Reste)', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 0, tags: ['lachs', 'dorsch', 'fisch'], isLeftoverBase: true },
-      { name: 'Salatgurke', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['gurke'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['avocado'] },
-      { name: 'Sojasauce', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sojasauce'] },
-      { name: 'Jasminreis', amount: 140, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['reis'] }
+      { name: 'Salatgurke', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Sojasauce', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['sojasauce'] },
+      { name: 'Jasminreis', amount: 140, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['reis'] }
     ]
   },
   {
@@ -1057,10 +1057,10 @@ export const CATALOG = [
     ],
     ingredients: [
       { name: 'Gebratenes Poulet (Reste)', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 0, tags: ['poulet'], isLeftoverBase: true },
-      { name: 'Tortilla-Wraps', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.9, tags: ['wrap', 'brot'] },
-      { name: 'Salat', amount: 80, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['salat'] },
-      { name: 'Naturjoghurt', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['joghurt'] },
-      { name: 'Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['peperoni'] }
+      { name: 'Tortilla-Wraps', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.8, tags: ['wrap', 'brot'] },
+      { name: 'Salat', amount: 80, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['salat'] },
+      { name: 'Naturjoghurt', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['joghurt'] },
+      { name: 'Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['peperoni'] }
     ]
   },
 
@@ -1076,13 +1076,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Frischkäse', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.0, tags: ['frischkäse'] },
-      { name: 'Meerrettich-Mousse', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['meerrettich', 'mousse'] },
-      { name: 'Pumpernickel', amount: 4, unit: 'Scheiben', aisle: 'Sonstiges', chf: 5.45, tags: ['pumpernickel'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['avocado'] },
-      { name: 'Zitronensaft', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['zitronensaft'] },
-      { name: 'Rauchlachs', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['rauchlachs'] },
-      { name: 'glattblättrige Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['glattblättrige', 'petersilie'] }
+      { name: 'Frischkäse', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['frischkäse'] },
+      { name: 'Meerrettich-Mousse', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.4, tags: ['meerrettich', 'mousse'] },
+      { name: 'Pumpernickel', amount: 4, unit: 'Scheiben', aisle: 'Sonstiges', chf: 0.8, tags: ['pumpernickel'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Zitronensaft', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zitronensaft'] },
+      { name: 'Rauchlachs', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.95, tags: ['rauchlachs'] },
+      { name: 'glattblättrige Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['glattblättrige', 'petersilie'] }
     ]
   },
   {
@@ -1096,14 +1096,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Butternuss-Kürbis', amount: 700, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 12.6, tags: ['butternuss', 'kürbis'] },
-      { name: 'Knirps-Kürbis', amount: 550, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['knirps', 'kürbis'] },
-      { name: 'Weisskabis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['weisskabis'] },
-      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel', 'dem', 'grün'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'schwarze Linsen', amount: 240, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['schwarze', 'linsen'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Hüttenkäse nature', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.6, tags: ['hüttenkäse', 'nature'] }
+      { name: 'Butternuss-Kürbis', amount: 700, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 11.2, tags: ['butternuss', 'kürbis'] },
+      { name: 'Knirps-Kürbis', amount: 550, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['knirps', 'kürbis'] },
+      { name: 'Weisskabis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisskabis'] },
+      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel', 'dem', 'grün'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'schwarze Linsen', amount: 240, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.8, tags: ['schwarze', 'linsen'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Hüttenkäse nature', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.6, tags: ['hüttenkäse', 'nature'] }
     ]
   },
   {
@@ -1117,12 +1117,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Weissbrot', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['weissbrot'] },
+      { name: 'Weissbrot', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['weissbrot'] },
       { name: 'Preiselbeerkonfitüre', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['preiselbeerkonfitüre'] },
       { name: 'Baumnuss', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['baumnuss'] },
-      { name: 'Speckwürfeli', amount: 40, unit: 'g', aisle: 'Fleisch & Fisch', chf: 1.15, tags: ['speckwürfeli'] },
-      { name: 'Raclettekäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.0, tags: ['raclettekäse'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] }
+      { name: 'Speckwürfeli', amount: 40, unit: 'g', aisle: 'Fleisch & Fisch', chf: 1.1, tags: ['speckwürfeli'] },
+      { name: 'Raclettekäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.3, tags: ['raclettekäse'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] }
     ]
   },
   {
@@ -1137,13 +1137,13 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'helles Dinkelmehl', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.25, tags: ['helles', 'dinkelmehl'] },
-      { name: 'Trockenhefe', amount: 1, unit: 'Päckli', aisle: 'Sonstiges', chf: 2.25, tags: ['trockenhefe'] },
-      { name: 'Glas Kürbispüree', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['glas', 'kürbispüree'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Meersalzflocke oder Fleur de Sel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['meersalzflocke', 'fleur', 'sel'] },
-      { name: 'Burrata piccola', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 9.5, tags: ['burrata', 'piccola'] },
-      { name: 'Rucola', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['rucola'] },
-      { name: 'Feigen', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['feigen'] }
+      { name: 'Trockenhefe', amount: 1, unit: 'Päckli', aisle: 'Sonstiges', chf: 0.85, tags: ['trockenhefe'] },
+      { name: 'Glas Kürbispüree', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['glas', 'kürbispüree'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Meersalzflocke oder Fleur de Sel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['meersalzflocke', 'fleur', 'sel'] },
+      { name: 'Burrata piccola', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 12.8, tags: ['burrata', 'piccola'] },
+      { name: 'Rucola', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rucola'] },
+      { name: 'Feigen', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.8, tags: ['feigen'] }
     ]
   },
   {
@@ -1157,14 +1157,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['olivenöl'] },
-      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zwiebeln'] },
-      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] },
-      { name: 'Weissmehl', amount: 2.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['weissmehl'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'geriebener Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.55, tags: ['geriebener', 'parmesan'] },
-      { name: 'Brötli', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['brötli'] }
+      { name: 'Olivenöl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
+      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
+      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
+      { name: 'Weissmehl', amount: 2.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['weissmehl'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'geriebener Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['geriebener', 'parmesan'] },
+      { name: 'Brötli', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 9.6, tags: ['brötli'] }
     ]
   },
   {
@@ -1178,14 +1178,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
-      { name: 'Paniermehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['paniermehl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Rosmarinnadeln', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['rosmarinnadeln'] },
-      { name: 'Mortadella', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['mortadella'] },
-      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.2, tags: ['hackfleisch'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Mascarpone', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['mascarpone'] }
+      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
+      { name: 'Paniermehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['paniermehl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Rosmarinnadeln', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rosmarinnadeln'] },
+      { name: 'Mortadella', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['mortadella'] },
+      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.6, tags: ['hackfleisch'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Mascarpone', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['mascarpone'] }
     ]
   },
   {
@@ -1199,14 +1199,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['kürbis'] },
-      { name: 'Kürbiskerne', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['kürbiskerne'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: '⅕ Liter Gemüsebouillon', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['liter', 'gemüsebouillon'] },
-      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['briefchen', 'safran'] },
-      { name: 'Doppelrahmfrischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['doppelrahmfrischkäse'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['kürbis'] },
+      { name: 'Kürbiskerne', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['kürbiskerne'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: '⅕ Liter Gemüsebouillon', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['liter', 'gemüsebouillon'] },
+      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 2.8, tags: ['briefchen', 'safran'] },
+      { name: 'Doppelrahmfrischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['doppelrahmfrischkäse'] }
     ]
   },
   {
@@ -1220,14 +1220,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'milder Curry', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['milder', 'curry'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'milder Curry', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['milder', 'curry'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
       { name: 'Dinkel-Hörnli', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.4, tags: ['dinkel', 'hörnli'] },
-      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'thymian'] },
-      { name: 'Kokosmilch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['kokosmilch'] }
+      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'thymian'] },
+      { name: 'Kokosmilch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['kokosmilch'] }
     ]
   },
   {
@@ -1241,14 +1241,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Pfefferminze', amount: 0.5, unit: 'Bund', aisle: 'Sonstiges', chf: 1.1, tags: ['pfefferminze'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Schwarzwurzeln', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['schwarzwurzeln'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Pfefferminze', amount: 0.5, unit: 'Bund', aisle: 'Sonstiges', chf: 0.2, tags: ['pfefferminze'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Schwarzwurzeln', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 2.25, tags: ['schwarzwurzeln'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] }
     ]
   },
   {
@@ -1262,14 +1262,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Weissmehl', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['weissmehl'] },
-      { name: 'Trockenhefe', amount: 1, unit: 'Päckli', aisle: 'Sonstiges', chf: 2.25, tags: ['trockenhefe'] },
-      { name: 'Puderzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['puderzucker'] },
-      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['backpulver'] },
+      { name: 'Weissmehl', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['weissmehl'] },
+      { name: 'Trockenhefe', amount: 1, unit: 'Päckli', aisle: 'Sonstiges', chf: 0.85, tags: ['trockenhefe'] },
+      { name: 'Puderzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['puderzucker'] },
+      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['backpulver'] },
       { name: 'Sonnenblumenöl', amount: 0.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sonnenblumenöl'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'rote Chilis', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rote', 'chilis'] },
-      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['birnen'] }
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'rote Chilis', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['rote', 'chilis'] },
+      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['birnen'] }
     ]
   },
   {
@@ -1283,14 +1283,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knollensellerie', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.5, tags: ['knollensellerie'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Bio-Zitronen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zitronen'] },
-      { name: 'Zucker', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['zucker'] },
-      { name: 'Spitzkabis', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['spitzkabis'] },
-      { name: 'Gorgonzola-Mascarpone', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['gorgonzola', 'mascarpone'] },
-      { name: 'Aceto balsamico bianco', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['aceto', 'balsamico', 'bianco'] }
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knollensellerie', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['knollensellerie'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Bio-Zitronen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['zitronen'] },
+      { name: 'Zucker', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['zucker'] },
+      { name: 'Spitzkabis', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 4.4, tags: ['spitzkabis'] },
+      { name: 'Gorgonzola-Mascarpone', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['gorgonzola', 'mascarpone'] },
+      { name: 'Aceto balsamico bianco', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.6, tags: ['aceto', 'balsamico', 'bianco'] }
     ]
   },
   {
@@ -1304,14 +1304,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Dörrbohnen', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['dörrbohnen'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'festkochende Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'rote Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rote', 'currypaste'] },
-      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['tomatenpüree'] },
-      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] }
+      { name: 'Dörrbohnen', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['dörrbohnen'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'festkochende Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'rote Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['rote', 'currypaste'] },
+      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['tomatenpüree'] },
+      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] }
     ]
   },
   {
@@ -1325,14 +1325,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'Sojasauce', amount: 4, unit: 'TL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['sojasauce'] },
-      { name: 'Sesamöl', amount: 3, unit: 'TL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['sesamöl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['roter', 'chili'] },
-      { name: 'geschälte rohe Crevetten', amount: 32, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['geschälte', 'rohe', 'crevetten'] },
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Reisblätter', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['reisblätter'] }
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'Sojasauce', amount: 4, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['sojasauce'] },
+      { name: 'Sesamöl', amount: 3, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['sesamöl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['roter', 'chili'] },
+      { name: 'geschälte rohe Crevetten', amount: 32, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 24, tags: ['geschälte', 'rohe', 'crevetten'] },
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Reisblätter', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 17.6, tags: ['reisblätter'] }
     ]
   },
   {
@@ -1346,9 +1346,9 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['couscous'] },
-      { name: 'Betty Bossi Pesto alla verdura', amount: 0.5, unit: 'Päckli', aisle: 'Gewürze & Öle', chf: 1.7, tags: ['betty', 'bossi', 'pesto'] },
-      { name: 'Koriander', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['koriander'] }
+      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['couscous'] },
+      { name: 'Betty Bossi Pesto alla verdura', amount: 0.5, unit: 'Päckli', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['betty', 'bossi', 'pesto'] },
+      { name: 'Koriander', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['koriander'] }
     ]
   },
   {
@@ -1362,14 +1362,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Speckwürfeli', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.9, tags: ['speckwürfeli'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'rezenter Tilsiter', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['rezenter', 'tilsiter'] },
-      { name: 'Raclettekäse', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 15.0, tags: ['raclettekäse'] },
-      { name: 'Maizena', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['maizena'] },
-      { name: 'helles Bier', amount: 3.5, unit: 'dl', aisle: 'Sonstiges', chf: 3.35, tags: ['helles', 'bier'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Kümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kümmel'] }
+      { name: 'Speckwürfeli', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['speckwürfeli'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'rezenter Tilsiter', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.4, tags: ['rezenter', 'tilsiter'] },
+      { name: 'Raclettekäse', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 15.9, tags: ['raclettekäse'] },
+      { name: 'Maizena', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['maizena'] },
+      { name: 'helles Bier', amount: 3.5, unit: 'dl', aisle: 'Sonstiges', chf: 3.85, tags: ['helles', 'bier'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Kümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kümmel'] }
     ]
   },
   {
@@ -1383,14 +1383,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Limettensaft', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['limettensaft'] },
-      { name: 'Harissa', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['harissa'] },
-      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kreuzkümmelpulver'] },
-      { name: 'Süsskartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['süsskartoffel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Fondue Käsemischung', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 15.0, tags: ['fondue', 'käsemischung'] },
-      { name: 'Maizena', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['maizena'] }
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Limettensaft', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['limettensaft'] },
+      { name: 'Harissa', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.55, tags: ['harissa'] },
+      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmelpulver'] },
+      { name: 'Süsskartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['süsskartoffel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Fondue Käsemischung', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 15.9, tags: ['fondue', 'käsemischung'] },
+      { name: 'Maizena', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['maizena'] }
     ]
   },
   {
@@ -1404,14 +1404,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spaghetti', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['spaghetti'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Rucola', amount: 90, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rucola'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Auberginen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.0, tags: ['auberginen'] },
-      { name: 'Bundzwiebeln mit dem Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['bundzwiebeln', 'dem', 'grün'] },
-      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['flüssiger', 'honig'] },
-      { name: 'Pinienkerne', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.75, tags: ['pinienkerne'] }
+      { name: 'Spaghetti', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['spaghetti'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Rucola', amount: 90, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['rucola'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Auberginen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3, tags: ['auberginen'] },
+      { name: 'Bundzwiebeln mit dem Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln', 'dem', 'grün'] },
+      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['flüssiger', 'honig'] },
+      { name: 'Pinienkerne', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 3.25, tags: ['pinienkerne'] }
     ]
   },
   {
@@ -1425,14 +1425,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'backofen', 'stabmixer'],
     ingredients: [
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'cm Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['ingwer'] },
-      { name: 'Knollensellerie', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['knollensellerie'] },
-      { name: 'Rindshuft', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.6, tags: ['rindshuft'] },
-      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl', 'braten'] },
-      { name: 'Weissmehl', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['weissmehl'] },
-      { name: 'Zimtstange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['zimtstange'] },
-      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['briefchen', 'safran'] }
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'cm Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['ingwer'] },
+      { name: 'Knollensellerie', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['knollensellerie'] },
+      { name: 'Rindshuft', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['rindshuft'] },
+      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl', 'braten'] },
+      { name: 'Weissmehl', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['weissmehl'] },
+      { name: 'Zimtstange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['zimtstange'] },
+      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 2.8, tags: ['briefchen', 'safran'] }
     ]
   },
   {
@@ -1446,14 +1446,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Olivenöl', amount: 0.5, unit: 'dl', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['olivenöl'] },
-      { name: 'milder Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['milder', 'paprika'] },
-      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kreuzkümmelpulver'] },
-      { name: 'Bio-Limette', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['limette'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.6, tags: ['hackfleisch'] },
-      { name: 'Panko', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['panko'] },
-      { name: 'Peperoni', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.8, tags: ['peperoni'] }
+      { name: 'Olivenöl', amount: 0.5, unit: 'dl', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['olivenöl'] },
+      { name: 'milder Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['milder', 'paprika'] },
+      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmelpulver'] },
+      { name: 'Bio-Limette', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['limette'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.8, tags: ['hackfleisch'] },
+      { name: 'Panko', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['panko'] },
+      { name: 'Peperoni', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.45, tags: ['peperoni'] }
     ]
   },
   {
@@ -1467,14 +1467,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pasta', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['pasta'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Bratspeck in Tranchen', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.35, tags: ['bratspeck', 'tranchen'] },
-      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['kürbis'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'geräucherter Paprika', amount: 0.2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['geräucherter', 'paprika'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['halbrahm'] },
-      { name: 'rezenter Gruyère', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.3, tags: ['rezenter', 'gruy'] }
+      { name: 'Pasta', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.95, tags: ['pasta'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Bratspeck in Tranchen', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.1, tags: ['bratspeck', 'tranchen'] },
+      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['kürbis'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'geräucherter Paprika', amount: 0.2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['geräucherter', 'paprika'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['halbrahm'] },
+      { name: 'rezenter Gruyère', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.8, tags: ['rezenter', 'gruy'] }
     ]
   },
   {
@@ -1488,13 +1488,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Truthahn', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['truthahn'] },
-      { name: 'Bio-Orangen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['orangen'] },
-      { name: 'Rohzucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['rohzucker'] },
-      { name: 'Butter', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['butter'] },
-      { name: 'Zweiglein Rosmarin', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'Zweiglein Salbei', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['zweiglein', 'salbei'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
+      { name: 'Truthahn', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['truthahn'] },
+      { name: 'Bio-Orangen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.9, tags: ['orangen'] },
+      { name: 'Rohzucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['rohzucker'] },
+      { name: 'Butter', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['butter'] },
+      { name: 'Zweiglein Rosmarin', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'Zweiglein Salbei', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['zweiglein', 'salbei'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
       { name: 'Orangenkonfitüre', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['orangenkonfitüre'] }
     ]
   },
@@ -1509,12 +1509,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Weissweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weissweinessig'] },
-      { name: 'hart gekochte Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['hart', 'gekochte', 'eier'] },
-      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['fra', 'che'] },
-      { name: 'Gemüsebouillon', amount: 8, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.95, tags: ['gemüsebouillon'] },
-      { name: 'Rindsplätzli', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.4, tags: ['rindsplätzli'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Weissweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weissweinessig'] },
+      { name: 'hart gekochte Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['hart', 'gekochte', 'eier'] },
+      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fra', 'che'] },
+      { name: 'Gemüsebouillon', amount: 8, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.6, tags: ['gemüsebouillon'] },
+      { name: 'Rindsplätzli', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.6, tags: ['rindsplätzli'] }
     ]
   },
   {
@@ -1528,14 +1528,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kürbis'] },
-      { name: 'Salbei', amount: 0.2, unit: 'Bund', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['salbei'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein'] },
-      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['gemüsebouillon'] }
+      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kürbis'] },
+      { name: 'Salbei', amount: 0.2, unit: 'Bund', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['salbei'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein'] },
+      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['gemüsebouillon'] }
     ]
   },
   {
@@ -1549,12 +1549,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kresse', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['kresse'] },
-      { name: 'Rapsöl', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.75, tags: ['rapsöl'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Goldbuttfilets', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['goldbuttfilets'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'kurze Holzspiesschen', amount: 20, unit: 'Stk.', aisle: 'Sonstiges', chf: 27.2, tags: ['kurze', 'holzspiesschen'] }
+      { name: 'Kresse', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.75, tags: ['kresse'] },
+      { name: 'Rapsöl', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['rapsöl'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Goldbuttfilets', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['goldbuttfilets'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'kurze Holzspiesschen', amount: 20, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.2, tags: ['kurze', 'holzspiesschen'] }
     ]
   },
   {
@@ -1568,14 +1568,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grobkörniger Senf', amount: 0.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['grobkörniger', 'senf'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['rapsöl'] },
-      { name: 'Gemüsebouillon', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.75, tags: ['gemüsebouillon'] },
-      { name: 'Kerbel', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['kerbel'] },
-      { name: 'vorgekochter Hartweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['vorgekochter', 'hartweizen'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl'] }
+      { name: 'grobkörniger Senf', amount: 0.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['grobkörniger', 'senf'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
+      { name: 'Gemüsebouillon', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['gemüsebouillon'] },
+      { name: 'Kerbel', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.6, tags: ['kerbel'] },
+      { name: 'vorgekochter Hartweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['vorgekochter', 'hartweizen'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] }
     ]
   },
   {
@@ -1589,10 +1589,10 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rindshuft', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.6, tags: ['rindshuft'] },
-      { name: 'Sojasauce', amount: 2.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['sojasauce'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Stängel Zitronengras', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['stängel', 'zitronengras'] },
+      { name: 'Rindshuft', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['rindshuft'] },
+      { name: 'Sojasauce', amount: 2.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['sojasauce'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Stängel Zitronengras', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['stängel', 'zitronengras'] },
       { name: 'Gurke', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['gurke'] }
     ]
   },
@@ -1607,11 +1607,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Frischkäse nature', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.0, tags: ['frischkäse', 'nature'] },
-      { name: 'Magerquark', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['magerquark'] },
-      { name: 'Kürbiskerne', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['kürbiskerne'] },
-      { name: 'Parmesan', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['parmesan'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] }
+      { name: 'Frischkäse nature', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['frischkäse', 'nature'] },
+      { name: 'Magerquark', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['magerquark'] },
+      { name: 'Kürbiskerne', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['kürbiskerne'] },
+      { name: 'Parmesan', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['parmesan'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] }
     ]
   },
   {
@@ -1625,14 +1625,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Erdnussöl', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['erdnussöl'] },
-      { name: 'Lammvoressen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 26.4, tags: ['lammvoressen'] },
-      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'Harissa', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['harissa'] },
-      { name: 'Paprika', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['paprika'] },
-      { name: 'gemahlene Koriandersamen', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['gemahlene', 'koriandersamen'] }
+      { name: 'Erdnussöl', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.4, tags: ['erdnussöl'] },
+      { name: 'Lammvoressen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 29.4, tags: ['lammvoressen'] },
+      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'Harissa', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 1.1, tags: ['harissa'] },
+      { name: 'Paprika', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'gemahlene Koriandersamen', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['gemahlene', 'koriandersamen'] }
     ]
   },
   {
@@ -1646,14 +1646,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['kürbis'] },
-      { name: 'Langkornreis', amount: 120, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['langkornreis'] },
-      { name: 'rote Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rote', 'currypaste'] },
-      { name: 'Gemüsebouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['gemüsebouillon'] },
-      { name: 'Kokosmilch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['kokosmilch'] },
-      { name: 'Pouletbrüstli', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstli'] }
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['kürbis'] },
+      { name: 'Langkornreis', amount: 120, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['langkornreis'] },
+      { name: 'rote Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['rote', 'currypaste'] },
+      { name: 'Gemüsebouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['gemüsebouillon'] },
+      { name: 'Kokosmilch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['kokosmilch'] },
+      { name: 'Pouletbrüstli', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstli'] }
     ]
   },
   {
@@ -1667,14 +1667,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['champignons'] },
-      { name: 'Appenzeller Mostbröckli in Tranchen', amount: 70, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['appenzeller', 'mostbröckli', 'tranchen'] },
-      { name: 'Birne', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['birne'] },
-      { name: 'Butter', amount: 0.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] },
-      { name: 'mittelreifer Gruyère', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['mittelreifer', 'gruy'] },
-      { name: 'rezenter Emmentaler', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['rezenter', 'emmentaler'] },
-      { name: 'Maizena', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['maizena'] }
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['champignons'] },
+      { name: 'Appenzeller Mostbröckli in Tranchen', amount: 70, unit: 'g', aisle: 'Sonstiges', chf: 3.8, tags: ['appenzeller', 'mostbröckli', 'tranchen'] },
+      { name: 'Birne', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['birne'] },
+      { name: 'Butter', amount: 0.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['butter'] },
+      { name: 'mittelreifer Gruyère', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 10.6, tags: ['mittelreifer', 'gruy'] },
+      { name: 'rezenter Emmentaler', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 20.8, tags: ['rezenter', 'emmentaler'] },
+      { name: 'Maizena', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['maizena'] }
     ]
   },
   {
@@ -1688,14 +1688,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pearl Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['pearl', 'couscous'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Rosenkohl', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.25, tags: ['rosenkohl'] },
-      { name: 'Bratspeck in Tranchen', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.65, tags: ['bratspeck', 'tranchen'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['senf'] },
-      { name: 'Aceto balsamico bianco', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] }
+      { name: 'Pearl Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['pearl', 'couscous'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Rosenkohl', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.75, tags: ['rosenkohl'] },
+      { name: 'Bratspeck in Tranchen', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['bratspeck', 'tranchen'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['senf'] },
+      { name: 'Aceto balsamico bianco', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.6, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] }
     ]
   },
   {
@@ -1709,14 +1709,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bärlauch', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['bärlauch'] },
-      { name: 'ungesalzene geschälte Pistazien', amount: 10, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['ungesalzene', 'geschälte', 'pistazien'] },
-      { name: 'Olivenöl', amount: 1, unit: 'dl', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['olivenöl'] },
-      { name: 'geriebener Sbrinz', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['geriebener', 'sbrinz'] },
-      { name: 'Teigwaren', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['teigwaren'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'grüne Spargeln', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['grüne', 'spargeln'] },
-      { name: 'weisse Spargeln', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weisse', 'spargeln'] }
+      { name: 'Bärlauch', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['bärlauch'] },
+      { name: 'ungesalzene geschälte Pistazien', amount: 10, unit: 'g', aisle: 'Sonstiges', chf: 0.15, tags: ['ungesalzene', 'geschälte', 'pistazien'] },
+      { name: 'Olivenöl', amount: 1, unit: 'dl', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'geriebener Sbrinz', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.6, tags: ['geriebener', 'sbrinz'] },
+      { name: 'Teigwaren', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['teigwaren'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'grüne Spargeln', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['grüne', 'spargeln'] },
+      { name: 'weisse Spargeln', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['weisse', 'spargeln'] }
     ]
   },
   {
@@ -1730,14 +1730,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Weissmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weissmehl'] },
-      { name: 'Knöpflimehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['knöpflimehl'] },
-      { name: 'Milchwasser', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milchwasser'] },
-      { name: 'frische Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['eier'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'grüne Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['grüne', 'bohnen'] }
+      { name: 'Weissmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['weissmehl'] },
+      { name: 'Knöpflimehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['knöpflimehl'] },
+      { name: 'Milchwasser', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milchwasser'] },
+      { name: 'frische Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'grüne Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.25, tags: ['grüne', 'bohnen'] }
     ]
   },
   {
@@ -1751,14 +1751,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Weissmehl', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['weissmehl'] },
-      { name: 'Zucker', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.9, tags: ['zucker'] },
-      { name: 'Trockenhefe', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['trockenhefe'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Kernenmix', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['kernenmix'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] }
+      { name: 'Weissmehl', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['weissmehl'] },
+      { name: 'Zucker', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['zucker'] },
+      { name: 'Trockenhefe', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['trockenhefe'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Kernenmix', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['kernenmix'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] }
     ]
   },
   {
@@ -1772,14 +1772,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Teigwaren', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.25, tags: ['teigwaren'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.2, tags: ['hackfleisch'] },
-      { name: 'Hühnerbouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['hühnerbouillon'] },
-      { name: 'Maizena', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['maizena'] },
-      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] }
+      { name: 'Teigwaren', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['teigwaren'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.6, tags: ['hackfleisch'] },
+      { name: 'Hühnerbouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['hühnerbouillon'] },
+      { name: 'Maizena', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['maizena'] },
+      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['milch'] }
     ]
   },
   {
@@ -1793,14 +1793,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gemüsebouillon', amount: 5.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.65, tags: ['gemüsebouillon'] },
-      { name: 'Bundrüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['bundrüebli'] },
-      { name: 'Couscous', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['couscous'] },
-      { name: 'Jungspinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['jungspinat'] },
-      { name: 'Pfefferminze', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['pfefferminze'] },
-      { name: 'nach Bedarf Salz', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['nach', 'bedarf', 'salz'] },
-      { name: 'nach Bedarf Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['nach', 'bedarf', 'pfeffer'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] }
+      { name: 'Gemüsebouillon', amount: 5.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['gemüsebouillon'] },
+      { name: 'Bundrüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['bundrüebli'] },
+      { name: 'Couscous', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.25, tags: ['couscous'] },
+      { name: 'Jungspinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['jungspinat'] },
+      { name: 'Pfefferminze', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['pfefferminze'] },
+      { name: 'nach Bedarf Salz', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['nach', 'bedarf', 'salz'] },
+      { name: 'nach Bedarf Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['nach', 'bedarf', 'pfeffer'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] }
     ]
   },
   {
@@ -1814,13 +1814,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Stangensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['stangensellerie'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'Rohschinken in Tranchen', amount: 30, unit: 'g', aisle: 'Fleisch & Fisch', chf: 0.9, tags: ['rohschinken', 'tranchen'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Stangensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['stangensellerie'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'Rohschinken in Tranchen', amount: 30, unit: 'g', aisle: 'Fleisch & Fisch', chf: 1.6, tags: ['rohschinken', 'tranchen'] },
       { name: 'glattblättrige Petersilie', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['glattblättrige', 'petersilie'] }
     ]
   },
@@ -1835,14 +1835,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Wirz', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['wirz'] },
-      { name: 'Liter Salzwasser', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['liter', 'salzwasser'] },
-      { name: 'mehligkochende Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'Kokosöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['kokosöl'] },
-      { name: 'milder Curry', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['milder', 'curry'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['lauch'] },
-      { name: 'tiefgekühlte Erbsli', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['tiefgekühlte', 'erbsli'] }
+      { name: 'Wirz', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['wirz'] },
+      { name: 'Liter Salzwasser', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['liter', 'salzwasser'] },
+      { name: 'mehligkochende Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'Kokosöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['kokosöl'] },
+      { name: 'milder Curry', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['milder', 'curry'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['lauch'] },
+      { name: 'tiefgekühlte Erbsli', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['tiefgekühlte', 'erbsli'] }
     ]
   },
   {
@@ -1856,14 +1856,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Liter Wasser', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['liter', 'wasser'] },
-      { name: 'Rindfleisch zum Sieden', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['rindfleisch', 'sieden'] },
-      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['knollensellerie'] },
-      { name: 'Ingwer', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['ingwer'] },
-      { name: 'Pfefferkörner', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['pfefferkörner'] },
-      { name: 'Weissmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weissmehl'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Liter Wasser', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['liter', 'wasser'] },
+      { name: 'Rindfleisch zum Sieden', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['rindfleisch', 'sieden'] },
+      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knollensellerie'] },
+      { name: 'Ingwer', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['ingwer'] },
+      { name: 'Pfefferkörner', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['pfefferkörner'] },
+      { name: 'Weissmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['weissmehl'] }
     ]
   },
   {
@@ -1877,14 +1877,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Ruchmehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['ruchmehl'] },
-      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] },
-      { name: 'Blauschimmelkäse', amount: 220, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['blauschimmelkäse'] },
-      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['fra', 'che'] },
-      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['eier'] },
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Datteln', amount: 3, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.1, tags: ['datteln'] }
+      { name: 'Ruchmehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['ruchmehl'] },
+      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Blauschimmelkäse', amount: 220, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.3, tags: ['blauschimmelkäse'] },
+      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fra', 'che'] },
+      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Datteln', amount: 3, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.5, tags: ['datteln'] }
     ]
   },
   {
@@ -1898,14 +1898,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Getreide-Risotto', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['getreide', 'risotto'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] },
-      { name: 'Bio-Orange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['orange'] },
-      { name: 'Zweiglein Rosmarin', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'cicorino rosso', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['cicorino', 'rosso'] }
+      { name: 'Butter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Getreide-Risotto', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['getreide', 'risotto'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Bio-Orange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.95, tags: ['orange'] },
+      { name: 'Zweiglein Rosmarin', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'cicorino rosso', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 5, tags: ['cicorino', 'rosso'] }
     ]
   },
   {
@@ -1919,13 +1919,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kürbis', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
+      { name: 'Kürbis', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['kürbis'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
       { name: 'Feta', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['feta'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Olivenöl mit Zitrone', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['olivenöl', 'zitrone'] },
-      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kreuzkümmelpulver'] },
-      { name: 'Zimt', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['zimt'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Olivenöl mit Zitrone', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['olivenöl', 'zitrone'] },
+      { name: 'Kreuzkümmelpulver', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmelpulver'] },
+      { name: 'Zimt', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zimt'] },
       { name: 'Baumnüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['baumnüsse'] }
     ]
   },
@@ -1940,14 +1940,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] },
-      { name: '⅕ Liter Gemüsebouillon', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['liter', 'gemüsebouillon'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Zweiglein Oregano', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'oregano'] },
-      { name: 'Eiernudeln', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['eiernudeln'] },
-      { name: 'Maiskörner', amount: 1, unit: 'Dose', aisle: 'Sonstiges', chf: 2.25, tags: ['maiskörner'] }
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rüebli'] },
+      { name: '⅕ Liter Gemüsebouillon', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['liter', 'gemüsebouillon'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Zweiglein Oregano', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zweiglein', 'oregano'] },
+      { name: 'Eiernudeln', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eiernudeln'] },
+      { name: 'Maiskörner', amount: 1, unit: 'Dose', aisle: 'Sonstiges', chf: 1.6, tags: ['maiskörner'] }
     ]
   },
   {
@@ -1961,14 +1961,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bärlauch', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['bärlauch'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Risottoreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['risottoreis'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] },
-      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['gemüsebouillon'] },
-      { name: 'dünne grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.0, tags: ['dünne', 'grüne', 'spargeln'] },
-      { name: 'geriebener Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['geriebener', 'parmesan'] }
+      { name: 'Bärlauch', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['bärlauch'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Risottoreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['risottoreis'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['gemüsebouillon'] },
+      { name: 'dünne grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.75, tags: ['dünne', 'grüne', 'spargeln'] },
+      { name: 'geriebener Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['geriebener', 'parmesan'] }
     ]
   },
   {
@@ -1983,13 +1983,13 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'geschälte rohe Crevettenschwänze', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 25.2, tags: ['geschälte', 'rohe', 'crevettenschwänze'] },
-      { name: 'kurze Holzspiesschen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['kurze', 'holzspiesschen'] },
-      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limettensaft'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['roter', 'chili'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Koriander', amount: 0.2, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['koriander'] },
-      { name: 'Avocados', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.1, tags: ['avocados'] }
+      { name: 'kurze Holzspiesschen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.2, tags: ['kurze', 'holzspiesschen'] },
+      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['limettensaft'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['roter', 'chili'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Koriander', amount: 0.2, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['koriander'] },
+      { name: 'Avocados', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['avocados'] }
     ]
   },
   {
@@ -2003,14 +2003,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] },
-      { name: 'Milch', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Weissmehl', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weissmehl'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'gekochte Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['gekochte', 'kartoffeln'] },
-      { name: 'tiefgekühlter Blattspinat', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.8, tags: ['tiefgekühlter', 'blattspinat'] },
-      { name: 'Goldbuttfilets', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['goldbuttfilets'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] }
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'Milch', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milch'] },
+      { name: 'Weissmehl', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['weissmehl'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'gekochte Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gekochte', 'kartoffeln'] },
+      { name: 'tiefgekühlter Blattspinat', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['tiefgekühlter', 'blattspinat'] },
+      { name: 'Goldbuttfilets', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['goldbuttfilets'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] }
     ]
   },
   {
@@ -2024,14 +2024,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Teigwaren', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['teigwaren'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Schinken', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.0, tags: ['schinken'] },
-      { name: 'geriebener Sbrinz', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['geriebener', 'sbrinz'] },
-      { name: 'glattblättrige Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel', 'dem', 'grün'] },
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['halbrahm'] }
+      { name: 'Teigwaren', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['teigwaren'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Schinken', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.6, tags: ['schinken'] },
+      { name: 'geriebener Sbrinz', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['geriebener', 'sbrinz'] },
+      { name: 'glattblättrige Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['glattblättrige', 'petersilie'] },
+      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel', 'dem', 'grün'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['halbrahm'] }
     ]
   },
   {
@@ -2045,14 +2045,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bio-Zitronen', amount: 1.5, unit: 'kg', aisle: 'Gemüse & Obst', chf: 12.0, tags: ['zitronen'] },
-      { name: 'grobkörniges Meersalz', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['grobkörniges', 'meersalz'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'einige Thymianzweiglein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'thymianzweiglein'] },
-      { name: 'Auberginen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['auberginen'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Harissa', amount: 3, unit: 'TL', aisle: 'Sonstiges', chf: 1.05, tags: ['harissa'] },
-      { name: 'Salzzitrone', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['salzzitrone'] }
+      { name: 'Bio-Zitronen', amount: 1.5, unit: 'kg', aisle: 'Gemüse & Obst', chf: 11.25, tags: ['zitronen'] },
+      { name: 'grobkörniges Meersalz', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['grobkörniges', 'meersalz'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'einige Thymianzweiglein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['einige', 'thymianzweiglein'] },
+      { name: 'Auberginen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['auberginen'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Harissa', amount: 3, unit: 'TL', aisle: 'Sonstiges', chf: 0.55, tags: ['harissa'] },
+      { name: 'Salzzitrone', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['salzzitrone'] }
     ]
   },
   {
@@ -2066,14 +2066,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'Pastinaken', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['pastinaken'] },
-      { name: 'rohe Randen', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['rohe', 'randen'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Nelken', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['nelken'] },
-      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['milch'] }
+      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Pastinaken', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 1.35, tags: ['pastinaken'] },
+      { name: 'rohe Randen', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rohe', 'randen'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Nelken', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['nelken'] },
+      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] }
     ]
   },
   {
@@ -2087,14 +2087,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rindsfilet', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['rindsfilet'] },
-      { name: 'Bratbutter', amount: 0.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['bratbutter'] },
-      { name: 'Champignons', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.25, tags: ['champignons'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'getrocknete Steinpilze', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['getrocknete', 'steinpilze'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['petersilie'] },
-      { name: 'Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['paprika'] }
+      { name: 'Rindsfilet', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 54.4, tags: ['rindsfilet'] },
+      { name: 'Bratbutter', amount: 0.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['bratbutter'] },
+      { name: 'Champignons', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['champignons'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'getrocknete Steinpilze', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['getrocknete', 'steinpilze'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['petersilie'] },
+      { name: 'Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] }
     ]
   },
   {
@@ -2108,11 +2108,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'gekochte Maiskolben', amount: 480, unit: 'g', aisle: 'Sonstiges', chf: 7.7, tags: ['gekochte', 'maiskolben'] },
-      { name: 'rote Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['rote', 'peperoni'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
+      { name: 'gekochte Maiskolben', amount: 480, unit: 'g', aisle: 'Sonstiges', chf: 4.1, tags: ['gekochte', 'maiskolben'] },
+      { name: 'rote Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['rote', 'peperoni'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
       { name: 'geschälte rohe Crevetten', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['geschälte', 'rohe', 'crevetten'] },
-      { name: 'Smoky chipotle chili salsa', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['smoky', 'chipotle', 'chili'] }
+      { name: 'Smoky chipotle chili salsa', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['smoky', 'chipotle', 'chili'] }
     ]
   },
   {
@@ -2126,14 +2126,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['öl'] },
-      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.4, tags: ['hackfleisch'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Tomatenpüree', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['tomatenpüree'] },
-      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Stangensellerie', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['stangensellerie'] },
-      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['rotwein'] }
+      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.2, tags: ['hackfleisch'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Tomatenpüree', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['tomatenpüree'] },
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Stangensellerie', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['stangensellerie'] },
+      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['rotwein'] }
     ]
   },
   {
@@ -2147,14 +2147,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Süsskartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['süsskartoffel'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Bio-Zitrone', amount: 0.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitrone'] },
-      { name: 'Zweiglein Rosmarin', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'Liter Gemüsebouillon', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['liter', 'gemüsebouillon'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['sojasauce'] },
-      { name: 'Rohzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['rohzucker'] },
-      { name: 'Limettensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['limettensaft'] }
+      { name: 'Süsskartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['süsskartoffel'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Bio-Zitrone', amount: 0.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitrone'] },
+      { name: 'Zweiglein Rosmarin', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'Liter Gemüsebouillon', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['liter', 'gemüsebouillon'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'Rohzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['rohzucker'] },
+      { name: 'Limettensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['limettensaft'] }
     ]
   },
   {
@@ -2168,14 +2168,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bulgur', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['bulgur'] },
-      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel', 'dem', 'grün'] },
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] },
-      { name: 'Nostrano-Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['nostrano', 'gurke'] },
-      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 2.25, tags: ['pfefferminze'] },
-      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['roter', 'chili'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] }
+      { name: 'Bulgur', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['bulgur'] },
+      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel', 'dem', 'grün'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Nostrano-Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['nostrano', 'gurke'] },
+      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['glattblättrige', 'petersilie'] },
+      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 0.35, tags: ['pfefferminze'] },
+      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['roter', 'chili'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] }
     ]
   },
   {
@@ -2189,14 +2189,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Sesamöl', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sesamöl'] },
-      { name: 'Bundzwiebeln mit dem Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['bundzwiebeln', 'dem', 'grün'] },
-      { name: 'Stängel Zitronengras', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['stängel', 'zitronengras'] },
-      { name: 'grüne Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['grüne', 'currypaste'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] },
-      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['gemüsebouillon'] },
-      { name: 'Jungspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['jungspinat'] }
+      { name: 'Sesamöl', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sesamöl'] },
+      { name: 'Bundzwiebeln mit dem Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln', 'dem', 'grün'] },
+      { name: 'Stängel Zitronengras', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['stängel', 'zitronengras'] },
+      { name: 'grüne Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['grüne', 'currypaste'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['gemüsebouillon'] },
+      { name: 'Jungspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['jungspinat'] }
     ]
   },
   {
@@ -2210,14 +2210,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Pasta', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['pasta'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl', 'braten'] },
-      { name: 'Steinpilze', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['steinpilze'] },
-      { name: 'Bratspeck', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.35, tags: ['bratspeck'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'thymian'] },
-      { name: 'geriebener Pecorino', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['geriebener', 'pecorino'] }
+      { name: 'Pasta', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.35, tags: ['pasta'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl', 'braten'] },
+      { name: 'Steinpilze', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 15.2, tags: ['steinpilze'] },
+      { name: 'Bratspeck', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.1, tags: ['bratspeck'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'thymian'] },
+      { name: 'geriebener Pecorino', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['geriebener', 'pecorino'] }
     ]
   },
   {
@@ -2231,14 +2231,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'festkochende Kartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['festkochende', 'kartoffel'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'milder Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['milder', 'senf'] },
-      { name: 'Mayonnaise', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['mayonnaise'] },
-      { name: 'Weissweinessig', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['weissweinessig'] },
-      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['rapsöl'] },
+      { name: 'festkochende Kartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['festkochende', 'kartoffel'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'milder Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['milder', 'senf'] },
+      { name: 'Mayonnaise', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.6, tags: ['mayonnaise'] },
+      { name: 'Weissweinessig', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['weissweinessig'] },
+      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
       { name: 'Gemüsebouillon', amount: 1.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] }
     ]
   },
   {
@@ -2252,14 +2252,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['couscous'] },
-      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 2.25, tags: ['pfefferminze'] },
-      { name: 'Blutorangen', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 6.8, tags: ['blutorangen'] },
-      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'Senfkörner', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senfkörner'] },
-      { name: 'Vanillepaste', amount: 1.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.5, tags: ['vanillepaste'] },
-      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['roter', 'chili'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] }
+      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['couscous'] },
+      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 0.35, tags: ['pfefferminze'] },
+      { name: 'Blutorangen', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.75, tags: ['blutorangen'] },
+      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'Senfkörner', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senfkörner'] },
+      { name: 'Vanillepaste', amount: 1.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.4, tags: ['vanillepaste'] },
+      { name: 'roter Chili', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['roter', 'chili'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] }
     ]
   },
   {
@@ -2273,14 +2273,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'mehligkochende Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'Zweiglein Rosmarin', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
+      { name: 'mehligkochende Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'Zweiglein Rosmarin', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] },
       { name: 'Milch', amount: 1.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Zwiebeln', amount: 6, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['zwiebeln'] },
-      { name: 'Bratbutter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['bratbutter'] }
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'Zwiebeln', amount: 6, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['zwiebeln'] },
+      { name: 'Bratbutter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['bratbutter'] }
     ]
   },
   {
@@ -2294,13 +2294,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Laugenbrötli', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['laugenbrötli'] },
-      { name: 'Olivenöl', amount: 7, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 2.45, tags: ['olivenöl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Kürbiskerne', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['kürbiskerne'] },
-      { name: 'Aceto balsamico', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['aceto', 'balsamico'] }
+      { name: 'Laugenbrötli', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['laugenbrötli'] },
+      { name: 'Olivenöl', amount: 7, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Kürbiskerne', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['kürbiskerne'] },
+      { name: 'Aceto balsamico', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['aceto', 'balsamico'] }
     ]
   },
   {
@@ -2314,14 +2314,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hokkaido-Kürbis', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['hokkaido', 'kürbis'] },
-      { name: 'glutenfreie Mehlmischung', amount: 370, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['glutenfreie', 'mehlmischung'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Poppino-Pilze', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['poppino', 'pilze'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Thymian', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['thymian'] },
-      { name: 'veganer Rahm-Ersatz', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['veganer', 'rahm', 'ersatz'] },
-      { name: 'Edelhefe', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['edelhefe'] }
+      { name: 'Hokkaido-Kürbis', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['hokkaido', 'kürbis'] },
+      { name: 'glutenfreie Mehlmischung', amount: 370, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['glutenfreie', 'mehlmischung'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Poppino-Pilze', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['poppino', 'pilze'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Thymian', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['thymian'] },
+      { name: 'veganer Rahm-Ersatz', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['veganer', 'rahm', 'ersatz'] },
+      { name: 'Edelhefe', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['edelhefe'] }
     ]
   },
   {
@@ -2335,14 +2335,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Schweinskoteletts', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 8.5, tags: ['schweinskoteletts'] },
-      { name: 'Chicorée', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['chicor'] },
-      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'Aceto balsamico', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['aceto', 'balsamico'] },
-      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'thymian'] },
-      { name: 'Gnocchi', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.75, tags: ['gnocchi'] },
-      { name: 'Ziegenfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['ziegenfrischkäse'] }
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Schweinskoteletts', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['schweinskoteletts'] },
+      { name: 'Chicorée', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 4.25, tags: ['chicor'] },
+      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Aceto balsamico', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['aceto', 'balsamico'] },
+      { name: 'Zweiglein Thymian', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'thymian'] },
+      { name: 'Gnocchi', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.75, tags: ['gnocchi'] },
+      { name: 'Ziegenfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['ziegenfrischkäse'] }
     ]
   },
   {
@@ -2356,14 +2356,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'rote Peperoni', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['rote', 'peperoni'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] },
-      { name: 'Gemüsebouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['gemüsebouillon'] },
-      { name: 'Dukkah', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['dukkah'] },
-      { name: 'Crème fraîche', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['fra', 'che'] },
-      { name: 'Brot', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['brot'] }
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'rote Peperoni', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.6, tags: ['rote', 'peperoni'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Gemüsebouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['gemüsebouillon'] },
+      { name: 'Dukkah', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['dukkah'] },
+      { name: 'Crème fraîche', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['fra', 'che'] },
+      { name: 'Brot', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['brot'] }
     ]
   },
   {
@@ -2377,12 +2377,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Feigen', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['feigen'] },
-      { name: 'Aceto balsamico mit Feigen', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['aceto', 'balsamico', 'feigen'] },
-      { name: 'Olivenöl', amount: 0.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
-      { name: 'Ricotta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['ricotta'] },
-      { name: 'gesalzene', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['gesalzene'] },
-      { name: 'Zweiglein Oregano', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['zweiglein', 'oregano'] }
+      { name: 'Feigen', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2, tags: ['feigen'] },
+      { name: 'Aceto balsamico mit Feigen', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['aceto', 'balsamico', 'feigen'] },
+      { name: 'Olivenöl', amount: 0.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['olivenöl'] },
+      { name: 'Ricotta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['ricotta'] },
+      { name: 'gesalzene', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.75, tags: ['gesalzene'] },
+      { name: 'Zweiglein Oregano', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['zweiglein', 'oregano'] }
     ]
   },
   {
@@ -2396,13 +2396,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Quinoa Tricolore', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['quinoa', 'tricolore'] },
-      { name: 'rotschalige Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['rotschalige', 'äpfel'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'griechischer Jogurt nature', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['griechischer', 'jogurt', 'nature'] },
-      { name: 'Puderzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['puderzucker'] },
-      { name: 'Vanilleschote', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['vanilleschote'] },
-      { name: 'getrocknete Cranberries', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['getrocknete', 'cranberries'] }
+      { name: 'Quinoa Tricolore', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['quinoa', 'tricolore'] },
+      { name: 'rotschalige Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['rotschalige', 'äpfel'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'griechischer Jogurt nature', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['griechischer', 'jogurt', 'nature'] },
+      { name: 'Puderzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['puderzucker'] },
+      { name: 'Vanilleschote', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.2, tags: ['vanilleschote'] },
+      { name: 'getrocknete Cranberries', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['getrocknete', 'cranberries'] }
     ]
   },
   {
@@ -2416,10 +2416,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
-      { name: 'Toastbrot', amount: 3, unit: 'Scheiben', aisle: 'Sonstiges', chf: 2.05, tags: ['toastbrot'] },
-      { name: 'Koriander', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['koriander'] },
-      { name: 'Curry', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['curry'] }
+      { name: 'Butter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] },
+      { name: 'Toastbrot', amount: 3, unit: 'Scheiben', aisle: 'Sonstiges', chf: 0.45, tags: ['toastbrot'] },
+      { name: 'Koriander', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['koriander'] },
+      { name: 'Curry', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['curry'] }
     ]
   },
   {
@@ -2433,14 +2433,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Pouletbrüstli', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['pouletbrüstli'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['apfel'] },
-      { name: 'weiche Dörraprikosen', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weiche', 'dörraprikosen'] },
-      { name: 'Sultaninen', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['sultaninen'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Weissweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weissweinessig'] }
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Pouletbrüstli', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.05, tags: ['pouletbrüstli'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['apfel'] },
+      { name: 'weiche Dörraprikosen', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['weiche', 'dörraprikosen'] },
+      { name: 'Sultaninen', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['sultaninen'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Weissweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weissweinessig'] }
     ]
   },
   {
@@ -2454,11 +2454,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rüebli'] },
-      { name: 'Gnocchi', amount: 800, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 7.6, tags: ['gnocchi'] },
-      { name: 'geschälte Tomaten', amount: 2, unit: 'Dosen', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['geschälte', 'tomaten'] },
-      { name: 'Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['mozzarella'] }
+      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rüebli'] },
+      { name: 'Gnocchi', amount: 800, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 6, tags: ['gnocchi'] },
+      { name: 'geschälte Tomaten', amount: 2, unit: 'Dosen', aisle: 'Gemüse & Obst', chf: 2.8, tags: ['geschälte', 'tomaten'] },
+      { name: 'Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.05, tags: ['mozzarella'] }
     ]
   },
   {
@@ -2472,14 +2472,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grobkörniger Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['grobkörniger', 'senf'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Datteln', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['datteln'] },
-      { name: 'vorgekochter Hartweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['vorgekochter', 'hartweizen'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Nektarinen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['nektarinen'] },
-      { name: 'entsteinte grüne Oliven', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['entsteinte', 'grüne', 'oliven'] }
+      { name: 'grobkörniger Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['grobkörniger', 'senf'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Datteln', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['datteln'] },
+      { name: 'vorgekochter Hartweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['vorgekochter', 'hartweizen'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Nektarinen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['nektarinen'] },
+      { name: 'entsteinte grüne Oliven', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['entsteinte', 'grüne', 'oliven'] }
     ]
   },
   {
@@ -2493,14 +2493,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Lauch', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['lauch'] },
-      { name: 'gehackte Tomaten', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['gehackte', 'tomaten'] },
-      { name: 'Pinienkerne', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['pinienkerne'] },
-      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['öl'] },
-      { name: 'Fine Food Süsswasser Crevettenschwänze', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 14.0, tags: ['fine', 'food', 'süsswasser'] },
-      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'rosmarin'] }
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Lauch', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['lauch'] },
+      { name: 'gehackte Tomaten', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['gehackte', 'tomaten'] },
+      { name: 'Pinienkerne', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 1.8, tags: ['pinienkerne'] },
+      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Fine Food Süsswasser Crevettenschwänze', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 0.2, tags: ['fine', 'food', 'süsswasser'] },
+      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'rosmarin'] }
     ]
   },
   {
@@ -2514,11 +2514,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'Bio-Orangen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['orangen'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Zweiglein Thymian', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['zweiglein', 'thymian'] },
-      { name: 'rote Chicorée', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['rote', 'chicor'] },
+      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Bio-Orangen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.9, tags: ['orangen'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Zweiglein Thymian', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['zweiglein', 'thymian'] },
+      { name: 'rote Chicorée', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 2.1, tags: ['rote', 'chicor'] },
       { name: 'Haselnüsse', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['haselnüsse'] }
     ]
   },
@@ -2533,14 +2533,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] },
-      { name: 'rote Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['rote', 'peperoni'] },
-      { name: 'Rispentomaten', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['rispentomaten'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'Fine Food Sherry-Weinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['fine', 'food', 'sherry'] },
-      { name: 'roter Tabasco', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['roter', 'tabasco'] },
-      { name: 'Sherry-Essig', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sherry', 'essig'] }
+      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gurke'] },
+      { name: 'rote Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['rote', 'peperoni'] },
+      { name: 'Rispentomaten', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['rispentomaten'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'Fine Food Sherry-Weinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['fine', 'food', 'sherry'] },
+      { name: 'roter Tabasco', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.2, tags: ['roter', 'tabasco'] },
+      { name: 'Sherry-Essig', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sherry', 'essig'] }
     ]
   },
   {
@@ -2554,14 +2554,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Fine Food Limousin Tenderloin Steak', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.0, tags: ['fine', 'food', 'limousin'] },
-      { name: 'Fine Food Olio extra vergine di oliva al basilico', amount: 4, unit: 'dl', aisle: 'Sonstiges', chf: 3.85, tags: ['fine', 'food', 'olio'] },
-      { name: 'FIne Food Finocchiona Toscana', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['fine', 'food', 'finocchiona'] },
-      { name: 'Fine Food Tagliolini al Nero di Seppia', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['fine', 'food', 'tagliolini'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Glas Fine Food Frutti di cappero', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['glas', 'fine', 'food'] },
-      { name: 'Fenchel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['fenchel'] },
-      { name: 'Hüttenkäse nature', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['hüttenkäse', 'nature'] }
+      { name: 'Fine Food Limousin Tenderloin Steak', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 13, tags: ['fine', 'food', 'limousin'] },
+      { name: 'Fine Food Olio extra vergine di oliva al basilico', amount: 4, unit: 'dl', aisle: 'Sonstiges', chf: 2.4, tags: ['fine', 'food', 'olio'] },
+      { name: 'FIne Food Finocchiona Toscana', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['fine', 'food', 'finocchiona'] },
+      { name: 'Fine Food Tagliolini al Nero di Seppia', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 2.5, tags: ['fine', 'food', 'tagliolini'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Glas Fine Food Frutti di cappero', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['glas', 'fine', 'food'] },
+      { name: 'Fenchel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['fenchel'] },
+      { name: 'Hüttenkäse nature', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['hüttenkäse', 'nature'] }
     ]
   },
   {
@@ -2575,14 +2575,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Quinoa', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['quinoa'] },
-      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Zucchetti', amount: 170, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['zucchetti'] },
-      { name: 'Appenzeller', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 0.95, tags: ['appenzeller'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] }
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Quinoa', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['quinoa'] },
+      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['gemüsebouillon'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Zucchetti', amount: 170, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['zucchetti'] },
+      { name: 'Appenzeller', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['appenzeller'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] }
     ]
   },
   {
@@ -2596,12 +2596,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.2, tags: ['hackfleisch'] },
-      { name: 'Kürbis', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kürbis'] },
-      { name: 'Dukkah', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['dukkah'] },
-      { name: 'Couscous', amount: 90, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['couscous'] },
-      { name: 'Salzwasser', amount: 1.5, unit: 'dl', aisle: 'Sonstiges', chf: 1.45, tags: ['salzwasser'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Hackfleisch', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.6, tags: ['hackfleisch'] },
+      { name: 'Kürbis', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kürbis'] },
+      { name: 'Dukkah', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.4, tags: ['dukkah'] },
+      { name: 'Couscous', amount: 90, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['couscous'] },
+      { name: 'Salzwasser', amount: 1.5, unit: 'dl', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] }
     ]
   },
   {
@@ -2615,14 +2615,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['olivenöl'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'cm Ingwer', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.05, tags: ['ingwer'] },
+      { name: 'Olivenöl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['olivenöl'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'cm Ingwer', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['ingwer'] },
       { name: 'Ahornsirup', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['ahornsirup'] },
-      { name: 'Curry', amount: 3, unit: 'TL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['curry'] },
-      { name: 'Zimt', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['zimt'] },
-      { name: 'Garam Masala', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['garam', 'masala'] },
-      { name: 'Kardamompulver', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.7, tags: ['kardamompulver'] }
+      { name: 'Curry', amount: 3, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['curry'] },
+      { name: 'Zimt', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zimt'] },
+      { name: 'Garam Masala', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['garam', 'masala'] },
+      { name: 'Kardamompulver', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.1, tags: ['kardamompulver'] }
     ]
   },
   {
@@ -2636,14 +2636,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'Baby-Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['baby', 'kartoffeln'] },
-      { name: 'Fenchel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['fenchel'] },
-      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rote', 'zwiebeln'] },
-      { name: 'Olivenöl', amount: 5.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['olivenöl'] },
-      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauch'] },
-      { name: 'Apfelessig', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['apfelessig'] },
-      { name: 'Ahornsirup', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['ahornsirup'] }
+      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Baby-Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['baby', 'kartoffeln'] },
+      { name: 'Fenchel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['fenchel'] },
+      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'zwiebeln'] },
+      { name: 'Olivenöl', amount: 5.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['olivenöl'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauch'] },
+      { name: 'Apfelessig', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['apfelessig'] },
+      { name: 'Ahornsirup', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['ahornsirup'] }
     ]
   },
   {
@@ -2657,14 +2657,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kartoffeln'] },
-      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Rindsvoressen', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['rindsvoressen'] },
-      { name: 'Weissmehl', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weissmehl'] },
-      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter'] },
-      { name: 'Paprika edelsüss', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['paprika', 'edelsüss'] }
+      { name: 'Kartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['kartoffeln'] },
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Rindsvoressen', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['rindsvoressen'] },
+      { name: 'Weissmehl', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['weissmehl'] },
+      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter'] },
+      { name: 'Paprika edelsüss', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['paprika', 'edelsüss'] }
     ]
   },
   {
@@ -2678,14 +2678,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Frühkartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['frühkartoffeln'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
+      { name: 'Frühkartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['frühkartoffeln'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
       { name: 'Mandelstifte', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.65, tags: ['mandelstifte'] },
-      { name: 'Bratbutter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['bratbutter'] },
-      { name: 'Kapern', amount: 60, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['kapern'] },
-      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['butter'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Bärlauch', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bärlauch'] }
+      { name: 'Bratbutter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['bratbutter'] },
+      { name: 'Kapern', amount: 60, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.15, tags: ['kapern'] },
+      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['butter'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Bärlauch', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['bärlauch'] }
     ]
   },
   {
@@ -2699,14 +2699,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Halbweissbrot vom Vortag', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['halbweissbrot', 'vom', 'vortag'] },
-      { name: 'Vollmilch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['vollmilch'] },
-      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.4, tags: ['hackfleisch'] },
-      { name: 'grobkörniger Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['grobkörniger', 'senf'] },
-      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'rezenter Gruyère', amount: 60, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.5, tags: ['rezenter', 'gruy'] },
-      { name: 'grüne Peperoncini', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['grüne', 'peperoncini'] },
-      { name: 'Tranchen Hinterschinken', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 10.2, tags: ['tranchen', 'hinterschinken'] }
+      { name: 'Halbweissbrot vom Vortag', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['halbweissbrot', 'vom', 'vortag'] },
+      { name: 'Vollmilch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['vollmilch'] },
+      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.2, tags: ['hackfleisch'] },
+      { name: 'grobkörniger Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['grobkörniger', 'senf'] },
+      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['glattblättrige', 'petersilie'] },
+      { name: 'rezenter Gruyère', amount: 60, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.1, tags: ['rezenter', 'gruy'] },
+      { name: 'grüne Peperoncini', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.4, tags: ['grüne', 'peperoncini'] },
+      { name: 'Tranchen Hinterschinken', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 2.25, tags: ['tranchen', 'hinterschinken'] }
     ]
   },
   {
@@ -2720,14 +2720,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Fine Food Carnaroli Superfino', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['fine', 'food', 'carnaroli'] },
-      { name: 'heller Portwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['heller', 'portwein'] },
-      { name: 'Fine Food Greek Saffron', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['fine', 'food', 'greek'] },
-      { name: 'Liter Wasser', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['liter', 'wasser'] },
-      { name: 'Fine Food Fond de veau concentré', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['fine', 'food', 'fond'] }
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Fine Food Carnaroli Superfino', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['fine', 'food', 'carnaroli'] },
+      { name: 'heller Portwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['heller', 'portwein'] },
+      { name: 'Fine Food Greek Saffron', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['fine', 'food', 'greek'] },
+      { name: 'Liter Wasser', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['liter', 'wasser'] },
+      { name: 'Fine Food Fond de veau concentré', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['fine', 'food', 'fond'] }
     ]
   },
   {
@@ -2741,14 +2741,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Soja nature', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['soja', 'nature'] },
-      { name: 'Tahina', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['tahina'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'Maiskörner', amount: 1, unit: 'Dose', aisle: 'Sonstiges', chf: 2.25, tags: ['maiskörner'] },
-      { name: 'Gurke', amount: 0.3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['gurke'] },
-      { name: 'Rettich', amount: 0.3, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.45, tags: ['rettich'] },
-      { name: 'Koriander', amount: 0.3, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['koriander'] },
-      { name: 'Pfefferminze', amount: 20, unit: 'Blätter', aisle: 'Sonstiges', chf: 27.2, tags: ['pfefferminze'] }
+      { name: 'Soja nature', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['soja', 'nature'] },
+      { name: 'Tahina', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['tahina'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'Maiskörner', amount: 1, unit: 'Dose', aisle: 'Sonstiges', chf: 1.6, tags: ['maiskörner'] },
+      { name: 'Gurke', amount: 0.3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['gurke'] },
+      { name: 'Rettich', amount: 0.3, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.35, tags: ['rettich'] },
+      { name: 'Koriander', amount: 0.3, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['koriander'] },
+      { name: 'Pfefferminze', amount: 20, unit: 'Blätter', aisle: 'Sonstiges', chf: 3, tags: ['pfefferminze'] }
     ]
   },
   {
@@ -2762,13 +2762,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Knoblauchpulver', amount: 1.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['knoblauchpulver'] },
-      { name: 'Muskat', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['muskat'] },
-      { name: 'Pouletschenkel', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletschenkel'] },
-      { name: 'Auberginen', amount: 750, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['auberginen'] },
-      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rote', 'zwiebeln'] },
-      { name: 'entsteinte grüne Oliven', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['entsteinte', 'grüne', 'oliven'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Knoblauchpulver', amount: 1.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['knoblauchpulver'] },
+      { name: 'Muskat', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['muskat'] },
+      { name: 'Pouletschenkel', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletschenkel'] },
+      { name: 'Auberginen', amount: 750, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['auberginen'] },
+      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'zwiebeln'] },
+      { name: 'entsteinte grüne Oliven', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.85, tags: ['entsteinte', 'grüne', 'oliven'] },
       { name: 'Feta', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['feta'] }
     ]
   },
@@ -2783,13 +2783,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Süsskartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['süsskartoffeln'] },
-      { name: 'mehligkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['vollrahm'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'geriebener Sbrinz', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 0.95, tags: ['geriebener', 'sbrinz'] },
-      { name: 'Goldbuttfilets', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['goldbuttfilets'] },
+      { name: 'Süsskartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['süsskartoffeln'] },
+      { name: 'mehligkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['vollrahm'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'geriebener Sbrinz', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 1.85, tags: ['geriebener', 'sbrinz'] },
+      { name: 'Goldbuttfilets', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 5, tags: ['goldbuttfilets'] },
       { name: 'Cocktailcrevetten', amount: 360, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.1, tags: ['cocktailcrevetten'] }
     ]
   },
@@ -2804,13 +2804,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Blattspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['blattspinat'] },
-      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 2.25, tags: ['pfefferminze'] },
-      { name: 'Koriander', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['koriander'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'gemahlene Koriandersamen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['gemahlene', 'koriandersamen'] },
-      { name: 'Kokosmilch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['kokosmilch'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
+      { name: 'Blattspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['blattspinat'] },
+      { name: 'Pfefferminze', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 0.35, tags: ['pfefferminze'] },
+      { name: 'Koriander', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['koriander'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'gemahlene Koriandersamen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['gemahlene', 'koriandersamen'] },
+      { name: 'Kokosmilch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['kokosmilch'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
       { name: 'Glasnudeln', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['glasnudeln'] }
     ]
   },
@@ -2825,14 +2825,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'getrocknete Aroniabeeren', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['getrocknete', 'aroniabeeren'] },
-      { name: 'getrocknete Cassisbeeren', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['getrocknete', 'cassisbeeren'] },
-      { name: 'Zucchetti', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zucchetti'] },
-      { name: 'Gurke', amount: 0.2, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['gurke'] },
-      { name: 'entsteinte Datteln', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['entsteinte', 'datteln'] },
-      { name: 'tiefgekühlter gehackter Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['tiefgekühlter', 'gehackter', 'spinat'] },
-      { name: 'Vollkorn-Haferflocken', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['vollkorn', 'haferflocken'] },
-      { name: 'Kokosmilch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['kokosmilch'] }
+      { name: 'getrocknete Aroniabeeren', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.85, tags: ['getrocknete', 'aroniabeeren'] },
+      { name: 'getrocknete Cassisbeeren', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.85, tags: ['getrocknete', 'cassisbeeren'] },
+      { name: 'Zucchetti', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['zucchetti'] },
+      { name: 'Gurke', amount: 0.2, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['gurke'] },
+      { name: 'entsteinte Datteln', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 8.8, tags: ['entsteinte', 'datteln'] },
+      { name: 'tiefgekühlter gehackter Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['tiefgekühlter', 'gehackter', 'spinat'] },
+      { name: 'Vollkorn-Haferflocken', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['vollkorn', 'haferflocken'] },
+      { name: 'Kokosmilch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['kokosmilch'] }
     ]
   },
   {
@@ -2846,12 +2846,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Lachsfilets ohne Haut', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.0, tags: ['lachsfilets', 'ohne', 'haut'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Bärlauch', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['bärlauch'] },
-      { name: 'Saucen-Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['saucen', 'halbrahm'] },
-      { name: 'geriebener Parmesan', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['geriebener', 'parmesan'] }
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Lachsfilets ohne Haut', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 11.8, tags: ['lachsfilets', 'ohne', 'haut'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Bärlauch', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['bärlauch'] },
+      { name: 'Saucen-Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['saucen', 'halbrahm'] },
+      { name: 'geriebener Parmesan', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['geriebener', 'parmesan'] }
     ]
   },
   {
@@ -2866,13 +2866,13 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Dinkelvollkornmehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['dinkelvollkornmehl'] },
-      { name: 'Trockenhefe', amount: 1, unit: 'Beutel', aisle: 'Sonstiges', chf: 1.35, tags: ['trockenhefe'] },
-      { name: 'Buchweizenmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['buchweizenmehl'] },
+      { name: 'Trockenhefe', amount: 1, unit: 'Beutel', aisle: 'Sonstiges', chf: 0.65, tags: ['trockenhefe'] },
+      { name: 'Buchweizenmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['buchweizenmehl'] },
       { name: 'Leinsamen', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['leinsamen'] },
       { name: 'Sonnenblumenkerne', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['sonnenblumenkerne'] },
-      { name: 'Kürbiskerne', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['kürbiskerne'] },
-      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['backpulver'] },
-      { name: 'Apfelessig', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['apfelessig'] }
+      { name: 'Kürbiskerne', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['kürbiskerne'] },
+      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['backpulver'] },
+      { name: 'Apfelessig', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['apfelessig'] }
     ]
   },
   {
@@ -2886,13 +2886,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Goldhirse', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['goldhirse'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Küttiger Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['küttiger', 'rüebli'] },
-      { name: 'Weissweinessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['weissweinessig'] },
-      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] },
-      { name: 'Burrata piccola', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 9.5, tags: ['burrata', 'piccola'] },
-      { name: 'Blutorange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['blutorange'] }
+      { name: 'Goldhirse', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 0.85, tags: ['goldhirse'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Küttiger Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['küttiger', 'rüebli'] },
+      { name: 'Weissweinessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['weissweinessig'] },
+      { name: 'Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Burrata piccola', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 12.8, tags: ['burrata', 'piccola'] },
+      { name: 'Blutorange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.95, tags: ['blutorange'] }
     ]
   },
   {
@@ -2906,14 +2906,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Bulgur', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['bulgur'] },
-      { name: 'Mandarinen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['mandarinen'] },
-      { name: 'Jungspinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['jungspinat'] },
-      { name: 'Rotzungenfilets', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['rotzungenfilets'] },
-      { name: 'Fischfond', amount: 3, unit: 'dl', aisle: 'Fleisch & Fisch', chf: 6.85, tags: ['fischfond'] },
-      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['weisswein'] }
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Bulgur', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['bulgur'] },
+      { name: 'Mandarinen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['mandarinen'] },
+      { name: 'Jungspinat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['jungspinat'] },
+      { name: 'Rotzungenfilets', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 12, tags: ['rotzungenfilets'] },
+      { name: 'Fischfond', amount: 3, unit: 'dl', aisle: 'Fleisch & Fisch', chf: 12.6, tags: ['fischfond'] },
+      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisswein'] }
     ]
   },
   {
@@ -2927,14 +2927,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Couscous', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.75, tags: ['couscous'] },
-      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel', 'dem', 'grün'] },
-      { name: 'Salzwasser', amount: 4, unit: 'dl', aisle: 'Sonstiges', chf: 3.85, tags: ['salzwasser'] },
-      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['öl'] },
-      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['zucchetti'] },
-      { name: 'dünne grüne Spargeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['dünne', 'grüne', 'spargeln'] },
-      { name: 'Cherry-Tomaten', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['cherry', 'tomaten'] },
-      { name: 'Lachsfilets mit Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 14.0, tags: ['lachsfilets', 'haut'] }
+      { name: 'Couscous', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['couscous'] },
+      { name: 'Bundzwiebel mit dem Grün', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel', 'dem', 'grün'] },
+      { name: 'Salzwasser', amount: 4, unit: 'dl', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['zucchetti'] },
+      { name: 'dünne grüne Spargeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['dünne', 'grüne', 'spargeln'] },
+      { name: 'Cherry-Tomaten', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['cherry', 'tomaten'] },
+      { name: 'Lachsfilets mit Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 23.6, tags: ['lachsfilets', 'haut'] }
     ]
   },
   {
@@ -2948,13 +2948,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Liter Gemüsebouillon', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['liter', 'gemüsebouillon'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['sojasauce'] },
-      { name: 'Bundrüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['bundrüebli'] },
-      { name: 'Shiitake-Pilze', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['shiitake', 'pilze'] },
+      { name: 'Liter Gemüsebouillon', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['liter', 'gemüsebouillon'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'Bundrüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['bundrüebli'] },
+      { name: 'Shiitake-Pilze', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['shiitake', 'pilze'] },
       { name: 'Glasnudeln', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['glasnudeln'] },
-      { name: 'Dorschfilets Royal', amount: 250, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.0, tags: ['dorschfilets', 'royal'] },
-      { name: 'Jungspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['jungspinat'] },
+      { name: 'Dorschfilets Royal', amount: 250, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.9, tags: ['dorschfilets', 'royal'] },
+      { name: 'Jungspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['jungspinat'] },
       { name: 'gerösteter Sesam', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['gerösteter', 'sesam'] }
     ]
   },
@@ -2969,14 +2969,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Halloumi', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 6.0, tags: ['halloumi'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'italienische Kräutermischung', amount: 3, unit: 'TL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['italienische', 'kräutermischung'] },
-      { name: 'vorgekochter Zuckermais', amount: 480, unit: 'g', aisle: 'Sonstiges', chf: 7.7, tags: ['vorgekochter', 'zuckermais'] },
-      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rote', 'peperoni'] },
-      { name: 'Rüebli', amount: 280, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['rüebli'] },
-      { name: 'Broccoli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['broccoli'] },
-      { name: 'Jogurt nature', amount: 180, unit: 'g', aisle: 'Sonstiges', chf: 2.9, tags: ['jogurt', 'nature'] }
+      { name: 'Halloumi', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['halloumi'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'italienische Kräutermischung', amount: 3, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['italienische', 'kräutermischung'] },
+      { name: 'vorgekochter Zuckermais', amount: 480, unit: 'g', aisle: 'Sonstiges', chf: 4.1, tags: ['vorgekochter', 'zuckermais'] },
+      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['rote', 'peperoni'] },
+      { name: 'Rüebli', amount: 280, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['rüebli'] },
+      { name: 'Broccoli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['broccoli'] },
+      { name: 'Jogurt nature', amount: 180, unit: 'g', aisle: 'Sonstiges', chf: 1.8, tags: ['jogurt', 'nature'] }
     ]
   },
   {
@@ -2990,14 +2990,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schweinshaxe', amount: 1, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 25.0, tags: ['schweinshaxe'] },
-      { name: 'Weissmehl', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['weissmehl'] },
-      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['öl'] },
-      { name: 'Speckwürfeli', amount: 80, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.3, tags: ['speckwürfeli'] },
-      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rote', 'zwiebeln'] },
-      { name: 'Knollensellerie', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['knollensellerie'] },
-      { name: 'Salbei', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['salbei'] },
-      { name: 'Bier', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 1.9, tags: ['bier'] }
+      { name: 'Schweinshaxe', amount: 1, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 24.5, tags: ['schweinshaxe'] },
+      { name: 'Weissmehl', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['weissmehl'] },
+      { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Speckwürfeli', amount: 80, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.2, tags: ['speckwürfeli'] },
+      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'zwiebeln'] },
+      { name: 'Knollensellerie', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['knollensellerie'] },
+      { name: 'Salbei', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['salbei'] },
+      { name: 'Bier', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 2.2, tags: ['bier'] }
     ]
   },
   {
@@ -3011,13 +3011,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'gelbe Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['gelbe', 'zucchetti'] },
-      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['zucchetti'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
+      { name: 'gelbe Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['gelbe', 'zucchetti'] },
+      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['zucchetti'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
       { name: 'Haselnüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['haselnüsse'] },
-      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['parmesan'] },
-      { name: 'Zweiglein Pfefferminze', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'pfefferminze'] }
+      { name: 'Parmesan', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['parmesan'] },
+      { name: 'Zweiglein Pfefferminze', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zweiglein', 'pfefferminze'] }
     ]
   },
   {
@@ -3031,14 +3031,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kürbis', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['kürbis'] },
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Rindsvoressen', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['rindsvoressen'] },
-      { name: 'Weissmehl', amount: 2.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['weissmehl'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein'] }
+      { name: 'Kürbis', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['kürbis'] },
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Rindsvoressen', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 33.6, tags: ['rindsvoressen'] },
+      { name: 'Weissmehl', amount: 2.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['weissmehl'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein'] }
     ]
   },
   {
@@ -3052,14 +3052,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Romanesco', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['romanesco'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Lachsfilets ohne Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 14.0, tags: ['lachsfilets', 'ohne', 'haut'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Pimentkörner', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['pimentkörner'] },
-      { name: 'frische Eigelbe', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eigelbe'] },
-      { name: 'Orangensaft', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['orangensaft'] },
-      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['butter'] }
+      { name: 'Romanesco', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 4.4, tags: ['romanesco'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Lachsfilets ohne Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 23.6, tags: ['lachsfilets', 'ohne', 'haut'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Pimentkörner', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['pimentkörner'] },
+      { name: 'frische Eigelbe', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eigelbe'] },
+      { name: 'Orangensaft', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['orangensaft'] },
+      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['butter'] }
     ]
   },
   {
@@ -3073,11 +3073,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Apfelessig', amount: 0.5, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelessig'] },
-      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'rotschaliger Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['rotschaliger', 'apfel'] },
-      { name: 'Reblochon', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['reblochon'] },
-      { name: 'Asiago', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['asiago'] }
+      { name: 'Apfelessig', amount: 0.5, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['apfelessig'] },
+      { name: 'Zucker', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'rotschaliger Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rotschaliger', 'apfel'] },
+      { name: 'Reblochon', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['reblochon'] },
+      { name: 'Asiago', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['asiago'] }
     ]
   },
   {
@@ -3091,14 +3091,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gitzi-Schlegel', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['gitzi', 'schlegel'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauch'] },
-      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['knollensellerie'] },
-      { name: 'helle Sultaninen', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['helle', 'sultaninen'] },
-      { name: 'grobkörniger Senf', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['grobkörniger', 'senf'] },
-      { name: 'Weisswein', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['weisswein'] }
+      { name: 'Gitzi-Schlegel', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['gitzi', 'schlegel'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauch'] },
+      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knollensellerie'] },
+      { name: 'helle Sultaninen', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['helle', 'sultaninen'] },
+      { name: 'grobkörniger Senf', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['grobkörniger', 'senf'] },
+      { name: 'Weisswein', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['weisswein'] }
     ]
   },
   {
@@ -3112,12 +3112,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kürbis', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kürbis'] },
-      { name: 'Olivenöl', amount: 0.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
-      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauch'] },
-      { name: 'Fondue Käsemischung', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 20.0, tags: ['fondue', 'käsemischung'] },
-      { name: 'Maizena', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['maizena'] },
-      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein'] }
+      { name: 'Kürbis', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['kürbis'] },
+      { name: 'Olivenöl', amount: 0.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['olivenöl'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauch'] },
+      { name: 'Fondue Käsemischung', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 21.2, tags: ['fondue', 'käsemischung'] },
+      { name: 'Maizena', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['maizena'] },
+      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein'] }
     ]
   },
   {
@@ -3131,13 +3131,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'weisse Bohnen', amount: 2, unit: 'Dosen', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['weisse', 'bohnen'] },
-      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'saurer Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['saurer', 'halbrahm'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'gewaschener', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['gewaschener'] }
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'weisse Bohnen', amount: 2, unit: 'Dosen', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['weisse', 'bohnen'] },
+      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'saurer Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['saurer', 'halbrahm'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'gewaschener', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['gewaschener'] }
     ]
   },
   {
@@ -3151,14 +3151,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'flüssiger Honig', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['flüssiger', 'honig'] },
-      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['tomatenpüree'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Curry', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['curry'] },
-      { name: 'Zimt', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['zimt'] },
-      { name: 'Rüebli', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['rüebli'] },
-      { name: 'Süsskartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['süsskartoffeln'] }
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'flüssiger Honig', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['flüssiger', 'honig'] },
+      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['tomatenpüree'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Curry', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['curry'] },
+      { name: 'Zimt', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zimt'] },
+      { name: 'Rüebli', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['rüebli'] },
+      { name: 'Süsskartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['süsskartoffeln'] }
     ]
   },
   {
@@ -3172,14 +3172,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gemüsebouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['gemüsebouillon'] },
-      { name: 'Quinoa', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.2, tags: ['quinoa'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['avocado'] },
-      { name: 'Cherry-Rispentomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['cherry', 'rispentomaten'] },
-      { name: 'Heidelbeeren', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['heidelbeeren'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'geschälte rohe Crevettenschwänze', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['geschälte', 'rohe', 'crevettenschwänze'] }
+      { name: 'Gemüsebouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1, tags: ['gemüsebouillon'] },
+      { name: 'Quinoa', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['quinoa'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Cherry-Rispentomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.65, tags: ['cherry', 'rispentomaten'] },
+      { name: 'Heidelbeeren', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['heidelbeeren'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'geschälte rohe Crevettenschwänze', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 6, tags: ['geschälte', 'rohe', 'crevettenschwänze'] }
     ]
   },
   {
@@ -3193,11 +3193,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Rucola', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['rucola'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Rucola', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.65, tags: ['rucola'] },
       { name: 'Feta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['feta'] },
-      { name: 'Wassermelone', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['wassermelone'] }
+      { name: 'Wassermelone', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['wassermelone'] }
     ]
   },
   {
@@ -3211,14 +3211,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Speckwürfeli', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.65, tags: ['speckwürfeli'] },
-      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rote', 'zwiebeln'] },
-      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['birnen'] },
-      { name: 'Zopfmehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['zopfmehl'] },
-      { name: 'Maismehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['maismehl'] },
-      { name: 'feiner Maisgriess', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['feiner', 'maisgriess'] },
-      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['backpulver'] },
-      { name: 'Natron', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['natron'] }
+      { name: 'Speckwürfeli', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['speckwürfeli'] },
+      { name: 'rote Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'zwiebeln'] },
+      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['birnen'] },
+      { name: 'Zopfmehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['zopfmehl'] },
+      { name: 'Maismehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['maismehl'] },
+      { name: 'feiner Maisgriess', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['feiner', 'maisgriess'] },
+      { name: 'Backpulver', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['backpulver'] },
+      { name: 'Natron', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['natron'] }
     ]
   },
   {
@@ -3232,14 +3232,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Gnocchi', amount: 600, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 5.7, tags: ['gnocchi'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'roter Peperoncino', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['roter', 'peperoncino'] },
-      { name: 'Federkohl', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['federkohl'] },
-      { name: 'Saucen-Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['saucen', 'halbrahm'] },
-      { name: 'Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] }
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Gnocchi', amount: 600, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.5, tags: ['gnocchi'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'roter Peperoncino', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['roter', 'peperoncino'] },
+      { name: 'Federkohl', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['federkohl'] },
+      { name: 'Saucen-Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['saucen', 'halbrahm'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['gemüsebouillon'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] }
     ]
   },
   {
@@ -3253,14 +3253,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'hart gekochtes Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['hart', 'gekochtes'] },
-      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'Jogurt nature', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['jogurt', 'nature'] },
-      { name: 'Parmesan', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['parmesan'] },
-      { name: 'Weisskabis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['weisskabis'] },
-      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Paniermehl', amount: 60, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] }
+      { name: 'hart gekochtes Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['hart', 'gekochtes'] },
+      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'Jogurt nature', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.75, tags: ['jogurt', 'nature'] },
+      { name: 'Parmesan', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['parmesan'] },
+      { name: 'Weisskabis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisskabis'] },
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Paniermehl', amount: 60, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['paniermehl'] }
     ]
   },
   {
@@ -3274,14 +3274,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rüebli'] },
-      { name: 'rohe Randen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['rohe', 'randen'] },
-      { name: 'Blaue St. Galler Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['blaue', 'galler', 'kartoffeln'] },
-      { name: 'Broccoli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.85, tags: ['broccoli'] },
-      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['äpfel'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'italienische Kräutermischung', amount: 0.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['italienische', 'kräutermischung'] },
-      { name: 'Cipollatas', amount: 6, unit: 'Stk.', aisle: 'Sonstiges', chf: 8.15, tags: ['cipollatas'] }
+      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rüebli'] },
+      { name: 'rohe Randen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rohe', 'randen'] },
+      { name: 'Blaue St. Galler Kartoffeln', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['blaue', 'galler', 'kartoffeln'] },
+      { name: 'Broccoli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['broccoli'] },
+      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['äpfel'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'italienische Kräutermischung', amount: 0.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['italienische', 'kräutermischung'] },
+      { name: 'Cipollatas', amount: 6, unit: 'Stk.', aisle: 'Sonstiges', chf: 13.2, tags: ['cipollatas'] }
     ]
   },
   {
@@ -3295,14 +3295,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Mirin', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['mirin'] },
-      { name: 'Olivenöl', amount: 3.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['olivenöl'] },
-      { name: 'Miso-Paste', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['miso', 'paste'] },
-      { name: 'gewaschener', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['gewaschener'] },
+      { name: 'Mirin', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.75, tags: ['mirin'] },
+      { name: 'Olivenöl', amount: 3.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
+      { name: 'Miso-Paste', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.55, tags: ['miso', 'paste'] },
+      { name: 'gewaschener', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['gewaschener'] },
       { name: 'Mandeln', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['mandeln'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] }
     ]
   },
   {
@@ -3316,13 +3316,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Weissmehl', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.75, tags: ['weissmehl'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein'] },
-      { name: 'Liter Fleischbouillon', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['liter', 'fleischbouillon'] },
-      { name: 'Muskat', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['muskat'] },
-      { name: 'Gruyère', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['gruy'] }
+      { name: 'Weissmehl', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weissmehl'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Weisswein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Liter Fleischbouillon', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['liter', 'fleischbouillon'] },
+      { name: 'Muskat', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['muskat'] },
+      { name: 'Gruyère', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['gruy'] }
     ]
   },
   {
@@ -3336,14 +3336,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'backofen', 'stabmixer'],
     ingredients: [
-      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl', 'braten'] },
-      { name: 'Calamares', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['calamares'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Rüebli', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rüebli'] },
-      { name: 'Stangensellerie', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['stangensellerie'] },
-      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['weisswein'] },
-      { name: 'passierte Tomaten', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['passierte', 'tomaten'] }
+      { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl', 'braten'] },
+      { name: 'Calamares', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['calamares'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Rüebli', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rüebli'] },
+      { name: 'Stangensellerie', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['stangensellerie'] },
+      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisswein'] },
+      { name: 'passierte Tomaten', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['passierte', 'tomaten'] }
     ]
   },
   {
@@ -3357,11 +3357,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 0.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
-      { name: 'Lachsfilets ohne Haut', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 17.6, tags: ['lachsfilets', 'ohne', 'haut'] },
-      { name: 'Weizen-Tortillas', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weizen', 'tortillas'] },
-      { name: 'Karma Guacamole', amount: 170, unit: 'g', aisle: 'Sonstiges', chf: 2.7, tags: ['karma', 'guacamole'] },
-      { name: 'Jungspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['jungspinat'] }
+      { name: 'Öl', amount: 0.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Lachsfilets ohne Haut', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.8, tags: ['lachsfilets', 'ohne', 'haut'] },
+      { name: 'Weizen-Tortillas', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 9.6, tags: ['weizen', 'tortillas'] },
+      { name: 'Karma Guacamole', amount: 170, unit: 'g', aisle: 'Sonstiges', chf: 1.7, tags: ['karma', 'guacamole'] },
+      { name: 'Jungspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['jungspinat'] }
     ]
   },
   {
@@ -3375,13 +3375,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Betty Bossi Kürbiswürfel', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['betty', 'bossi', 'kürbiswürfel'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Federkohl', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['federkohl'] },
-      { name: 'Quinoa', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['quinoa'] },
-      { name: 'Gemüsebouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['gemüsebouillon'] },
-      { name: 'getrocknete Cranberries', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['getrocknete', 'cranberries'] },
+      { name: 'Betty Bossi Kürbiswürfel', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['betty', 'bossi', 'kürbiswürfel'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Federkohl', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['federkohl'] },
+      { name: 'Quinoa', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['quinoa'] },
+      { name: 'Gemüsebouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['gemüsebouillon'] },
+      { name: 'getrocknete Cranberries', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['getrocknete', 'cranberries'] },
       { name: 'Pekannüsse', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['pekannüsse'] }
     ]
   },
@@ -3396,14 +3396,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rundkornreis', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rundkornreis'] },
-      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['salzwasser'] },
-      { name: 'Reisessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['reisessig'] },
-      { name: 'Kürbis', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['kürbis'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Miso-Paste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['miso', 'paste'] },
-      { name: 'grobkörniger Rohzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['grobkörniger', 'rohzucker'] },
-      { name: 'Salbei', amount: 0.5, unit: 'Bund', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['salbei'] }
+      { name: 'Rundkornreis', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['rundkornreis'] },
+      { name: 'Salzwasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['salzwasser'] },
+      { name: 'Reisessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['reisessig'] },
+      { name: 'Kürbis', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kürbis'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Miso-Paste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['miso', 'paste'] },
+      { name: 'grobkörniger Rohzucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['grobkörniger', 'rohzucker'] },
+      { name: 'Salbei', amount: 0.5, unit: 'Bund', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['salbei'] }
     ]
   },
   {
@@ -3417,14 +3417,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.4, tags: ['hackfleisch'] },
-      { name: 'Speckwürfeli', amount: 80, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.3, tags: ['speckwürfeli'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Kümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kümmel'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['apfel'] },
-      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['apfelessig'] }
+      { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.2, tags: ['hackfleisch'] },
+      { name: 'Speckwürfeli', amount: 80, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.2, tags: ['speckwürfeli'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Kümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kümmel'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['olivenöl'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['apfel'] },
+      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelessig'] }
     ]
   },
   {
@@ -3438,14 +3438,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kürbis', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['kürbis'] },
-      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['zweiglein', 'rosmarin'] },
-      { name: 'mittelfeiner Maisgriess', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['mittelfeiner', 'maisgriess'] },
-      { name: 'Paprika edelsüss', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['paprika', 'edelsüss'] },
-      { name: 'Maizena', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['maizena'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Bio-Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['fra', 'che'] }
+      { name: 'Kürbis', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kürbis'] },
+      { name: 'Zweiglein Rosmarin', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['zweiglein', 'rosmarin'] },
+      { name: 'mittelfeiner Maisgriess', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['mittelfeiner', 'maisgriess'] },
+      { name: 'Paprika edelsüss', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika', 'edelsüss'] },
+      { name: 'Maizena', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['maizena'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Bio-Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['fra', 'che'] }
     ]
   },
   {
@@ -3459,14 +3459,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Ziegenfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['ziegenfrischkäse'] },
-      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['fra', 'che'] },
-      { name: 'geriebener Meerrettich aus dem Glas', amount: 2, unit: 'TL', aisle: 'Sonstiges', chf: 0.7, tags: ['geriebener', 'meerrettich', 'dem'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Kardamompulver', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kardamompulver'] },
-      { name: 'rohe Randen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['rohe', 'randen'] },
+      { name: 'Ziegenfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['ziegenfrischkäse'] },
+      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['fra', 'che'] },
+      { name: 'geriebener Meerrettich aus dem Glas', amount: 2, unit: 'TL', aisle: 'Sonstiges', chf: 0.15, tags: ['geriebener', 'meerrettich', 'dem'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Kardamompulver', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kardamompulver'] },
+      { name: 'rohe Randen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.8, tags: ['rohe', 'randen'] },
       { name: 'Haselnüsse', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.65, tags: ['haselnüsse'] },
-      { name: 'Weissmehl', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weissmehl'] }
+      { name: 'Weissmehl', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['weissmehl'] }
     ]
   },
   {
@@ -3480,14 +3480,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Basmatireis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['basmatireis'] },
-      { name: 'Kokosmilch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['kokosmilch'] },
-      { name: 'Kokosnuss-Streifen', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['kokosnuss', 'streifen'] },
-      { name: 'Erdnussöl', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['erdnussöl'] },
-      { name: 'Dorschfilets Royal', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21.6, tags: ['dorschfilets', 'royal'] },
-      { name: 'Bio-Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['flüssiger', 'honig'] },
-      { name: 'Sriracha-Sauce', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['sriracha', 'sauce'] }
+      { name: 'Basmatireis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['basmatireis'] },
+      { name: 'Kokosmilch', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['kokosmilch'] },
+      { name: 'Kokosnuss-Streifen', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['kokosnuss', 'streifen'] },
+      { name: 'Erdnussöl', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['erdnussöl'] },
+      { name: 'Dorschfilets Royal', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 35.7, tags: ['dorschfilets', 'royal'] },
+      { name: 'Bio-Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['flüssiger', 'honig'] },
+      { name: 'Sriracha-Sauce', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['sriracha', 'sauce'] }
     ]
   },
   {
@@ -3501,13 +3501,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Muskatkürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['muskatkürbis'] },
-      { name: 'Olivenöl', amount: 50, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['olivenöl'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['lauch'] },
-      { name: 'Currypulver', amount: 20, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['currypulver'] },
-      { name: 'Weisswein', amount: 200, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein'] },
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Muskatkürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 7.5, tags: ['muskatkürbis'] },
+      { name: 'Olivenöl', amount: 50, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['olivenöl'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['lauch'] },
+      { name: 'Currypulver', amount: 20, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['currypulver'] },
+      { name: 'Weisswein', amount: 200, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein'] },
       { name: 'Ingwer', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['ingwer'] }
     ]
   },
@@ -3522,14 +3522,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Ravioli Füllung', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['ravioli', 'füllung'] },
-      { name: 'Hals vom Schweizer Kalb', amount: 350, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.1, tags: ['hals', 'vom', 'schweizer'] },
-      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['bratbutter'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Thymian', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymian'] },
-      { name: 'trockener Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['trockener', 'weisswein'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Ravioli Füllung', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['ravioli', 'füllung'] },
+      { name: 'Hals vom Schweizer Kalb', amount: 350, unit: 'g', aisle: 'Fleisch & Fisch', chf: 18.2, tags: ['hals', 'vom', 'schweizer'] },
+      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['bratbutter'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Thymian', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thymian'] },
+      { name: 'trockener Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['trockener', 'weisswein'] }
     ]
   },
   {
@@ -3543,14 +3543,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zutaten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['zutaten'] },
-      { name: 'Scampi', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['scampi'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: '80 g Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl'] },
-      { name: 'Noilly Prat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['noilly', 'prat'] },
-      { name: 'Mango', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['mango'] },
-      { name: 'reife Mango', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['reife', 'mango'] }
+      { name: 'Zutaten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['zutaten'] },
+      { name: 'Scampi', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 4.2, tags: ['scampi'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: '80 g Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'Noilly Prat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['noilly', 'prat'] },
+      { name: 'Mango', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.5, tags: ['mango'] },
+      { name: 'reife Mango', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['reife', 'mango'] }
     ]
   },
   {
@@ -3564,14 +3564,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'weisser Spargel', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['weisser', 'spargel'] },
-      { name: 'Nespresso Ristretto Kaffee', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['nespresso', 'ristretto', 'kaffee'] },
-      { name: 'Milch', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] },
-      { name: 'Rahm', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['rahm'] },
-      { name: 'Creme aus weissem Spargel', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['creme', 'weissem', 'spargel'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Yuzu-Saft', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['yuzu', 'saft'] },
-      { name: 'Zitronensaft', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['zitronensaft'] }
+      { name: 'weisser Spargel', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.05, tags: ['weisser', 'spargel'] },
+      { name: 'Nespresso Ristretto Kaffee', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['nespresso', 'ristretto', 'kaffee'] },
+      { name: 'Milch', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
+      { name: 'Rahm', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['rahm'] },
+      { name: 'Creme aus weissem Spargel', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['creme', 'weissem', 'spargel'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Yuzu-Saft', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['yuzu', 'saft'] },
+      { name: 'Zitronensaft', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['zitronensaft'] }
     ]
   },
   {
@@ -3585,13 +3585,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Kotelett vom Schweizer Kalb', amount: 1, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['kotelett', 'vom', 'schweizer'] },
-      { name: 'Quark', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.5, tags: ['quark'] },
-      { name: 'schwarzer Pfeffer aus der Mühle', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['schwarzer', 'pfeffer', 'der'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Basilikum', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['basilikum'] },
-      { name: 'Rosmarin', amount: 3, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['rosmarin'] },
-      { name: 'Lauch', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['lauch'] },
+      { name: 'Kotelett vom Schweizer Kalb', amount: 1, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 52, tags: ['kotelett', 'vom', 'schweizer'] },
+      { name: 'Quark', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.75, tags: ['quark'] },
+      { name: 'schwarzer Pfeffer aus der Mühle', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['schwarzer', 'pfeffer', 'der'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Basilikum', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['basilikum'] },
+      { name: 'Rosmarin', amount: 3, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rosmarin'] },
+      { name: 'Lauch', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['lauch'] },
       { name: 'Lavendelhonig', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['lavendelhonig'] }
     ]
   },
@@ -3606,14 +3606,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 8 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'bis 4 Stück Rindsknochen', amount: 3, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.7, tags: ['bis', 'stück', 'rindsknochen'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Siedfleisch vom Brustkern', amount: 1.8, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 11.7, tags: ['siedfleisch', 'vom', 'brustkern'] },
-      { name: 'Bouquet Garni', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['bouquet', 'garni'] },
-      { name: 'Pfefferkörner', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['pfefferkörner'] },
-      { name: 'Rindszunge', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.25, tags: ['rindszunge'] },
-      { name: 'Salzspeck', amount: 450, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.05, tags: ['salzspeck'] }
+      { name: 'Für 8 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'bis 4 Stück Rindsknochen', amount: 3, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.5, tags: ['bis', 'stück', 'rindsknochen'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Siedfleisch vom Brustkern', amount: 1.8, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 25.2, tags: ['siedfleisch', 'vom', 'brustkern'] },
+      { name: 'Bouquet Garni', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['bouquet', 'garni'] },
+      { name: 'Pfefferkörner', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['pfefferkörner'] },
+      { name: 'Rindszunge', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 6.5, tags: ['rindszunge'] },
+      { name: 'Salzspeck', amount: 450, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.75, tags: ['salzspeck'] }
     ]
   },
   {
@@ -3627,14 +3627,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rindsfilet', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.25, tags: ['rindsfilet'] },
-      { name: 'Rinderfilet', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['rinderfilet'] },
-      { name: 'Kräuterspeckstreifen', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.65, tags: ['kräuterspeckstreifen'] },
-      { name: 'Blätterteig', amount: 320, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['blätterteig'] },
-      { name: 'grobkörniger Senf', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['grobkörniger', 'senf'] },
-      { name: 'Ein Eigelb', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ein', 'eigelb'] },
-      { name: 'Grand-Marnier-Senfsauce', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['grand', 'marnier', 'senfsauce'] },
-      { name: 'fein gehackte Schalotten', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['gehackte', 'schalotten'] }
+      { name: 'Rindsfilet', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['rindsfilet'] },
+      { name: 'Rinderfilet', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['rinderfilet'] },
+      { name: 'Kräuterspeckstreifen', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['kräuterspeckstreifen'] },
+      { name: 'Blätterteig', amount: 320, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['blätterteig'] },
+      { name: 'grobkörniger Senf', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['grobkörniger', 'senf'] },
+      { name: 'Ein Eigelb', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['ein', 'eigelb'] },
+      { name: 'Grand-Marnier-Senfsauce', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['grand', 'marnier', 'senfsauce'] },
+      { name: 'fein gehackte Schalotten', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['gehackte', 'schalotten'] }
     ]
   },
   {
@@ -3648,14 +3648,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lammkeule vom Milchlamm', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['lammkeule', 'vom', 'milchlamm'] },
-      { name: 'Knoblauchzehen', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['knoblauchzehen'] },
-      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['karotten'] },
-      { name: '1/4 Sellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['sellerie'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Kalbsfond', amount: 1, unit: 'l', aisle: 'Fleisch & Fisch', chf: 23.0, tags: ['kalbsfond'] },
-      { name: 'Thymian', amount: 3, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['thymian'] },
-      { name: 'Rosmarin', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['rosmarin'] }
+      { name: 'Lammkeule vom Milchlamm', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 6.8, tags: ['lammkeule', 'vom', 'milchlamm'] },
+      { name: 'Knoblauchzehen', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.05, tags: ['knoblauchzehen'] },
+      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['karotten'] },
+      { name: '1/4 Sellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['sellerie'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Kalbsfond', amount: 1, unit: 'l', aisle: 'Fleisch & Fisch', chf: 52, tags: ['kalbsfond'] },
+      { name: 'Thymian', amount: 3, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['thymian'] },
+      { name: 'Rosmarin', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rosmarin'] }
     ]
   },
   {
@@ -3669,13 +3669,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Für vier Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['vier', 'personen'] },
-      { name: 'Weizenmehl', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.25, tags: ['weizenmehl'] },
-      { name: 'frische Hefe', amount: 3, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['hefe'] },
-      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
-      { name: 'Tomaten aus der Dose', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.8, tags: ['tomaten', 'der', 'dose'] },
-      { name: 'Olivenöl extra vergine', amount: 60, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['olivenöl', 'extra', 'vergine'] },
-      { name: 'frisches Basilikum', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['frisches', 'basilikum'] },
+      { name: 'Für vier Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['vier', 'personen'] },
+      { name: 'Weizenmehl', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['weizenmehl'] },
+      { name: 'frische Hefe', amount: 3, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['hefe'] },
+      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Tomaten aus der Dose', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['tomaten', 'der', 'dose'] },
+      { name: 'Olivenöl extra vergine', amount: 60, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl', 'extra', 'vergine'] },
+      { name: 'frisches Basilikum', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['frisches', 'basilikum'] },
       { name: '300 g Mozzarella', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['mozzarella'] }
     ]
   },
@@ -3690,14 +3690,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rimacinata-Mehl oder Hartweizendunst', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['rimacinata', 'mehl', 'hartweizendunst'] },
-      { name: 'Eigelb', amount: 5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.75, tags: ['eigelb'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Sauce', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['sauce'] },
-      { name: 'kräftige Hühnerbouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['kräftige', 'hühnerbouillon'] },
-      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Trüffelbutter', amount: 10, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['trüffelbutter'] },
-      { name: 'Evtl. Trüffelabschnitte', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['evtl', 'trüffelabschnitte'] }
+      { name: 'Rimacinata-Mehl oder Hartweizendunst', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['rimacinata', 'mehl', 'hartweizendunst'] },
+      { name: 'Eigelb', amount: 5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.75, tags: ['eigelb'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Sauce', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['sauce'] },
+      { name: 'kräftige Hühnerbouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['kräftige', 'hühnerbouillon'] },
+      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] },
+      { name: 'Trüffelbutter', amount: 10, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['trüffelbutter'] },
+      { name: 'Evtl. Trüffelabschnitte', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 18, tags: ['evtl', 'trüffelabschnitte'] }
     ]
   },
   {
@@ -3711,14 +3711,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Thai-Salsa', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['thai', 'salsa'] },
-      { name: 'Palmzucker', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['palmzucker'] },
-      { name: 'Fischsauce', amount: 50, unit: 'ml', aisle: 'Fleisch & Fisch', chf: 1.15, tags: ['fischsauce'] },
+      { name: 'Thai-Salsa', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['thai', 'salsa'] },
+      { name: 'Palmzucker', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['palmzucker'] },
+      { name: 'Fischsauce', amount: 50, unit: 'ml', aisle: 'Fleisch & Fisch', chf: 2.1, tags: ['fischsauce'] },
       { name: 'Limettensaft', amount: 80, unit: 'ml', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['limettensaft'] },
       { name: 'Cherrytomaten', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['cherrytomaten'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'roter Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['roter', 'peperoncino'] },
-      { name: 'Salat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['salat'] }
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'roter Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['roter', 'peperoncino'] },
+      { name: 'Salat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1, tags: ['salat'] }
     ]
   },
   {
@@ -3732,14 +3732,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['portionen'] },
-      { name: 'Zutaten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['zutaten'] },
-      { name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.5, tags: ['butter'] },
+      { name: 'Für 4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['portionen'] },
+      { name: 'Zutaten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['zutaten'] },
+      { name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4, tags: ['butter'] },
       { name: 'Dill', amount: 8, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['dill'] },
-      { name: 'Thymian', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thymian'] },
-      { name: 'Estragon', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['estragon'] },
-      { name: 'glatte Petersilie', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['glatte', 'petersilie'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] }
+      { name: 'Thymian', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['thymian'] },
+      { name: 'Estragon', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['estragon'] },
+      { name: 'glatte Petersilie', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['glatte', 'petersilie'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] }
     ]
   },
   {
@@ -3753,14 +3753,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Forellen à ca. 200 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 13.25, tags: ['forellen'] },
-      { name: 'einige Zitronenschnitze', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'zitronenschnitze'] },
-      { name: 'Petersilie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['petersilie'] },
-      { name: 'Zwiebel', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Stangensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['stangensellerie'] },
-      { name: 'Fenchel', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['fenchel'] },
-      { name: 'Lauch', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['lauch'] },
-      { name: 'Sonnenblumenöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sonnenblumenöl'] }
+      { name: 'Forellen à ca. 200 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 22, tags: ['forellen'] },
+      { name: 'einige Zitronenschnitze', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['einige', 'zitronenschnitze'] },
+      { name: 'Petersilie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['petersilie'] },
+      { name: 'Zwiebel', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zwiebel'] },
+      { name: 'Stangensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['stangensellerie'] },
+      { name: 'Fenchel', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['fenchel'] },
+      { name: 'Lauch', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['lauch'] },
+      { name: 'Sonnenblumenöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sonnenblumenöl'] }
     ]
   },
   {
@@ -3774,14 +3774,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Für 2 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Babyspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['babyspinat'] },
-      { name: 'Tomate', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomate'] },
-      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['knoblauchzehe'] },
-      { name: 'mit dem Sparschäler abgeschälter', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['dem', 'sparschäler', 'abgeschälter'] },
-      { name: 'langer Streifen von 1 Biozitrone', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['langer', 'streifen', 'von'] },
-      { name: 'gehackte glatte Petersilie', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['gehackte', 'glatte', 'petersilie'] },
-      { name: 'Meersalzflocken', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['meersalzflocken'] }
+      { name: 'Für 2 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['personen'] },
+      { name: 'Babyspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['babyspinat'] },
+      { name: 'Tomate', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['tomate'] },
+      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'mit dem Sparschäler abgeschälter', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['dem', 'sparschäler', 'abgeschälter'] },
+      { name: 'langer Streifen von 1 Biozitrone', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['langer', 'streifen', 'von'] },
+      { name: 'gehackte glatte Petersilie', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['gehackte', 'glatte', 'petersilie'] },
+      { name: 'Meersalzflocken', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['meersalzflocken'] }
     ]
   },
   {
@@ -3795,14 +3795,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'backofen', 'stabmixer'],
     ingredients: [
-      { name: 'Kraftfond', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['kraftfond'] },
-      { name: 'getrocknete Shiitakepilze', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['getrocknete', 'shiitakepilze'] },
-      { name: 'grosse Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['knoblauchzehen'] },
-      { name: 'daumengrosses Stück Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['daumengrosses', 'stu', 'ingwer'] },
-      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['ebli'] },
-      { name: 'reife Tomaten', amount: 2, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 13.0, tags: ['reife', 'tomaten'] },
-      { name: 'Staudensellerie', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['staudensellerie'] }
+      { name: 'Kraftfond', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['kraftfond'] },
+      { name: 'getrocknete Shiitakepilze', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['getrocknete', 'shiitakepilze'] },
+      { name: 'grosse Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 5.4, tags: ['knoblauchzehen'] },
+      { name: 'daumengrosses Stück Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['daumengrosses', 'stu', 'ingwer'] },
+      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['ebli'] },
+      { name: 'reife Tomaten', amount: 2, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 11, tags: ['reife', 'tomaten'] },
+      { name: 'Staudensellerie', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['staudensellerie'] }
     ]
   },
   {
@@ -3816,14 +3816,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für ca. 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Mayonnaise', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['mayonnaise'] },
-      { name: 'Crème fraîche', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['fra', 'che'] },
-      { name: 'Quark', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['quark'] },
-      { name: 'Curry', amount: 30, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['curry'] },
-      { name: 'reife Banane', amount: 0.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['reife', 'banane'] },
-      { name: 'Braeburn-Apfel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['braeburn', 'apfel'] },
-      { name: 'fein geschnittene rote Chili', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['geschnittene', 'rote', 'chili'] }
+      { name: 'Für ca. 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Mayonnaise', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['mayonnaise'] },
+      { name: 'Crème fraîche', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['fra', 'che'] },
+      { name: 'Quark', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['quark'] },
+      { name: 'Curry', amount: 30, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['curry'] },
+      { name: 'reife Banane', amount: 0.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['reife', 'banane'] },
+      { name: 'Braeburn-Apfel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['braeburn', 'apfel'] },
+      { name: 'fein geschnittene rote Chili', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['geschnittene', 'rote', 'chili'] }
     ]
   },
   {
@@ -3837,14 +3837,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Ergibt ± 20 Stück', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['ergibt', 'stück'] },
-      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['teig'] },
-      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['eier'] },
-      { name: 'Milchwasser', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milchwasser'] },
-      { name: 'Mehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Füllung', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['füllung'] },
-      { name: 'Paar Landjäger', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['paar', 'landjäger'] },
-      { name: 'gekochter Schinken', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.4, tags: ['gekochter', 'schinken'] }
+      { name: 'Ergibt ± 20 Stück', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['ergibt', 'stück'] },
+      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['teig'] },
+      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier'] },
+      { name: 'Milchwasser', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milchwasser'] },
+      { name: 'Mehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['mehl'] },
+      { name: 'Füllung', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['füllung'] },
+      { name: 'Paar Landjäger', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['paar', 'landjäger'] },
+      { name: 'gekochter Schinken', amount: 180, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.05, tags: ['gekochter', 'schinken'] }
     ]
   },
   {
@@ -3858,14 +3858,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'g/ml Milch', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 28.0, tags: ['milch'] },
-      { name: 'Mehl', amount: 25, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
-      { name: 'Zucker', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'frische Hefe', amount: 21, unit: 'g', aisle: 'Sonstiges', chf: 0.35, tags: ['hefe'] },
-      { name: 'Milchpulver', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milchpulver'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Butter', amount: 45, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
-      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eigelb'] }
+      { name: 'g/ml Milch', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Mehl', amount: 25, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Zucker', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'frische Hefe', amount: 21, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['hefe'] },
+      { name: 'Milchpulver', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milchpulver'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Butter', amount: 45, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
+      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eigelb'] }
     ]
   },
   {
@@ -3879,14 +3879,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gemüsefond', amount: 160, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['gemüsefond'] },
-      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['couscous'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
-      { name: 'Kreuzkümmel', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.7, tags: ['kreuzkümmel'] },
-      { name: 'Petersilie', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['petersilie'] },
-      { name: 'Koriandergrün', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['koriandergrün'] },
-      { name: 'Minze', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['minze'] }
+      { name: 'Gemüsefond', amount: 160, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsefond'] },
+      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['couscous'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Kreuzkümmel', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmel'] },
+      { name: 'Petersilie', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['petersilie'] },
+      { name: 'Koriandergrün', amount: 20, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['koriandergrün'] },
+      { name: 'Minze', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.7, tags: ['minze'] }
     ]
   },
   {
@@ -3900,13 +3900,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Luma-Schweins-Tomahawk', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 2.1, tags: ['luma', 'schweins', 'tomahawk'] },
-      { name: 'Bündnerfleisch', amount: 6, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['bündnerfleisch'] },
-      { name: 'Raclettekäse', amount: 2, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 4.25, tags: ['raclettekäse'] },
-      { name: 'Pankobrösel', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['pankobrösel'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
-      { name: 'Butterschmalz', amount: 8, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['butterschmalz'] }
+      { name: 'Luma-Schweins-Tomahawk', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 4.2, tags: ['luma', 'schweins', 'tomahawk'] },
+      { name: 'Bündnerfleisch', amount: 6, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 6.5, tags: ['bündnerfleisch'] },
+      { name: 'Raclettekäse', amount: 2, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['raclettekäse'] },
+      { name: 'Pankobrösel', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 0.4, tags: ['pankobrösel'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Butterschmalz', amount: 8, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 2, tags: ['butterschmalz'] }
     ]
   },
   {
@@ -3920,14 +3920,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gebeizter Lachs', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['gebeizter', 'lachs'] },
-      { name: 'Lostallo-Lachsfilet', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['lostallo', 'lachsfilet'] },
-      { name: 'feines Meersalz', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['feines', 'meersalz'] },
-      { name: 'Zucker', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['zucker'] },
-      { name: 'Weisser gemahlener Pfeffer', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['weisser', 'gemahlener', 'pfeffer'] },
-      { name: 'Zitronenzeste', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronenzeste'] },
-      { name: 'Orangenzeste', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['orangenzeste'] },
-      { name: 'Dill fein geschnitten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['dill', 'geschnitten'] }
+      { name: 'Gebeizter Lachs', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 5.55, tags: ['gebeizter', 'lachs'] },
+      { name: 'Lostallo-Lachsfilet', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 31.6, tags: ['lostallo', 'lachsfilet'] },
+      { name: 'feines Meersalz', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['feines', 'meersalz'] },
+      { name: 'Zucker', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 0.45, tags: ['zucker'] },
+      { name: 'Weisser gemahlener Pfeffer', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['weisser', 'gemahlener', 'pfeffer'] },
+      { name: 'Zitronenzeste', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zitronenzeste'] },
+      { name: 'Orangenzeste', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.5, tags: ['orangenzeste'] },
+      { name: 'Dill fein geschnitten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['dill', 'geschnitten'] }
     ]
   },
   {
@@ -3941,14 +3941,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Risotto', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['risotto'] },
-      { name: 'Risotto Reis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['risotto', 'reis'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Weisswein', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['weisswein'] },
-      { name: 'warme Gemüsebouillion', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['warme', 'gemüsebouillion'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] }
+      { name: 'Risotto', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['risotto'] },
+      { name: 'Risotto Reis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['risotto', 'reis'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['lorbeerblatt'] },
+      { name: 'Weisswein', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisswein'] },
+      { name: 'warme Gemüsebouillion', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['warme', 'gemüsebouillion'] },
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] }
     ]
   },
   {
@@ -3963,13 +3963,13 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Cashewnüsse', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['cashewnüsse'] },
-      { name: 'frische Saubohnen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['saubohnen'] },
-      { name: '1/2 Zwiebel', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Carnaroli-Reis', amount: 160, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['carnaroli', 'reis'] },
-      { name: 'Gemüsebrühe', amount: 700, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['gemüsebrühe'] },
-      { name: 'weiss er Spargel', amount: 4, unit: 'Stangen', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weiss', 'spargel'] },
-      { name: 'Natives Olivenöl extra', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['natives', 'olivenöl', 'extra'] },
-      { name: 'Edamame-Bohnen', amount: 20, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 25.5, tags: ['edamame', 'bohnen'] }
+      { name: 'frische Saubohnen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['saubohnen'] },
+      { name: '1/2 Zwiebel', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Carnaroli-Reis', amount: 160, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['carnaroli', 'reis'] },
+      { name: 'Gemüsebrühe', amount: 700, unit: 'ml', aisle: 'Gewürze & Öle', chf: 6.3, tags: ['gemüsebrühe'] },
+      { name: 'weiss er Spargel', amount: 4, unit: 'Stangen', aisle: 'Milchprodukte & Eier', chf: 2, tags: ['weiss', 'spargel'] },
+      { name: 'Natives Olivenöl extra', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['natives', 'olivenöl', 'extra'] },
+      { name: 'Edamame-Bohnen', amount: 20, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['edamame', 'bohnen'] }
     ]
   },
   {
@@ -3983,13 +3983,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grüne Spargeln', amount: 1.5, unit: 'kg', aisle: 'Gemüse & Obst', chf: 27.0, tags: ['grüne', 'spargeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Olivenöl', amount: 2.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['olivenöl'] },
+      { name: 'grüne Spargeln', amount: 1.5, unit: 'kg', aisle: 'Gemüse & Obst', chf: 20.25, tags: ['grüne', 'spargeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Olivenöl', amount: 2.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['olivenöl'] },
       { name: 'glattblättrige Petersilie', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'Piment d’Espelette', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['piment', 'espelette'] },
-      { name: 'Zitronensaft', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['zitronensaft'] },
-      { name: 'Sbrinz AOP', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['sbrinz', 'aop'] },
+      { name: 'Piment d’Espelette', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['piment', 'espelette'] },
+      { name: 'Zitronensaft', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zitronensaft'] },
+      { name: 'Sbrinz AOP', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 2.5, tags: ['sbrinz', 'aop'] },
       { name: 'Haselnüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['haselnüsse'] }
     ]
   },
@@ -4004,13 +4004,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'gourmet'],
     appliances: ['backofen', 'grill'],
     ingredients: [
-      { name: 'Ochsenherz-Tomate', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['ochsenherz', 'tomate'] },
-      { name: 'Aprikose', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['aprikose'] },
-      { name: 'Stangensellerie', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['stangensellerie'] },
-      { name: 'einige Oliven', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'oliven'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Honig', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['honig'] },
-      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
+      { name: 'Ochsenherz-Tomate', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['ochsenherz', 'tomate'] },
+      { name: 'Aprikose', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.95, tags: ['aprikose'] },
+      { name: 'Stangensellerie', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['stangensellerie'] },
+      { name: 'einige Oliven', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['einige', 'oliven'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Honig', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['honig'] },
+      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
       { name: 'Parmesan', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['parmesan'] }
     ]
   },
@@ -4025,14 +4025,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Bachforellen-Filets', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 13.25, tags: ['bachforellen', 'filets'] },
-      { name: 'Sonnenblumenöl', amount: 100, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sonnenblumenöl'] },
-      { name: 'Olivenöl', amount: 100, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['olivenöl'] },
-      { name: 'Schale von einer Zitrone', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['schale', 'von', 'einer'] },
-      { name: '1/2 Stk. Knoblauchzehe', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['stk', 'knoblauchzehe'] },
-      { name: 'Petersilie', amount: 10, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['petersilie'] },
-      { name: 'Pfefferkörner grob gestossen', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 6.8, tags: ['pfefferkörner', 'grob', 'gestossen'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Bachforellen-Filets', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 22, tags: ['bachforellen', 'filets'] },
+      { name: 'Sonnenblumenöl', amount: 100, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.65, tags: ['sonnenblumenöl'] },
+      { name: 'Olivenöl', amount: 100, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'Schale von einer Zitrone', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['schale', 'von', 'einer'] },
+      { name: '1/2 Stk. Knoblauchzehe', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['stk', 'knoblauchzehe'] },
+      { name: 'Petersilie', amount: 10, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['petersilie'] },
+      { name: 'Pfefferkörner grob gestossen', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['pfefferkörner', 'grob', 'gestossen'] }
     ]
   },
   {
@@ -4046,14 +4046,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gourmet'],
     appliances: ['steamer'],
     ingredients: [
-      { name: 'Für 10 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['portionen'] },
-      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['teig'] },
-      { name: 'Trockenhefe', amount: 12, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['trockenhefe'] },
-      { name: 'Weissmehl', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['weissmehl'] },
-      { name: 'Zucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['zucker'] },
-      { name: 'Backpulver', amount: 2, unit: 'TL', aisle: 'Sonstiges', chf: 0.7, tags: ['backpulver'] },
+      { name: 'Für 10 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['portionen'] },
+      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['teig'] },
+      { name: 'Trockenhefe', amount: 12, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['trockenhefe'] },
+      { name: 'Weissmehl', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['weissmehl'] },
+      { name: 'Zucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Backpulver', amount: 2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['backpulver'] },
       { name: 'Margarine', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['margarine'] },
-      { name: 'Eingelegte Pilze', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eingelegte', 'pilze'] }
+      { name: 'Eingelegte Pilze', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['eingelegte', 'pilze'] }
     ]
   },
   {
@@ -4067,14 +4067,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'getrocknete weisse Bohnen oder Soisson-Bohnen', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['getrocknete', 'weisse', 'bohnen'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['lauch'] },
-      { name: 'Handvoll wilder Spinat', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['handvoll', 'wilder', 'spinat'] },
-      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['karotte'] },
-      { name: 'Kohlrabi', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['kohlrabi'] },
-      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['gemüsebouillon'] }
+      { name: 'getrocknete weisse Bohnen oder Soisson-Bohnen', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['getrocknete', 'weisse', 'bohnen'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] },
+      { name: 'Handvoll wilder Spinat', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['handvoll', 'wilder', 'spinat'] },
+      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['karotte'] },
+      { name: 'Kohlrabi', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kohlrabi'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 2, tags: ['gemüsebouillon'] }
     ]
   },
   {
@@ -4088,14 +4088,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Steinbuttfilet ohne Haut', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['steinbuttfilet', 'ohne', 'haut'] },
-      { name: 'Topinambur-Püree', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['topinambur', 'püree'] },
-      { name: 'Topinambur', amount: 380, unit: 'g', aisle: 'Sonstiges', chf: 6.1, tags: ['topinambur'] },
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] },
-      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['vollrahm'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] },
-      { name: 'Topinambur-Chips', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['topinambur', 'chips'] },
-      { name: 'Geschmorter Lauch', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['geschmorter', 'lauch'] }
+      { name: 'Steinbuttfilet ohne Haut', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 8.4, tags: ['steinbuttfilet', 'ohne', 'haut'] },
+      { name: 'Topinambur-Püree', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['topinambur', 'püree'] },
+      { name: 'Topinambur', amount: 380, unit: 'g', aisle: 'Sonstiges', chf: 3.8, tags: ['topinambur'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] },
+      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['vollrahm'] },
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Topinambur-Chips', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['topinambur', 'chips'] },
+      { name: 'Geschmorter Lauch', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['geschmorter', 'lauch'] }
     ]
   },
   {
@@ -4109,14 +4109,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Für 3–4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['portionen'] },
-      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['suppe'] },
-      { name: 'mehligkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'mittelgrosse Stangen Lauch', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['mittelgrosse', 'stangen', 'lauch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Gemüsebrühe', amount: 7.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['gemüsebrühe'] }
+      { name: 'Für 3–4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['portionen'] },
+      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['suppe'] },
+      { name: 'mehligkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'mittelgrosse Stangen Lauch', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['mittelgrosse', 'stangen', 'lauch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Gemüsebrühe', amount: 7.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 6.75, tags: ['gemüsebrühe'] }
     ]
   },
   {
@@ -4130,14 +4130,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Short Ribs von der Schweizer Kalbsbrust', amount: 2.2, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['short', 'ribs', 'von'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'BBQ-Sauce', amount: 6, unit: 'EL', aisle: 'Sonstiges', chf: 2.1, tags: ['bbq', 'sauce'] },
-      { name: 'Msp. Chiliflocken', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['msp', 'chiliflocken'] },
-      { name: 'Msp. getrockneter Thymian', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['msp', 'getrockneter', 'thymian'] },
-      { name: 'Msp. Paprikapulver', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['msp', 'paprikapulver'] },
-      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['kartoffeln'] },
-      { name: 'gelbe Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['gelbe', 'peperoni'] }
+      { name: 'Short Ribs von der Schweizer Kalbsbrust', amount: 2.2, unit: 'kg', aisle: 'Fleisch & Fisch', chf: 65, tags: ['short', 'ribs', 'von'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'BBQ-Sauce', amount: 6, unit: 'EL', aisle: 'Sonstiges', chf: 1.5, tags: ['bbq', 'sauce'] },
+      { name: 'Msp. Chiliflocken', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['msp', 'chiliflocken'] },
+      { name: 'Msp. getrockneter Thymian', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['msp', 'getrockneter', 'thymian'] },
+      { name: 'Msp. Paprikapulver', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['msp', 'paprikapulver'] },
+      { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kartoffeln'] },
+      { name: 'gelbe Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['gelbe', 'peperoni'] }
     ]
   },
   {
@@ -4151,14 +4151,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für ein Baguette', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ein', 'baguette'] },
-      { name: 'Kräuterbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['kräuterbutter'] },
-      { name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.5, tags: ['butter'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'grob gehackte Petersilie', amount: 70, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 28.0, tags: ['grob', 'gehackte', 'petersilie'] },
-      { name: 'abgezupfte Thymianblättchen', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['abgezupfte', 'thymianblättchen'] },
-      { name: 'abgezupfter Estragon', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['abgezupfter', 'estragon'] },
-      { name: 'grob geschnittenen Schnittlauch', amount: 60, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['grob', 'geschnittenen', 'schnittlauch'] }
+      { name: 'Für ein Baguette', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ein', 'baguette'] },
+      { name: 'Kräuterbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['kräuterbutter'] },
+      { name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4, tags: ['butter'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'grob gehackte Petersilie', amount: 70, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['grob', 'gehackte', 'petersilie'] },
+      { name: 'abgezupfte Thymianblättchen', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['abgezupfte', 'thymianblättchen'] },
+      { name: 'abgezupfter Estragon', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['abgezupfter', 'estragon'] },
+      { name: 'grob geschnittenen Schnittlauch', amount: 60, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.25, tags: ['grob', 'geschnittenen', 'schnittlauch'] }
     ]
   },
   {
@@ -4172,14 +4172,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Penne', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['penne'] },
-      { name: 'Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butter'] },
-      { name: 'Zwiebel', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Schalotte', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schalotte'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Pastrami', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['pastrami'] },
-      { name: 'Rahm', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['rahm'] },
-      { name: 'Tomatensauce', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['tomatensauce'] }
+      { name: 'Penne', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['penne'] },
+      { name: 'Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['butter'] },
+      { name: 'Zwiebel', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zwiebel'] },
+      { name: 'Schalotte', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['schalotte'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Pastrami', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['pastrami'] },
+      { name: 'Rahm', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.8, tags: ['rahm'] },
+      { name: 'Tomatensauce', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['tomatensauce'] }
     ]
   },
   {
@@ -4193,14 +4193,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Geflügelfond', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['geflügelfond'] },
-      { name: 'Geflügelkarkassen', amount: 2, unit: 'kg', aisle: 'Sonstiges', chf: 28.0, tags: ['geflügelkarkassen'] },
-      { name: 'grobes Meersalz', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['grobes', 'meersalz'] },
-      { name: 'Zwiebeln', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.0, tags: ['zwiebeln'] },
-      { name: 'Blattpetersilie', amount: 12, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['blattpetersilie'] },
-      { name: 'weisse Pfefferkörner', amount: 0.5, unit: 'TL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weisse', 'pfefferkörner'] },
-      { name: 'frisches Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['frisches', 'lorbeerblatt'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Geflügelfond', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['geflügelfond'] },
+      { name: 'Geflügelkarkassen', amount: 2, unit: 'kg', aisle: 'Sonstiges', chf: 20, tags: ['geflügelkarkassen'] },
+      { name: 'grobes Meersalz', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.45, tags: ['grobes', 'meersalz'] },
+      { name: 'Zwiebeln', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['zwiebeln'] },
+      { name: 'Blattpetersilie', amount: 12, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['blattpetersilie'] },
+      { name: 'weisse Pfefferkörner', amount: 0.5, unit: 'TL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['weisse', 'pfefferkörner'] },
+      { name: 'frisches Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['frisches', 'lorbeerblatt'] }
     ]
   },
   {
@@ -4214,11 +4214,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gschwellti vom Vortag', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 9.6, tags: ['gschwellti', 'vom', 'vortag'] },
-      { name: 'Bratcrème', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['bratcr'] },
-      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['frühlingszwiebeln'] },
-      { name: 'Speckwürfeli', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.9, tags: ['speckwürfeli'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] }
+      { name: 'Gschwellti vom Vortag', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 6, tags: ['gschwellti', 'vom', 'vortag'] },
+      { name: 'Bratcrème', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['bratcr'] },
+      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['frühlingszwiebeln'] },
+      { name: 'Speckwürfeli', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['speckwürfeli'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] }
     ]
   },
   {
@@ -4232,14 +4232,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
-      { name: 'Matignon', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 1.9, tags: ['matignon'] },
-      { name: 'Geflügelfond', amount: 1.5, unit: 'l', aisle: 'Gewürze & Öle', chf: 4.5, tags: ['geflügelfond'] },
-      { name: 'Weissmehl', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weissmehl'] },
-      { name: 'Brunnenkresse-Püree', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['brunnenkresse', 'püree'] },
-      { name: 'Saucenrahm', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['saucenrahm'] },
-      { name: 'Schlagrahm', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['schlagrahm'] },
-      { name: 'Erdnussöl', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.45, tags: ['erdnussöl'] }
+      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] },
+      { name: 'Matignon', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['matignon'] },
+      { name: 'Geflügelfond', amount: 1.5, unit: 'l', aisle: 'Gewürze & Öle', chf: 3, tags: ['geflügelfond'] },
+      { name: 'Weissmehl', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['weissmehl'] },
+      { name: 'Brunnenkresse-Püree', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['brunnenkresse', 'püree'] },
+      { name: 'Saucenrahm', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['saucenrahm'] },
+      { name: 'Schlagrahm', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['schlagrahm'] },
+      { name: 'Erdnussöl', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.25, tags: ['erdnussöl'] }
     ]
   },
   {
@@ -4253,14 +4253,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'halbierte Cherrytomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['halbierte', 'cherrytomaten'] },
-      { name: 'Cherrytomaten', amount: 12, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 8.65, tags: ['cherrytomaten'] },
-      { name: 'geschälte Roma-Tomaten', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['geschälte', 'roma', 'tomaten'] },
-      { name: 'Zwiebeln', amount: 10, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebeln'] },
-      { name: 'Karotten', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['karotten'] },
-      { name: 'Sellerie', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'frisches Basilikum', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['frisches', 'basilikum'] },
-      { name: 'frischer Thymian', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['thymian'] }
+      { name: 'halbierte Cherrytomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['halbierte', 'cherrytomaten'] },
+      { name: 'Cherrytomaten', amount: 12, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['cherrytomaten'] },
+      { name: 'geschälte Roma-Tomaten', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['geschälte', 'roma', 'tomaten'] },
+      { name: 'Zwiebeln', amount: 10, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zwiebeln'] },
+      { name: 'Karotten', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['karotten'] },
+      { name: 'Sellerie', amount: 5, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['sellerie'] },
+      { name: 'frisches Basilikum', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['frisches', 'basilikum'] },
+      { name: 'frischer Thymian', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['thymian'] }
     ]
   },
   {
@@ -4274,11 +4274,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'mehlig kochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['mehlig', 'kochende', 'kartoffeln'] },
-      { name: 'g/ml Milch', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 28.0, tags: ['milch'] },
-      { name: 'g/ml Rahm', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 28.0, tags: ['rahm'] },
-      { name: 'braune Butter', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.4, tags: ['braune', 'butter'] },
-      { name: 'Butter', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['butter'] }
+      { name: 'mehlig kochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['mehlig', 'kochende', 'kartoffeln'] },
+      { name: 'g/ml Milch', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'g/ml Rahm', amount: 120, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['rahm'] },
+      { name: 'braune Butter', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['braune', 'butter'] },
+      { name: 'Butter', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['butter'] }
     ]
   },
   {
@@ -4292,14 +4292,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Carpaccio', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['carpaccio'] },
-      { name: 'rote Randen', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['rote', 'randen'] },
-      { name: 'Kugeln Burrata à 100g', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 9.5, tags: ['kugeln', 'burrata'] },
-      { name: 'Zitrusfrucht je nach Grösse und Saison', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['zitrusfrucht', 'nach', 'grösse'] },
-      { name: 'Dressing', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['dressing'] },
-      { name: 'Olivenöl', amount: 8, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 2.5, tags: ['olivenöl'] },
-      { name: 'weisser Balsamico', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['weisser', 'balsamico'] },
-      { name: 'Schwarzer Pfeffer aus der Mühle', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['schwarzer', 'pfeffer', 'der'] }
+      { name: 'Carpaccio', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['carpaccio'] },
+      { name: 'rote Randen', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 9.6, tags: ['rote', 'randen'] },
+      { name: 'Kugeln Burrata à 100g', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 12.8, tags: ['kugeln', 'burrata'] },
+      { name: 'Zitrusfrucht je nach Grösse und Saison', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['zitrusfrucht', 'nach', 'grösse'] },
+      { name: 'Dressing', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['dressing'] },
+      { name: 'Olivenöl', amount: 8, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.6, tags: ['olivenöl'] },
+      { name: 'weisser Balsamico', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['weisser', 'balsamico'] },
+      { name: 'Schwarzer Pfeffer aus der Mühle', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['schwarzer', 'pfeffer', 'der'] }
     ]
   },
   {
@@ -4313,14 +4313,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Aprikosen', amount: 10, unit: 'Stk.', aisle: 'Sonstiges', chf: 13.6, tags: ['aprikosen'] },
-      { name: 'Kuchenteig', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['kuchenteig'] },
-      { name: 'Mehl', amount: 130, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['mehl'] },
-      { name: 'kalte Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['kalte', 'butter'] },
-      { name: 'Zucker', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'Royal-Guss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['royal', 'guss'] },
-      { name: 'Rahm', amount: 200, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['rahm'] },
-      { name: 'Maizena', amount: 10, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['maizena'] }
+      { name: 'Aprikosen', amount: 10, unit: 'Stk.', aisle: 'Sonstiges', chf: 9.5, tags: ['aprikosen'] },
+      { name: 'Kuchenteig', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 7.3, tags: ['kuchenteig'] },
+      { name: 'Mehl', amount: 130, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
+      { name: 'kalte Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['kalte', 'butter'] },
+      { name: 'Zucker', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Royal-Guss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['royal', 'guss'] },
+      { name: 'Rahm', amount: 200, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['rahm'] },
+      { name: 'Maizena', amount: 10, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['maizena'] }
     ]
   },
   {
@@ -4334,14 +4334,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Lachsrillettes', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['lachsrillettes'] },
-      { name: 'Lachsfilet', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.8, tags: ['lachsfilet'] },
-      { name: 'Räucherlachs', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['räucherlachs'] },
-      { name: 'trockener Weisswein', amount: 125, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['trockener', 'weisswein'] },
-      { name: 'kleine Schalotte', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['schalotte'] },
-      { name: 'Dill', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['dill'] },
-      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['fra', 'che'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Lachsrillettes', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 5.55, tags: ['lachsrillettes'] },
+      { name: 'Lachsfilet', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.9, tags: ['lachsfilet'] },
+      { name: 'Räucherlachs', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.2, tags: ['räucherlachs'] },
+      { name: 'trockener Weisswein', amount: 125, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['trockener', 'weisswein'] },
+      { name: 'kleine Schalotte', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Dill', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['dill'] },
+      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fra', 'che'] }
     ]
   },
   {
@@ -4355,11 +4355,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: '/ 480 g Rindscarpaccio', amount: 320, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.15, tags: ['rindscarpaccio'] },
-      { name: '/ 80 g Parmesanscheiben', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['parmesanscheiben'] },
-      { name: 'Olivenöl nach Bedarf', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl', 'nach', 'bedarf'] },
-      { name: 'Zitronen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zitronen'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: '/ 480 g Rindscarpaccio', amount: 320, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.45, tags: ['rindscarpaccio'] },
+      { name: '/ 80 g Parmesanscheiben', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.85, tags: ['parmesanscheiben'] },
+      { name: 'Olivenöl nach Bedarf', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl', 'nach', 'bedarf'] },
+      { name: 'Zitronen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['zitronen'] }
     ]
   },
   {
@@ -4373,14 +4373,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Tomaten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['tomaten'] },
-      { name: 'Gurken', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['gurken'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Handvoll frische Petersilie', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['handvoll', 'petersilie'] },
-      { name: 'Handvoll frischer Koriander', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['handvoll', 'koriander'] },
-      { name: 'unbehandelte Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['unbehandelte', 'zitrone'] },
-      { name: 'Kümmel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['kümmel'] },
-      { name: 'Paprikapulver', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['paprikapulver'] }
+      { name: 'Tomaten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['tomaten'] },
+      { name: 'Gurken', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3, tags: ['gurken'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Handvoll frische Petersilie', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['handvoll', 'petersilie'] },
+      { name: 'Handvoll frischer Koriander', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['handvoll', 'koriander'] },
+      { name: 'unbehandelte Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['unbehandelte', 'zitrone'] },
+      { name: 'Kümmel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kümmel'] },
+      { name: 'Paprikapulver', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprikapulver'] }
     ]
   },
   {
@@ -4394,14 +4394,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 2 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Pasta Gentile', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['pasta', 'gentile'] },
+      { name: 'Für 2 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Pasta Gentile', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['pasta', 'gentile'] },
       { name: 'Cherrytomaten del Piennolo del Vesuvio DOP', amount: 580, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.95, tags: ['cherrytomaten', 'del', 'piennolo'] },
-      { name: 'Gemüsebrühe', amount: 200, unit: 'ml', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebrühe'] },
-      { name: 'Esslöffel natives Olivenöl extra', amount: 5, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 7.65, tags: ['esslöffel', 'natives', 'olivenöl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Schwarzer Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['schwarzer', 'pfeffer'] }
+      { name: 'Gemüsebrühe', amount: 200, unit: 'ml', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['gemüsebrühe'] },
+      { name: 'Esslöffel natives Olivenöl extra', amount: 5, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 42.5, tags: ['esslöffel', 'natives', 'olivenöl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Schwarzer Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['schwarzer', 'pfeffer'] }
     ]
   },
   {
@@ -4415,14 +4415,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Aprikosen-Salsa', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['aprikosen', 'salsa'] },
-      { name: 'Aprikosen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['aprikosen'] },
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Aprikosen-Salsa', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.5, tags: ['aprikosen', 'salsa'] },
+      { name: 'Aprikosen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['aprikosen'] },
       { name: 'Holzkohleöl', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['holzkohleöl'] },
-      { name: 'Sake', amount: 75, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['sake'] },
-      { name: 'Ahornsirup', amount: 75, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['ahornsirup'] },
-      { name: 'Apfelessig', amount: 125, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['apfelessig'] },
-      { name: 'Sojasauce', amount: 150, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] }
+      { name: 'Sake', amount: 75, unit: 'g', aisle: 'Sonstiges', chf: 0.75, tags: ['sake'] },
+      { name: 'Ahornsirup', amount: 75, unit: 'g', aisle: 'Sonstiges', chf: 1.35, tags: ['ahornsirup'] },
+      { name: 'Apfelessig', amount: 125, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['apfelessig'] },
+      { name: 'Sojasauce', amount: 150, unit: 'g', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['sojasauce'] }
     ]
   },
   {
@@ -4436,14 +4436,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Pizzateig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['pizzateig'] },
-      { name: 'T00-Mehl', amount: 1, unit: 'kg', aisle: 'Trockenwaren & Konserven', chf: 3.5, tags: ['mehl'] },
-      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
-      { name: 'frische Hefe', amount: 3, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['hefe'] },
-      { name: 'Karottenbasis', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['karottenbasis'] },
-      { name: 'Karotten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['karotten'] },
-      { name: 'Karottensaft', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['karottensaft'] },
-      { name: 'Ricotta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['ricotta'] }
+      { name: 'Pizzateig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['pizzateig'] },
+      { name: 'T00-Mehl', amount: 1, unit: 'kg', aisle: 'Trockenwaren & Konserven', chf: 2.8, tags: ['mehl'] },
+      { name: 'Olivenöl', amount: 30, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'frische Hefe', amount: 3, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['hefe'] },
+      { name: 'Karottenbasis', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.25, tags: ['karottenbasis'] },
+      { name: 'Karotten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['karotten'] },
+      { name: 'Karottensaft', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['karottensaft'] },
+      { name: 'Ricotta', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['ricotta'] }
     ]
   },
   {
@@ -4457,14 +4457,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zutaten für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['zutaten', 'personen'] },
-      { name: 'Fregola Sarda', amount: 320, unit: 'g', aisle: 'Sonstiges', chf: 5.1, tags: ['fregola', 'sarda'] },
+      { name: 'Zutaten für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['zutaten', 'personen'] },
+      { name: 'Fregola Sarda', amount: 320, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['fregola', 'sarda'] },
       { name: 'Cherrytomaten am Stiel', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['cherrytomaten', 'stiel'] },
-      { name: 'frische Burrata', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.75, tags: ['burrata'] },
-      { name: 'Schalotten', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schalotten'] },
-      { name: 'Weisswein', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['weisswein'] },
-      { name: 'heisse Gemüsebrühe', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.2, tags: ['heisse', 'gemüsebrühe'] },
-      { name: 'geriebener Parmesan', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['geriebener', 'parmesan'] }
+      { name: 'frische Burrata', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 6.4, tags: ['burrata'] },
+      { name: 'Schalotten', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['schalotten'] },
+      { name: 'Weisswein', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'heisse Gemüsebrühe', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 11.2, tags: ['heisse', 'gemüsebrühe'] },
+      { name: 'geriebener Parmesan', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.25, tags: ['geriebener', 'parmesan'] }
     ]
   },
   {
@@ -4478,14 +4478,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['suppe'] },
-      { name: 'Butter', amount: 12, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] },
-      { name: 'Zwiebel', amount: 28, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Lauch', amount: 28, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['lauch'] },
-      { name: 'Knollensellerie', amount: 12, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['knollensellerie'] },
-      { name: 'Nüsslisalat gewaschen', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.4, tags: ['nüsslisalat', 'gewaschen'] },
-      { name: 'Weissmehl', amount: 25, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weissmehl'] },
-      { name: 'Gemüsefond', amount: 720, unit: 'g', aisle: 'Gewürze & Öle', chf: 4.3, tags: ['gemüsefond'] }
+      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['suppe'] },
+      { name: 'Butter', amount: 12, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['butter'] },
+      { name: 'Zwiebel', amount: 28, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zwiebel'] },
+      { name: 'Lauch', amount: 28, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['lauch'] },
+      { name: 'Knollensellerie', amount: 12, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['knollensellerie'] },
+      { name: 'Nüsslisalat gewaschen', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 8.8, tags: ['nüsslisalat', 'gewaschen'] },
+      { name: 'Weissmehl', amount: 25, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['weissmehl'] },
+      { name: 'Gemüsefond', amount: 720, unit: 'g', aisle: 'Gewürze & Öle', chf: 1.45, tags: ['gemüsefond'] }
     ]
   },
   {
@@ -4499,14 +4499,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kalbstafelspitz', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['kalbstafelspitz'] },
-      { name: 'Kalbstafelspitz ca. 1 kg', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['kalbstafelspitz'] },
-      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
-      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['karotten'] },
-      { name: 'Schalotten', amount: 5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.35, tags: ['schalotten'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: '1/4 Knollensellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['knollensellerie'] },
-      { name: 'grosse Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] }
+      { name: 'Kalbstafelspitz', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 7.3, tags: ['kalbstafelspitz'] },
+      { name: 'Kalbstafelspitz ca. 1 kg', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.2, tags: ['kalbstafelspitz'] },
+      { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['braten'] },
+      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['karotten'] },
+      { name: 'Schalotten', amount: 5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['schalotten'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: '1/4 Knollensellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['knollensellerie'] },
+      { name: 'grosse Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] }
     ]
   },
   {
@@ -4520,14 +4520,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kalbsschulterspitz', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['kalbsschulterspitz'] },
-      { name: 'gesägte Kalbsfüsse', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.0, tags: ['gesägte', 'kalbsfüsse'] },
-      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['karotte'] },
-      { name: 'Sellerie', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['sellerie'] },
-      { name: 'Lauch', amount: 0.5, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['lauch'] }
+      { name: 'Kalbsschulterspitz', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.2, tags: ['kalbsschulterspitz'] },
+      { name: 'gesägte Kalbsfüsse', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 14.4, tags: ['gesägte', 'kalbsfüsse'] },
+      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['karotte'] },
+      { name: 'Sellerie', amount: 2, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['sellerie'] },
+      { name: 'Lauch', amount: 0.5, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] }
     ]
   },
   {
@@ -4541,14 +4541,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für die Käsecreme', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['die', 'käsecreme'] },
-      { name: 'Rahm', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['rahm'] },
-      { name: 'Milch', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Eigelb', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['eigelb'] },
-      { name: 'geriebener würziger Käse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.0, tags: ['geriebener', 'würziger', 'käse'] },
-      { name: 'Crème fraîche', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['fra', 'che'] },
-      { name: 'Für den Toast', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['den', 'toast'] },
-      { name: 'Hinterschinken', amount: 4, unit: 'Scheiben', aisle: 'Fleisch & Fisch', chf: 10.2, tags: ['hinterschinken'] }
+      { name: 'Für die Käsecreme', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['die', 'käsecreme'] },
+      { name: 'Rahm', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Milch', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Eigelb', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eigelb'] },
+      { name: 'geriebener würziger Käse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['geriebener', 'würziger', 'käse'] },
+      { name: 'Crème fraîche', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['fra', 'che'] },
+      { name: 'Für den Toast', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.75, tags: ['den', 'toast'] },
+      { name: 'Hinterschinken', amount: 4, unit: 'Scheiben', aisle: 'Fleisch & Fisch', chf: 2.25, tags: ['hinterschinken'] }
     ]
   },
   {
@@ -4562,14 +4562,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kalbsleber von Luma Delikatessen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 27.6, tags: ['kalbsleber', 'von', 'luma'] },
-      { name: 'Kartoffel festkochend', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['kartoffel', 'festkochend'] },
-      { name: 'Sonnenblumenöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sonnenblumenöl'] },
-      { name: 'Muskatnuss', amount: 1, unit: 'Prise', aisle: 'Sonstiges', chf: 1.85, tags: ['muskatnuss'] },
-      { name: 'Flocke Butter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['flocke', 'butter'] },
-      { name: 'Birne', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['birne'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] }
+      { name: 'Kalbsleber von Luma Delikatessen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 31.2, tags: ['kalbsleber', 'von', 'luma'] },
+      { name: 'Kartoffel festkochend', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['kartoffel', 'festkochend'] },
+      { name: 'Sonnenblumenöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sonnenblumenöl'] },
+      { name: 'Muskatnuss', amount: 1, unit: 'Prise', aisle: 'Sonstiges', chf: 0.1, tags: ['muskatnuss'] },
+      { name: 'Flocke Butter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.95, tags: ['flocke', 'butter'] },
+      { name: 'Birne', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['birne'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] }
     ]
   },
   {
@@ -4583,14 +4583,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Für 4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['portionen'] },
-      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['teig'] },
-      { name: 'kalte Butter', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['kalte', 'butter'] },
-      { name: 'Mehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['mehl'] },
-      { name: 'Füllung', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['llung'] },
-      { name: 'Zucchini', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['zucchini'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Kirschtomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['kirschtomaten'] }
+      { name: 'Für 4 Portionen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['portionen'] },
+      { name: 'Teig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['teig'] },
+      { name: 'kalte Butter', amount: 125, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2, tags: ['kalte', 'butter'] },
+      { name: 'Mehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
+      { name: 'Füllung', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['llung'] },
+      { name: 'Zucchini', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['zucchini'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Kirschtomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['kirschtomaten'] }
     ]
   },
   {
@@ -4604,14 +4604,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lostallo Lachsfilet', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 17.6, tags: ['lostallo', 'lachsfilet'] },
-      { name: 'schwarze Pfefferkörner', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['schwarze', 'pfefferkörner'] },
-      { name: 'roter Szechuan Pfeffer', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['roter', 'szechuan', 'pfeffer'] },
-      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl'] },
-      { name: 'Buchenholzspäne', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['buchenholzspäne'] },
-      { name: '/ml Ochsenschwanzessenz oder Rinds-Bouillon', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.8, tags: ['ochsenschwanzessenz', 'rinds', 'bouillon'] },
-      { name: 'Dill', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['dill'] },
-      { name: 'g/ml Sonnenblumenöl', amount: 150, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 28.0, tags: ['sonnenblumenöl'] }
+      { name: 'Lostallo Lachsfilet', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.8, tags: ['lostallo', 'lachsfilet'] },
+      { name: 'schwarze Pfefferkörner', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.45, tags: ['schwarze', 'pfefferkörner'] },
+      { name: 'roter Szechuan Pfeffer', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['roter', 'szechuan', 'pfeffer'] },
+      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'Buchenholzspäne', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['buchenholzspäne'] },
+      { name: '/ml Ochsenschwanzessenz oder Rinds-Bouillon', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.2, tags: ['ochsenschwanzessenz', 'rinds', 'bouillon'] },
+      { name: 'Dill', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['dill'] },
+      { name: 'g/ml Sonnenblumenöl', amount: 150, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 1, tags: ['sonnenblumenöl'] }
     ]
   },
   {
@@ -4625,14 +4625,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Krustentiersuppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['krustentiersuppe'] },
-      { name: 'Scampi- und Hummerkarkassen', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 16.0, tags: ['scampi', 'hummerkarkassen'] },
-      { name: 'Schalotten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.65, tags: ['schalotten'] },
-      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['knollensellerie'] },
-      { name: 'Stangensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['stangensellerie'] },
-      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['karotte'] },
-      { name: 'Fenchelknolle', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['fenchelknolle'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Krustentiersuppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['krustentiersuppe'] },
+      { name: 'Scampi- und Hummerkarkassen', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 42, tags: ['scampi', 'hummerkarkassen'] },
+      { name: 'Schalotten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['schalotten'] },
+      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knollensellerie'] },
+      { name: 'Stangensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['stangensellerie'] },
+      { name: 'Karotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['karotte'] },
+      { name: 'Fenchelknolle', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['fenchelknolle'] }
     ]
   },
   {
@@ -4646,14 +4646,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Gnocchi', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['gnocchi'] },
-      { name: 'mehligkochende Kartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'Weissmehl', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['weissmehl'] },
-      { name: 'Kartoffelstärke', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['kartoffelstärke'] },
-      { name: 'Crème fraîche', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['fra', 'che'] },
-      { name: 'Miso-Paste', amount: 40, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['miso', 'paste'] },
-      { name: 'Eigelb', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eigelb'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Gnocchi', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['gnocchi'] },
+      { name: 'mehligkochende Kartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'Weissmehl', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weissmehl'] },
+      { name: 'Kartoffelstärke', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['kartoffelstärke'] },
+      { name: 'Crème fraîche', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['fra', 'che'] },
+      { name: 'Miso-Paste', amount: 40, unit: 'g', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['miso', 'paste'] },
+      { name: 'Eigelb', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eigelb'] }
     ]
   },
   {
@@ -4667,14 +4667,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: '1/2 Bund Kräuter', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['bund', 'kräuter'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['gemu', 'sebouillon'] },
-      { name: 'Rahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['rahm'] },
-      { name: 'mehlig kochende Kartoffeln', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['mehlig', 'kochende', 'kartoffeln'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Sbrinz AOP', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['sbrinz', 'aop'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: '1/2 Bund Kräuter', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['bund', 'kräuter'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 2, tags: ['gemu', 'sebouillon'] },
+      { name: 'Rahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['rahm'] },
+      { name: 'mehlig kochende Kartoffeln', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['mehlig', 'kochende', 'kartoffeln'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'Sbrinz AOP', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 7.75, tags: ['sbrinz', 'aop'] }
     ]
   },
   {
@@ -4688,14 +4688,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'kurze Makkaroni oder 400 g Casarecce', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['kurze', 'makkaroni', 'casarecce'] },
-      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['butter'] },
-      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
-      { name: 'Milch', amount: 1.2, unit: 'l', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['milch'] },
-      { name: 'Cheddar', amount: 170, unit: 'g', aisle: 'Sonstiges', chf: 2.7, tags: ['cheddar'] },
-      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.55, tags: ['parmesan'] },
-      { name: 'Dijon-Senf', amount: 2, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['dijon', 'senf'] },
-      { name: 'Für die Sauerteigbrösel', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['die', 'sauerteigbrösel'] }
+      { name: 'kurze Makkaroni oder 400 g Casarecce', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['kurze', 'makkaroni', 'casarecce'] },
+      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['butter'] },
+      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Milch', amount: 1.2, unit: 'l', aisle: 'Milchprodukte & Eier', chf: 2.15, tags: ['milch'] },
+      { name: 'Cheddar', amount: 170, unit: 'g', aisle: 'Sonstiges', chf: 4.1, tags: ['cheddar'] },
+      { name: 'Parmesan', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['parmesan'] },
+      { name: 'Dijon-Senf', amount: 2, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['dijon', 'senf'] },
+      { name: 'Für die Sauerteigbrösel', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['die', 'sauerteigbrösel'] }
     ]
   },
   {
@@ -4709,14 +4709,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['voressen'] },
-      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['bratbutter'] },
-      { name: 'Fleischgewürz', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['fleischgewürz'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['lauch'] },
-      { name: 'Paprika', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['paprika'] }
+      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['voressen'] },
+      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['bratbutter'] },
+      { name: 'Fleischgewürz', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['fleischgewürz'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['sellerie'] },
+      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] },
+      { name: 'Paprika', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['paprika'] }
     ]
   },
   {
@@ -4730,14 +4730,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['personen'] },
-      { name: 'Randen-Ketchup', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['randen', 'ketchup'] },
-      { name: 'Randen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['randen'] },
-      { name: 'Rahm', amount: 50, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['rahm'] },
-      { name: 'Randensaft', amount: 50, unit: 'ml', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['randensaft'] },
-      { name: 'Essiggurkenwasser', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['essiggurkenwasser'] },
-      { name: 'Tomaten-Chutney', amount: 25, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['tomaten', 'chutney'] },
-      { name: 'Chili nach Geschmack', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['chili', 'nach', 'geschmack'] }
+      { name: 'Für 4 Personen', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.05, tags: ['personen'] },
+      { name: 'Randen-Ketchup', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['randen', 'ketchup'] },
+      { name: 'Randen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['randen'] },
+      { name: 'Rahm', amount: 50, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['rahm'] },
+      { name: 'Randensaft', amount: 50, unit: 'ml', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['randensaft'] },
+      { name: 'Essiggurkenwasser', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['essiggurkenwasser'] },
+      { name: 'Tomaten-Chutney', amount: 25, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['tomaten', 'chutney'] },
+      { name: 'Chili nach Geschmack', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['chili', 'nach', 'geschmack'] }
     ]
   },
   {
@@ -4751,14 +4751,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lauch', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Kaviar nach Belieben', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['kaviar', 'nach', 'belieben'] },
-      { name: 'Beurre Blanc', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['beurre', 'blanc'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'kleine Stange Sellerie', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['stange', 'sellerie'] },
-      { name: 'braune Champignons', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['braune', 'champignons'] },
-      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['knoblauchzehe'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] }
+      { name: 'Lauch', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['lauch'] },
+      { name: 'Kaviar nach Belieben', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['kaviar', 'nach', 'belieben'] },
+      { name: 'Beurre Blanc', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['beurre', 'blanc'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'kleine Stange Sellerie', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['stange', 'sellerie'] },
+      { name: 'braune Champignons', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['braune', 'champignons'] },
+      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] }
     ]
   },
   {
@@ -4772,14 +4772,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Entrecôte', amount: 560, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['entrec'] },
-      { name: 'Ein paar schwarze Pfefferkörner', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ein', 'paar', 'schwarze'] },
-      { name: 'Rosmarin', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['rosmarin'] },
-      { name: 'Thymian', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymian'] },
-      { name: 'Schmelzzwiebeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schmelzzwiebeln'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Frittierte Zwiebeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['frittierte', 'zwiebeln'] }
+      { name: 'Entrecôte', amount: 560, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['entrec'] },
+      { name: 'Ein paar schwarze Pfefferkörner', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['ein', 'paar', 'schwarze'] },
+      { name: 'Rosmarin', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rosmarin'] },
+      { name: 'Thymian', amount: 1, unit: 'Zweig', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thymian'] },
+      { name: 'Schmelzzwiebeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schmelzzwiebeln'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Frittierte Zwiebeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['frittierte', 'zwiebeln'] }
     ]
   },
   {
@@ -4793,14 +4793,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['couscous'] },
-      { name: 'Gemüsebrühe', amount: 180, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['gemüsebrühe'] },
-      { name: 'Raz el Hanout', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['raz', 'hanout'] },
-      { name: 'Aubergine', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['aubergine'] },
-      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rote', 'peperoni'] },
-      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['zucchetti'] },
-      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['frühlingszwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] }
+      { name: 'Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['couscous'] },
+      { name: 'Gemüsebrühe', amount: 180, unit: 'g', aisle: 'Gewürze & Öle', chf: 2.15, tags: ['gemüsebrühe'] },
+      { name: 'Raz el Hanout', amount: 5, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['raz', 'hanout'] },
+      { name: 'Aubergine', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['aubergine'] },
+      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['rote', 'peperoni'] },
+      { name: 'Zucchetti', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['zucchetti'] },
+      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['frühlingszwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] }
     ]
   },
   {
@@ -4814,14 +4814,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kalbshuft', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 27.6, tags: ['kalbshuft'] },
-      { name: 'Kräuterkruste', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kräuterkruste'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] },
-      { name: 'rosa Pfeffer', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['rosa', 'pfeffer'] },
-      { name: 'Tomatenflocken', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenflocken'] },
-      { name: 'Wurzelgemüse-Risotto', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['wurzelgemüse', 'risotto'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'Knoblauchzehe', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehe'] }
+      { name: 'Kalbshuft', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 31.2, tags: ['kalbshuft'] },
+      { name: 'Kräuterkruste', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['kräuterkruste'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] },
+      { name: 'rosa Pfeffer', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['rosa', 'pfeffer'] },
+      { name: 'Tomatenflocken', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['tomatenflocken'] },
+      { name: 'Wurzelgemüse-Risotto', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['wurzelgemüse', 'risotto'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'Knoblauchzehe', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehe'] }
     ]
   },
   {
@@ -4835,14 +4835,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.25, tags: ['butter'] },
-      { name: 'Krustentier-Karkassen', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 16.0, tags: ['krustentier', 'karkassen'] },
-      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['karotten'] },
-      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['knollensellerie'] },
-      { name: 'kleine Petersilienwurzeln', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['petersilienwurzeln'] },
-      { name: 'Schalotten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['schalotten'] },
-      { name: 'Knoblauchzehen', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['knoblauchzehen'] },
-      { name: 'weisse Pfefferkörner', amount: 10, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['weisse', 'pfefferkörner'] }
+      { name: 'Butter', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butter'] },
+      { name: 'Krustentier-Karkassen', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 10, tags: ['krustentier', 'karkassen'] },
+      { name: 'Karotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['karotten'] },
+      { name: 'Knollensellerie', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knollensellerie'] },
+      { name: 'kleine Petersilienwurzeln', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['petersilienwurzeln'] },
+      { name: 'Schalotten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['schalotten'] },
+      { name: 'Knoblauchzehen', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.05, tags: ['knoblauchzehen'] },
+      { name: 'weisse Pfefferkörner', amount: 10, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['weisse', 'pfefferkörner'] }
     ]
   },
   {
@@ -4856,14 +4856,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Erbsensuppe', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['erbsensuppe'] },
-      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['butter'] },
-      { name: 'Schalotten', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schalotten'] },
-      { name: 'Erbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.65, tags: ['erbsen'] },
-      { name: 'Mehl', amount: 15, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
-      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein'] },
-      { name: 'Geflügelbouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['geflügelbouillon'] },
-      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['vollrahm'] }
+      { name: 'Erbsensuppe', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1, tags: ['erbsensuppe'] },
+      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] },
+      { name: 'Schalotten', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['schalotten'] },
+      { name: 'Erbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['erbsen'] },
+      { name: 'Mehl', amount: 15, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Weisswein', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein'] },
+      { name: 'Geflügelbouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1, tags: ['geflügelbouillon'] },
+      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['vollrahm'] }
     ]
   },
   {
@@ -4877,14 +4877,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schweinsbäckli', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 2.1, tags: ['schweinsbäckli'] },
-      { name: 'Bäckli vom Schweizer Schwein', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 17.0, tags: ['bäckli', 'vom', 'schweizer'] },
-      { name: 'Lardo', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['lardo'] },
-      { name: 'HOLL-Rapsöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['holl', 'rapsöl'] },
-      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Tomatenpüree', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['tomatenpüree'] },
-      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['rotwein'] }
+      { name: 'Schweinsbäckli', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.45, tags: ['schweinsbäckli'] },
+      { name: 'Bäckli vom Schweizer Schwein', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 33.6, tags: ['bäckli', 'vom', 'schweizer'] },
+      { name: 'Lardo', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['lardo'] },
+      { name: 'HOLL-Rapsöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['holl', 'rapsöl'] },
+      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Tomatenpüree', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['tomatenpüree'] },
+      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['rotwein'] }
     ]
   },
   {
@@ -4898,14 +4898,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['suppe'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Karotten', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['karotten'] },
-      { name: 'Kreuzkümmel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['kreuzkümmel'] },
-      { name: 'Chiliflocken', amount: 1, unit: 'Prise', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['chiliflocken'] },
-      { name: 'Rollgerste', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['rollgerste'] },
-      { name: 'Gemüsefond', amount: 1.5, unit: 'l', aisle: 'Gewürze & Öle', chf: 4.5, tags: ['gemüsefond'] }
+      { name: 'Suppe', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['suppe'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Karotten', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['karotten'] },
+      { name: 'Kreuzkümmel', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmel'] },
+      { name: 'Chiliflocken', amount: 1, unit: 'Prise', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['chiliflocken'] },
+      { name: 'Rollgerste', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.7, tags: ['rollgerste'] },
+      { name: 'Gemüsefond', amount: 1.5, unit: 'l', aisle: 'Gewürze & Öle', chf: 3, tags: ['gemüsefond'] }
     ]
   },
   {
@@ -4919,14 +4919,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'gourmet'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'grosse Scheiben Brot', amount: 5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.75, tags: ['scheiben', 'brot'] },
-      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl'] },
-      { name: 'getrockneter Rosmarin', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['getrockneter', 'rosmarin'] },
-      { name: 'reife Tomaten', amount: 7, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.85, tags: ['reife', 'tomaten'] },
-      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
-      { name: 'Salatgurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['salatgurke'] },
-      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['frühlingszwiebel'] },
-      { name: 'Handvoll Basilikum', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.55, tags: ['handvoll', 'basilikum'] }
+      { name: 'grosse Scheiben Brot', amount: 5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['scheiben', 'brot'] },
+      { name: 'Olivenöl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['olivenöl'] },
+      { name: 'getrockneter Rosmarin', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['getrockneter', 'rosmarin'] },
+      { name: 'reife Tomaten', amount: 7, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.55, tags: ['reife', 'tomaten'] },
+      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['gelbe', 'peperoni'] },
+      { name: 'Salatgurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['salatgurke'] },
+      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['frühlingszwiebel'] },
+      { name: 'Handvoll Basilikum', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['handvoll', 'basilikum'] }
     ]
   },
   {
@@ -4940,14 +4940,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'rohe Randen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.25, tags: ['rohe', 'randen'] },
-      { name: 'Rapsöl', amount: 0.5, unit: 'dl', aisle: 'Sonstiges', chf: 0.5, tags: ['rapso'] },
-      { name: 'Rauchspeck ohne Schwarte', amount: 140, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.05, tags: ['rauchspeck', 'ohne', 'schwarte'] },
-      { name: 'Zwiebeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zwiebeln'] },
-      { name: 'gehäufter TL frische Thymianblätter', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['geha', 'ufter', 'thymianbla'] },
-      { name: 'Zucker', amount: 12, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Gemüsebrühe', amount: 1.2, unit: 'l', aisle: 'Sonstiges', chf: 10.0, tags: ['gemu', 'sebru'] }
+      { name: 'rohe Randen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['rohe', 'randen'] },
+      { name: 'Rapsöl', amount: 0.5, unit: 'dl', aisle: 'Sonstiges', chf: 0.3, tags: ['rapso'] },
+      { name: 'Rauchspeck ohne Schwarte', amount: 140, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.85, tags: ['rauchspeck', 'ohne', 'schwarte'] },
+      { name: 'Zwiebeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zwiebeln'] },
+      { name: 'gehäufter TL frische Thymianblätter', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['geha', 'ufter', 'thymianbla'] },
+      { name: 'Zucker', amount: 12, unit: 'g', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Gemüsebrühe', amount: 1.2, unit: 'l', aisle: 'Sonstiges', chf: 7.2, tags: ['gemu', 'sebru'] }
     ]
   },
   {
@@ -4961,14 +4961,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Thunfisch', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 2.55, tags: ['thunfisch'] },
-      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Blätterteig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['blätterteig'] },
-      { name: 'Butter', amount: 325, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.85, tags: ['butter'] },
-      { name: 'kalter Rahm', amount: 125, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['kalter', 'rahm'] },
-      { name: 'Weissmehl', amount: 750, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.9, tags: ['weissmehl'] },
-      { name: 'Mayonnaise', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['mayonnaise'] },
-      { name: 'Eigelb', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['eigelb'] }
+      { name: 'Thunfisch', amount: 1, unit: 'Port.', aisle: 'Fleisch & Fisch', chf: 3.35, tags: ['thunfisch'] },
+      { name: 'Bio-Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Blätterteig', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['blätterteig'] },
+      { name: 'Butter', amount: 325, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.2, tags: ['butter'] },
+      { name: 'kalter Rahm', amount: 125, unit: 'ml', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['kalter', 'rahm'] },
+      { name: 'Weissmehl', amount: 750, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['weissmehl'] },
+      { name: 'Mayonnaise', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['mayonnaise'] },
+      { name: 'Eigelb', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['eigelb'] }
     ]
   },
   {
@@ -4982,14 +4982,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Kräuterfond', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kräuterfond'] },
-      { name: 'Schalotten', amount: 10, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.7, tags: ['schalotten'] },
-      { name: 'Stangensellerie', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['stangensellerie'] },
-      { name: 'Fenchel', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['fenchel'] },
-      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['knoblauchzehen'] },
-      { name: 'Karotten', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['karotten'] },
-      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['frühlingszwiebeln'] },
-      { name: 'Lorbeerblätter', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['lorbeerblätter'] }
+      { name: 'Kräuterfond', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.25, tags: ['kräuterfond'] },
+      { name: 'Schalotten', amount: 10, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.5, tags: ['schalotten'] },
+      { name: 'Stangensellerie', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 7.2, tags: ['stangensellerie'] },
+      { name: 'Fenchel', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3, tags: ['fenchel'] },
+      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 5.4, tags: ['knoblauchzehen'] },
+      { name: 'Karotten', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['karotten'] },
+      { name: 'Frühlingszwiebeln', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['frühlingszwiebeln'] },
+      { name: 'Lorbeerblätter', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.6, tags: ['lorbeerblätter'] }
     ]
   },
   {
@@ -5003,12 +5003,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gourmet'],
     appliances: ['backofen', 'grill'],
     ingredients: [
-      { name: 'Camembert oder ähnlicher Weichkäse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['camembert', 'ähnlicher', 'weichkäse'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Olivenöl', amount: 5, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['olivenöl'] },
-      { name: 'Zitronensaft', amount: 5, unit: 'ml', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
-      { name: 'Thymianzweig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['thymianzweig'] },
-      { name: 'Rosmarinzweig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['rosmarinzweig'] }
+      { name: 'Camembert oder ähnlicher Weichkäse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.4, tags: ['camembert', 'ähnlicher', 'weichkäse'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Olivenöl', amount: 5, unit: 'ml', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['olivenöl'] },
+      { name: 'Zitronensaft', amount: 5, unit: 'ml', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronensaft'] },
+      { name: 'Thymianzweig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['thymianzweig'] },
+      { name: 'Rosmarinzweig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['rosmarinzweig'] }
     ]
   },
   {
@@ -5022,14 +5022,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Tom-Kha-Brühe', amount: 200, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['tom', 'kha', 'brühe'] },
-      { name: 'Thai-Ingwer', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thai', 'ingwer'] },
-      { name: 'Zitronengras', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronengras'] },
-      { name: 'Kaffir-Limettenblätter', amount: 1, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['kaffir', 'limettenblätter'] },
-      { name: 'Schalotten', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schalotten'] },
+      { name: 'Tom-Kha-Brühe', amount: 200, unit: 'g', aisle: 'Gewürze & Öle', chf: 2.4, tags: ['tom', 'kha', 'brühe'] },
+      { name: 'Thai-Ingwer', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['thai', 'ingwer'] },
+      { name: 'Zitronengras', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronengras'] },
+      { name: 'Kaffir-Limettenblätter', amount: 1, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['kaffir', 'limettenblätter'] },
+      { name: 'Schalotten', amount: 15, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['schalotten'] },
       { name: 'frische Pilze', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['pilze'] },
       { name: 'King-Prawns-Crevetten', amount: 120, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.05, tags: ['king', 'prawns', 'crevetten'] },
-      { name: 'Suppenwürze', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['suppenwürze'] }
+      { name: 'Suppenwürze', amount: 15, unit: 'g', aisle: 'Sonstiges', chf: 0.15, tags: ['suppenwürze'] }
     ]
   },
   {
@@ -5043,13 +5043,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Kartoffeln festkochend', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['kartoffeln'] },
-      { name: 'Kohlrabi', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['kohlrabi'] },
-      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli', 'karotten'] },
-      { name: 'Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['erbsen'] },
-      { name: 'Cherrytomaten', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['tomaten'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['rahm'] },
-      { name: 'Gruyère gerieben', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['käse', 'gruyere'] }
+      { name: 'Kartoffeln festkochend', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['kartoffeln'] },
+      { name: 'Kohlrabi', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kohlrabi'] },
+      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli', 'karotten'] },
+      { name: 'Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['erbsen'] },
+      { name: 'Cherrytomaten', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['tomaten'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['rahm'] },
+      { name: 'Gruyère gerieben', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['käse', 'gruyere'] }
     ]
   },
   {
@@ -5063,13 +5063,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'gesund', 'gourmet', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Grüne Spargeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.2, tags: ['spargel'] },
-      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['rüebli'] },
-      { name: 'Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['erbsen'] },
-      { name: 'Kohlrabi', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['kohlrabi'] },
+      { name: 'Grüne Spargeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.05, tags: ['spargel'] },
+      { name: 'Rüebli', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rüebli'] },
+      { name: 'Erbsen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['erbsen'] },
+      { name: 'Kohlrabi', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kohlrabi'] },
       { name: 'Flusskrebse / Crevetten', amount: 250, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.5, tags: ['crevetten', 'fisch'] },
-      { name: 'Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['butter'] },
-      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] }
+      { name: 'Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['butter'] },
+      { name: 'Gemüsebouillon', amount: 4, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] }
     ]
   },
   {
@@ -5083,12 +5083,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Hirsch- / Wildragout', amount: 700, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['wild', 'hirsch', 'fleisch'] },
-      { name: 'Schupfnudeln / Gnocchi', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 4.2, tags: ['gnocchi', 'nudeln'] },
-      { name: 'Hokkaido-Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['kürbis'] },
-      { name: 'Kräuterseitlinge / Pilze', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.8, tags: ['pilze'] },
-      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Sonstiges', chf: 3.8, tags: ['rotwein'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] }
+      { name: 'Hirsch- / Wildragout', amount: 700, unit: 'g', aisle: 'Fleisch & Fisch', chf: 36.4, tags: ['wild', 'hirsch', 'fleisch'] },
+      { name: 'Schupfnudeln / Gnocchi', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.75, tags: ['gnocchi', 'nudeln'] },
+      { name: 'Hokkaido-Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['kürbis'] },
+      { name: 'Kräuterseitlinge / Pilze', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['pilze'] },
+      { name: 'Rotwein', amount: 3, unit: 'dl', aisle: 'Sonstiges', chf: 3.3, tags: ['rotwein'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] }
     ]
   },
   {
@@ -5102,12 +5102,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Eierschwämmli / Pfifferlinge', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.8, tags: ['pilze', 'pfifferlinge'] },
-      { name: 'Cherrytomaten', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['tomaten'] },
-      { name: 'Brioche / Weissbrot', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['brot'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eier'] },
-      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['milch'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['zwiebeln'] }
+      { name: 'Eierschwämmli / Pfifferlinge', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.2, tags: ['pilze', 'pfifferlinge'] },
+      { name: 'Cherrytomaten', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 3, tags: ['tomaten'] },
+      { name: 'Brioche / Weissbrot', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 1.9, tags: ['brot'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['milch'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zwiebeln'] }
     ]
   },
   {
@@ -5121,13 +5121,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Reisnudeln', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.5, tags: ['reisnudeln', 'nudeln'] },
-      { name: 'Crevetten', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.5, tags: ['crevetten', 'fisch'] },
-      { name: 'Tofu fest', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['tofu'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['eier'] },
-      { name: 'Sojasprossen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['sprossen'] },
-      { name: 'Erdnüsse geröstet', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['erdnüsse', 'nüsse'] },
-      { name: 'Limetten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['limette'] }
+      { name: 'Reisnudeln', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.25, tags: ['reisnudeln', 'nudeln'] },
+      { name: 'Crevetten', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 12.6, tags: ['crevetten', 'fisch'] },
+      { name: 'Tofu fest', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.05, tags: ['tofu'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Sojasprossen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['sprossen'] },
+      { name: 'Erdnüsse geröstet', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['erdnüsse', 'nüsse'] },
+      { name: 'Limetten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['limette'] }
     ]
   },
   {
@@ -5141,12 +5141,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Salatgurke', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.8, tags: ['gurke'] },
-      { name: 'Grüne Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['peperoni'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['avocado'] },
-      { name: 'Frische Kräuter (Basilikum, Minze)', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kräuter', 'basilikum'] },
-      { name: 'Bio-Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['eier'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['olivenöl'] }
+      { name: 'Salatgurke', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['gurke'] },
+      { name: 'Grüne Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['peperoni'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Frische Kräuter (Basilikum, Minze)', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['kräuter', 'basilikum'] },
+      { name: 'Bio-Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['olivenöl'] }
     ]
   },
   {
@@ -5160,12 +5160,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Lammhüfte', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 26.5, tags: ['lamm', 'fleisch'] },
-      { name: 'Weisse Spargeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 11.5, tags: ['spargel'] },
-      { name: 'Misopaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.8, tags: ['miso'] },
-      { name: 'Sojasauce', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['sojasauce'] },
-      { name: 'Ingwer frisch', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['ingwer'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['limette'] }
+      { name: 'Lammhüfte', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 29.4, tags: ['lamm', 'fleisch'] },
+      { name: 'Weisse Spargeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 10.8, tags: ['spargel'] },
+      { name: 'Misopaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['miso'] },
+      { name: 'Sojasauce', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['sojasauce'] },
+      { name: 'Ingwer frisch', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['ingwer'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] }
     ]
   },
   {
@@ -5179,12 +5179,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['backofen', 'kochherd'],
     ingredients: [
-      { name: 'Hokkaido-Kürbis', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.9, tags: ['kürbis'] },
-      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['apfel'] },
-      { name: 'Staudensellerie', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['sellerie'] },
+      { name: 'Hokkaido-Kürbis', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kürbis'] },
+      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['apfel'] },
+      { name: 'Staudensellerie', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['sellerie'] },
       { name: 'Feta', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['feta', 'käse'] },
-      { name: 'Kürbiskerne', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 1.4, tags: ['kerne'] },
-      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['olivenöl'] }
+      { name: 'Kürbiskerne', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['kerne'] },
+      { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['olivenöl'] }
     ]
   },
   {
@@ -5198,14 +5198,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Mehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['mehl'] },
+      { name: 'Mehl', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
       { name: 'Baumnüsse', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['baumnüsse'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] },
-      { name: 'Essig', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['essig'] },
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Lauch', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['lauch'] },
-      { name: 'Hüttenkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['hüttenkäse'] },
-      { name: 'Joghurt', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['joghurt'] }
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Essig', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['essig'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Lauch', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['lauch'] },
+      { name: 'Hüttenkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['hüttenkäse'] },
+      { name: 'Joghurt', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['joghurt'] }
     ]
   },
   {
@@ -5219,11 +5219,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletgeschnetzeltes', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['pouletgeschnetzeltes'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'Teigwaren', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['teigwaren'] },
-      { name: 'Rahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['rahm'] },
+      { name: 'Pouletgeschnetzeltes', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 20.1, tags: ['pouletgeschnetzeltes'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'Teigwaren', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['teigwaren'] },
+      { name: 'Rahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['rahm'] },
       { name: 'Limetten', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['limetten'] }
     ]
   },
@@ -5238,14 +5238,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Fenchel', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['fenchel'] },
-      { name: 'mehligkochende Kartoffel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['mehligkochende', 'kartoffel'] },
-      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['zwiebel'] },
-      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dünsten'] },
-      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein', 'bouillon'] },
-      { name: 'Gemüsebouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['gemüsebouillon'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'Fenchelkraut zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['fenchelkraut', 'garnieren'] }
+      { name: 'Fenchel', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['fenchel'] },
+      { name: 'mehligkochende Kartoffel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['mehligkochende', 'kartoffel'] },
+      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dünsten'] },
+      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein', 'bouillon'] },
+      { name: 'Gemüsebouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['gemüsebouillon'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Fenchelkraut zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['fenchelkraut', 'garnieren'] }
     ]
   },
   {
@@ -5259,11 +5259,11 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'mittelgrosse Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['mittelgrosse', 'kartoffeln'] },
-      { name: 'kleinere Sellerie', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['kleinere', 'sellerie'] },
-      { name: 'Bratbutter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['bratbutter'] },
+      { name: 'mittelgrosse Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['mittelgrosse', 'kartoffeln'] },
+      { name: 'kleinere Sellerie', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['kleinere', 'sellerie'] },
+      { name: 'Bratbutter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['bratbutter'] },
       { name: 'Haselnüsse', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['haselnüsse'] },
-      { name: 'Glattblättrige Petersilie für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['glattblättrige', 'petersilie', 'die'] }
+      { name: 'Glattblättrige Petersilie für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['glattblättrige', 'petersilie', 'die'] }
     ]
   },
   {
@@ -5277,14 +5277,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['kartoffeln'] },
-      { name: 'Rapsöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['rapsöl'] },
-      { name: 'Rosmarin', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rosmarin'] },
-      { name: 'Thymian', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['thymian'] },
-      { name: 'gemischtes Gemüse nach Saison', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['gemischtes', 'gemüse', 'nach'] },
-      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['quark'] }
+      { name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kartoffeln'] },
+      { name: 'Rapsöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['rapsöl'] },
+      { name: 'Rosmarin', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['rosmarin'] },
+      { name: 'Thymian', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['thymian'] },
+      { name: 'gemischtes Gemüse nach Saison', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 8, tags: ['gemischtes', 'gemüse', 'nach'] },
+      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstchen'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] },
+      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['quark'] }
     ]
   },
   {
@@ -5298,14 +5298,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['knoblauchzehen'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Weiss- oder Rotwein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weiss', 'rotwein', 'alkoholfreier'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Fleisch- oder Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['fleisch', 'gemüsebouillon'] },
-      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['birnen'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['knoblauchzehen'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Weiss- oder Rotwein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weiss', 'rotwein', 'alkoholfreier'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Fleisch- oder Gemüsebouillon', amount: 9, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['fleisch', 'gemüsebouillon'] },
+      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['birnen'] }
     ]
   },
   {
@@ -5319,14 +5319,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'saurer Halbrahm', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['saurer', 'halbrahm'] },
-      { name: 'Radieschen', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['radieschen'] },
-      { name: 'Rüebli', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rüebli'] },
-      { name: 'Cornichons', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.5, tags: ['cornichons'] },
-      { name: 'Senf', amount: 1.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['senf'] },
+      { name: 'saurer Halbrahm', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['saurer', 'halbrahm'] },
+      { name: 'Radieschen', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.15, tags: ['radieschen'] },
+      { name: 'Rüebli', amount: 30, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['rüebli'] },
+      { name: 'Cornichons', amount: 30, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['cornichons'] },
+      { name: 'Senf', amount: 1.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
       { name: '2 TL Curry', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['curry'] },
-      { name: 'Rindshackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['rindshackfleisch'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] }
+      { name: 'Rindshackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['rindshackfleisch'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] }
     ]
   },
   {
@@ -5340,14 +5340,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Rindfleischwürfel', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 22.8, tags: ['rindfleischwürfel'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Paprika', amount: 2.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['paprika'] },
-      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Lauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'getrocknete Steinpilze', amount: 25, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['getrocknete', 'steinpilze'] }
+      { name: 'Rindfleischwürfel', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 25.2, tags: ['rindfleischwürfel'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Paprika', amount: 2.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rüebli'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Lauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'getrocknete Steinpilze', amount: 25, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['getrocknete', 'steinpilze'] }
     ]
   },
   {
@@ -5361,14 +5361,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'schwarze Bohnen', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['schwarze', 'bohnen'] },
-      { name: 'Siedfleisch am Stück', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['siedfleisch', 'stück'] },
-      { name: 'geräucherte Schweinsrippchen', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['geräucherte', 'schweinsrippchen'] },
-      { name: 'gesalzener Speck', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.8, tags: ['gesalzener', 'speck'] },
-      { name: 'Buurehamme am Stück', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['buurehamme', 'stück'] },
-      { name: 'Paar scharfe Paprikawürste', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['paar', 'scharfe', 'paprikawürste'] },
-      { name: 'Orange', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['orange'] },
-      { name: 'Lorbeerblätter', amount: 1.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.05, tags: ['lorbeerblätter'] }
+      { name: 'schwarze Bohnen', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['schwarze', 'bohnen'] },
+      { name: 'Siedfleisch am Stück', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.2, tags: ['siedfleisch', 'stück'] },
+      { name: 'geräucherte Schweinsrippchen', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.35, tags: ['geräucherte', 'schweinsrippchen'] },
+      { name: 'gesalzener Speck', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3, tags: ['gesalzener', 'speck'] },
+      { name: 'Buurehamme am Stück', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['buurehamme', 'stück'] },
+      { name: 'Paar scharfe Paprikawürste', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['paar', 'scharfe', 'paprikawürste'] },
+      { name: 'Orange', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.5, tags: ['orange'] },
+      { name: 'Lorbeerblätter', amount: 1.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.2, tags: ['lorbeerblätter'] }
     ]
   },
   {
@@ -5382,14 +5382,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hühnerbouillon', amount: 7.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['hühnerbouillon'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] },
-      { name: 'Thymianzweige', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['thymianzweige'] },
-      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
-      { name: 'Zucchini', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['zucchini'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'schwarzer Vollkornreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['schwarzer', 'vollkornreis'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] }
+      { name: 'Hühnerbouillon', amount: 7.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.5, tags: ['hühnerbouillon'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] },
+      { name: 'Thymianzweige', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['thymianzweige'] },
+      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstchen'] },
+      { name: 'Zucchini', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['zucchini'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'schwarzer Vollkornreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['schwarzer', 'vollkornreis'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] }
     ]
   },
   {
@@ -5403,14 +5403,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Essig', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['essig'] },
-      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'Raps- oder Traubenkernöl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 2.1, tags: ['raps', 'traubenkernöl'] },
-      { name: 'Champignons', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.25, tags: ['champignons'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'altbackenes Brot', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['altbackenes', 'brot'] },
+      { name: 'Essig', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['essig'] },
+      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Raps- oder Traubenkernöl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.25, tags: ['raps', 'traubenkernöl'] },
+      { name: 'Champignons', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['champignons'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'altbackenes Brot', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['altbackenes', 'brot'] },
       { name: 'Baumnüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['baumnüsse'] },
-      { name: 'Trauben', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['trauben'] }
+      { name: 'Trauben', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.2, tags: ['trauben'] }
     ]
   },
   {
@@ -5424,14 +5424,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grosse Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'reife Fleischtomaten', amount: 1, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 6.5, tags: ['reife', 'fleischtomaten'] },
-      { name: 'Gewürznelken', amount: 3, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.1, tags: ['gewürznelken'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'schwarze Pfefferkörner', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 6.8, tags: ['schwarze', 'pfefferkörner'] },
-      { name: 'Zimtstange', amount: 0.3, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.45, tags: ['zimtstange'] }
+      { name: 'grosse Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'reife Fleischtomaten', amount: 1, unit: 'kg', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['reife', 'fleischtomaten'] },
+      { name: 'Gewürznelken', amount: 3, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.5, tags: ['gewürznelken'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'schwarze Pfefferkörner', amount: 5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['schwarze', 'pfefferkörner'] },
+      { name: 'Zimtstange', amount: 0.3, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['zimtstange'] }
     ]
   },
   {
@@ -5445,14 +5445,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] },
-      { name: 'Swiss-Alp-Käse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.75, tags: ['swiss', 'alp', 'käse'] },
-      { name: 'Appenzeller', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['appenzeller'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Swiss-Alp-Käse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['swiss', 'alp', 'käse'] },
+      { name: 'Appenzeller', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 2.65, tags: ['appenzeller'] },
       { name: 'Oliven', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['oliven'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] },
-      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel'] },
-      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['knoblauchzehe'] },
-      { name: 'gehackte glattblättrige Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['gehackte', 'glattblättrige', 'petersilie'] }
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] },
+      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel'] },
+      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knoblauchzehe'] },
+      { name: 'gehackte glattblättrige Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['gehackte', 'glattblättrige', 'petersilie'] }
     ]
   },
   {
@@ -5466,14 +5466,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schweinsgeschnetzeltes', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.0, tags: ['schweinsgeschnetzeltes'] },
-      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter'] },
-      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['zwiebel'] },
-      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'Weisswein oder Bouillon', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['weisswein', 'bouillon'] },
-      { name: 'Bouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bouillon'] },
-      { name: 'Pfefferkörner', amount: 1.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.5, tags: ['pfefferkörner'] },
-      { name: 'Frischkäse nature', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['frischkäse', 'nature'] }
+      { name: 'Schweinsgeschnetzeltes', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.7, tags: ['schweinsgeschnetzeltes'] },
+      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter'] },
+      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Weisswein oder Bouillon', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisswein', 'bouillon'] },
+      { name: 'Bouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['bouillon'] },
+      { name: 'Pfefferkörner', amount: 1.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['pfefferkörner'] },
+      { name: 'Frischkäse nature', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['frischkäse', 'nature'] }
     ]
   },
   {
@@ -5487,14 +5487,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletgeschnetzeltes', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 18.2, tags: ['pouletgeschnetzeltes'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['mehl'] },
+      { name: 'Pouletgeschnetzeltes', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21.8, tags: ['pouletgeschnetzeltes'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
       { name: 'Msp. Curry', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['msp', 'curry'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Kohlrabi', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['kohlrabi'] },
-      { name: 'Hühner- oder Gemüsebouillon', amount: 2.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['hühner', 'gemüsebouillon'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Kohlrabi', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kohlrabi'] },
+      { name: 'Hühner- oder Gemüsebouillon', amount: 2.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['hühner', 'gemüsebouillon'] }
     ]
   },
   {
@@ -5508,12 +5508,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bratcrème', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['bratcr'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['champignons'] },
-      { name: 'rote Linsen', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.8, tags: ['rote', 'linsen'] },
-      { name: 'Frischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['frischkäse'] },
-      { name: 'Handvoll Nüsslisalat', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['handvoll', 'nüsslisalat'] }
+      { name: 'Bratcrème', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.65, tags: ['bratcr'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['champignons'] },
+      { name: 'rote Linsen', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3, tags: ['rote', 'linsen'] },
+      { name: 'Frischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['frischkäse'] },
+      { name: 'Handvoll Nüsslisalat', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['handvoll', 'nüsslisalat'] }
     ]
   },
   {
@@ -5527,14 +5527,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Dézaley', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 1.9, tags: ['zaley'] },
-      { name: 'kleine Schalotte', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['schalotte'] },
-      { name: 'Stangensellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['stangensellerie'] },
-      { name: 'Forellenfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.6, tags: ['forellenfilets'] },
-      { name: '1 TL Maisstärke', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['maisstärke'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] },
-      { name: 'Butter', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['butter'] },
-      { name: 'Schnittlauch für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['schnittlauch', 'die', 'garnitur'] }
+      { name: 'Dézaley', amount: 2, unit: 'dl', aisle: 'Sonstiges', chf: 1.2, tags: ['zaley'] },
+      { name: 'kleine Schalotte', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Stangensellerie', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['stangensellerie'] },
+      { name: 'Forellenfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['forellenfilets'] },
+      { name: '1 TL Maisstärke', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.1, tags: ['maisstärke'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] },
+      { name: 'Butter', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['butter'] },
+      { name: 'Schnittlauch für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['schnittlauch', 'die', 'garnitur'] }
     ]
   },
   {
@@ -5548,13 +5548,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Bohnen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['bohnen'] },
-      { name: 'Gschwellti', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['gschwellti'] },
-      { name: 'Schinken', amount: 75, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.25, tags: ['schinken'] },
-      { name: 'Bohnenkraut', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bohnenkraut'] },
-      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['halbrahm'] },
+      { name: 'Bohnen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['bohnen'] },
+      { name: 'Gschwellti', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['gschwellti'] },
+      { name: 'Schinken', amount: 75, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.1, tags: ['schinken'] },
+      { name: 'Bohnenkraut', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['bohnenkraut'] },
+      { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['halbrahm'] },
       { name: 'geriebener Sbrinz AOP', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['geriebener', 'sbrinz', 'aop'] },
-      { name: 'Bohnenkraut zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['bohnenkraut', 'garnieren'] }
+      { name: 'Bohnenkraut zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['bohnenkraut', 'garnieren'] }
     ]
   },
   {
@@ -5568,14 +5568,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['knoblauchzehen'] },
-      { name: 'Salbeiblätter', amount: 10, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['salbeiblätter'] },
-      { name: 'Rosmarinnadeln', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['rosmarinnadeln'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Weisswein oder Bouillon', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['weisswein', 'bouillon'] },
-      { name: 'Rucola oder Spinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rucola', 'spinat'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 5.4, tags: ['knoblauchzehen'] },
+      { name: 'Salbeiblätter', amount: 10, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['salbeiblätter'] },
+      { name: 'Rosmarinnadeln', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rosmarinnadeln'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Weisswein oder Bouillon', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisswein', 'bouillon'] },
+      { name: 'Rucola oder Spinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rucola', 'spinat'] }
     ]
   },
   {
@@ -5589,14 +5589,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'kleine Kürbisse à 250-300 g', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['kürbisse'] },
-      { name: 'mehligkochende Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Bratcreme', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['bratcreme'] },
-      { name: 'Majoran', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['majoran'] },
-      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'Muskatnuss', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.7, tags: ['muskatnuss'] },
-      { name: 'Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['gruy', 'aop'] }
+      { name: 'kleine Kürbisse à 250-300 g', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 12.8, tags: ['kürbisse'] },
+      { name: 'mehligkochende Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Bratcreme', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['bratcreme'] },
+      { name: 'Majoran', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['majoran'] },
+      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['glattblättrige', 'petersilie'] },
+      { name: 'Muskatnuss', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.1, tags: ['muskatnuss'] },
+      { name: 'Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['gruy', 'aop'] }
     ]
   },
   {
@@ -5610,13 +5610,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] },
-      { name: 'Schalotte oder Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte', 'zwiebel'] },
-      { name: 'Knoblauch', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['knoblauch'] },
-      { name: 'kalte Gemüsebouillon', amount: 3.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['kalte', 'gemüsebouillon'] },
-      { name: 'rosa Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['rosa', 'pfeffer'] },
-      { name: 'Pfefferminze', amount: 4, unit: 'Zweige', aisle: 'Sonstiges', chf: 1.4, tags: ['pfefferminze'] },
-      { name: 'Joghurt nature', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['joghurt', 'nature'] }
+      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gurke'] },
+      { name: 'Schalotte oder Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte', 'zwiebel'] },
+      { name: 'Knoblauch', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['knoblauch'] },
+      { name: 'kalte Gemüsebouillon', amount: 3.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['kalte', 'gemüsebouillon'] },
+      { name: 'rosa Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['rosa', 'pfeffer'] },
+      { name: 'Pfefferminze', amount: 4, unit: 'Zweige', aisle: 'Sonstiges', chf: 1.2, tags: ['pfefferminze'] },
+      { name: 'Joghurt nature', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['joghurt', 'nature'] }
     ]
   },
   {
@@ -5630,14 +5630,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.95, tags: ['kartoffeln'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
+      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['kartoffeln'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
       { name: 'feine Haferflöckli', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['feine', 'haferflöckli'] },
-      { name: 'Bratbutter oder Bratcrème zum Braten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr', 'braten'] },
-      { name: 'Schweizer Mozzarella', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['schweizer', 'mozzarella'] },
-      { name: 'kleine Tomaten', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['tomaten'] }
+      { name: 'Bratbutter oder Bratcrème zum Braten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr', 'braten'] },
+      { name: 'Schweizer Mozzarella', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.05, tags: ['schweizer', 'mozzarella'] },
+      { name: 'kleine Tomaten', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['tomaten'] }
     ]
   },
   {
@@ -5651,14 +5651,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Blumenkohl oder Romanesco', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['blumenkohl', 'romanesco'] },
-      { name: 'Brot ohne Rinde', amount: 50, unit: 'g', aisle: 'Fleisch & Fisch', chf: 1.9, tags: ['brot', 'ohne', 'rinde'] },
-      { name: 'Bouillon', amount: 8.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['bouillon'] },
+      { name: 'Blumenkohl oder Romanesco', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.75, tags: ['blumenkohl', 'romanesco'] },
+      { name: 'Brot ohne Rinde', amount: 50, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.1, tags: ['brot', 'ohne', 'rinde'] },
+      { name: 'Bouillon', amount: 8.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.7, tags: ['bouillon'] },
       { name: 'gemahlene Haselnüsse oder Mandeln', amount: 75, unit: 'g', aisle: 'Sonstiges', chf: 1.65, tags: ['gemahlene', 'haselnüsse', 'mandeln'] },
-      { name: 'Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauchstängel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dünsten'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] }
+      { name: 'Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauchstängel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dünsten'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] }
     ]
   },
   {
@@ -5672,14 +5672,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Tomaten', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.1, tags: ['tomaten'] },
-      { name: 'Aprikosen', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['aprikosen'] },
-      { name: 'Tomatenpüree', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['tomatenpüree'] },
-      { name: 'Zucker', amount: 3.5, unit: 'TL', aisle: 'Sonstiges', chf: 1.2, tags: ['zucker'] },
-      { name: 'Rotwein oder Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['rotwein', 'gemüsebouillon'] },
-      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Tomaten', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['tomaten'] },
+      { name: 'Aprikosen', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['aprikosen'] },
+      { name: 'Tomatenpüree', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['tomatenpüree'] },
+      { name: 'Zucker', amount: 3.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Rotwein oder Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['rotwein', 'gemüsebouillon'] },
+      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['gemüsebouillon'] }
     ]
   },
   {
@@ -5693,10 +5693,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
-      { name: 'Rüeblisaft', amount: 2, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['rüeblisaft'] },
-      { name: '½ TL rote Currypaste aus dem Glas oder Currypulver', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['rote', 'currypaste', 'dem'] },
-      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'tropfen', 'zitronensaft'] }
+      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['milch'] },
+      { name: 'Rüeblisaft', amount: 2, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüeblisaft'] },
+      { name: '½ TL rote Currypaste aus dem Glas oder Currypulver', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rote', 'currypaste', 'dem'] },
+      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['einige', 'tropfen', 'zitronensaft'] }
     ]
   },
   {
@@ -5711,13 +5711,13 @@ export const CATALOG = [
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'gemahlene Haselnüsse', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['gemahlene', 'haselnüsse'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Hartweizengriess', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['hartweizengriess'] },
-      { name: 'Ei, verquirlt', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['verquirlt'] },
-      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['zwiebel'] },
-      { name: 'Knollensellerie', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['knollensellerie'] },
-      { name: 'grosses Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['grosses', 'rüebli'] }
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Hartweizengriess', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['hartweizengriess'] },
+      { name: 'Ei, verquirlt', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['verquirlt'] },
+      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knollensellerie', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knollensellerie'] },
+      { name: 'grosses Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['grosses', 'rüebli'] }
     ]
   },
   {
@@ -5731,14 +5731,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Paprika', amount: 0.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['paprika'] },
-      { name: 'getrocknete Peterli', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['getrocknete', 'peterli'] },
-      { name: 'Cornflakes', amount: 160, unit: 'g', aisle: 'Sonstiges', chf: 2.55, tags: ['cornflakes'] },
-      { name: 'kleine Kalbsschnitzel à je ca. 50 g', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['kalbsschnitzel'] },
-      { name: 'Rapsöl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 2.1, tags: ['rapsöl'] },
-      { name: 'Bio-Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] }
+      { name: 'Mehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Paprika', amount: 0.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'getrocknete Peterli', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['getrocknete', 'peterli'] },
+      { name: 'Cornflakes', amount: 160, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['cornflakes'] },
+      { name: 'kleine Kalbsschnitzel à je ca. 50 g', amount: 8, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 57.6, tags: ['kalbsschnitzel'] },
+      { name: 'Rapsöl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['rapsöl'] },
+      { name: 'Bio-Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] }
     ]
   },
   {
@@ -5752,14 +5752,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'dreifarbige Nudeln', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['dreifarbige', 'nudeln'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'kleine Champignons', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.25, tags: ['champignons'] },
-      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Bouillon', amount: 3, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['bouillon'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] }
+      { name: 'dreifarbige Nudeln', amount: 350, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['dreifarbige', 'nudeln'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'kleine Champignons', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 7.25, tags: ['champignons'] },
+      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['mehl'] },
+      { name: 'Bouillon', amount: 3, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['bouillon'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] }
     ]
   },
   {
@@ -5773,13 +5773,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Lachsforellenfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 17.6, tags: ['lachsforellenfilets'] },
-      { name: 'Bratcrème zum Braten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['bratcr', 'braten'] },
-      { name: 'Gemüse', amount: 275, unit: 'g', aisle: 'Sonstiges', chf: 4.4, tags: ['gemüse'] },
-      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['weisswein'] },
-      { name: 'Gemüsebouillonpaste', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillonpaste'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'rosa Pfeffer', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['rosa', 'pfeffer'] }
+      { name: 'Lachsforellenfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.8, tags: ['lachsforellenfilets'] },
+      { name: 'Bratcrème zum Braten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.65, tags: ['bratcr', 'braten'] },
+      { name: 'Gemüse', amount: 275, unit: 'g', aisle: 'Sonstiges', chf: 2.75, tags: ['gemüse'] },
+      { name: 'Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['weisswein'] },
+      { name: 'Gemüsebouillonpaste', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['gemüsebouillonpaste'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'rosa Pfeffer', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['rosa', 'pfeffer'] }
     ]
   },
   {
@@ -5793,12 +5793,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Schweinsbratwurstschnecken à je ca. 300 g', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 4.25, tags: ['schweinsbratwurstschnecken'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Gemüse', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['gemüse'] },
-      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.95, tags: ['kartoffeln'] },
-      { name: 'Bratbutter', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['bratbutter'] },
-      { name: 'Majoranblättchen', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['majoranblättchen'] }
+      { name: 'Schweinsbratwurstschnecken à je ca. 300 g', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 8.4, tags: ['schweinsbratwurstschnecken'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Gemüse', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 8, tags: ['gemüse'] },
+      { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['kartoffeln'] },
+      { name: 'Bratbutter', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['bratbutter'] },
+      { name: 'Majoranblättchen', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['majoranblättchen'] }
     ]
   },
   {
@@ -5812,14 +5812,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Mehl', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['mehl'] },
-      { name: 'Butter', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['butter'] },
-      { name: 'Rahmquark', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['rahmquark'] },
-      { name: 'Frischkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['frischkäse'] },
-      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'kleine Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'heller Birnendicksaft oder Zucker', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['heller', 'birnendicksaft', 'zucker'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] }
+      { name: 'Mehl', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['mehl'] },
+      { name: 'Butter', amount: 75, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['butter'] },
+      { name: 'Rahmquark', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahmquark'] },
+      { name: 'Frischkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['frischkäse'] },
+      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['milch'] },
+      { name: 'kleine Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'heller Birnendicksaft oder Zucker', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['heller', 'birnendicksaft', 'zucker'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] }
     ]
   },
   {
@@ -5833,14 +5833,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hörnli', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['hörnli'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Kräuteressig', amount: 5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.75, tags: ['kräuteressig'] },
-      { name: 'Rapsöl', amount: 8, unit: 'EL', aisle: 'Gewürze & Öle', chf: 2.5, tags: ['rapsöl'] },
-      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['fra', 'che'] },
-      { name: 'Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['petersilie'] },
-      { name: 'Schnittlauch', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schnittlauch'] },
-      { name: 'Bundzwiebeln inkl. Kraut', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['bundzwiebeln', 'inkl', 'kraut'] }
+      { name: 'Hörnli', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['hörnli'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Kräuteressig', amount: 5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['kräuteressig'] },
+      { name: 'Rapsöl', amount: 8, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['rapsöl'] },
+      { name: 'Crème fraîche', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fra', 'che'] },
+      { name: 'Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['petersilie'] },
+      { name: 'Schnittlauch', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['schnittlauch'] },
+      { name: 'Bundzwiebeln inkl. Kraut', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln', 'inkl', 'kraut'] }
     ]
   },
   {
@@ -5854,13 +5854,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'weisse Spargeln', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['weisse', 'spargeln'] },
-      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['apfel'] },
-      { name: 'Kartoffeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kartoffeln'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: '1 l Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon'] },
-      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['halbrahm'] },
-      { name: 'einige Kerbelzweiglein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'kerbelzweiglein'] }
+      { name: 'weisse Spargeln', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.4, tags: ['weisse', 'spargeln'] },
+      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['apfel'] },
+      { name: 'Kartoffeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['kartoffeln'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: '1 l Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
+      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['halbrahm'] },
+      { name: 'einige Kerbelzweiglein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['einige', 'kerbelzweiglein'] }
     ]
   },
   {
@@ -5874,14 +5874,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Süsskartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['süsskartoffeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['birnen'] },
+      { name: 'Süsskartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['süsskartoffeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Birnen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['birnen'] },
       { name: 'Honig', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['honig'] },
-      { name: 'Mehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['apfel'] }
+      { name: 'Mehl', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['mehl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['apfel'] }
     ]
   },
   {
@@ -5895,14 +5895,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'breite Kräuter-Nudeln', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['breite', 'kräuter', 'nudeln'] },
-      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kürbis'] },
-      { name: 'Rohschinken', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.0, tags: ['rohschinken'] },
-      { name: 'Halbrahm', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.0, tags: ['halbrahm'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Knoblauchzehen', amount: 2.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['knoblauchzehen'] },
-      { name: 'Rosmarinzweige', amount: 2.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['rosmarinzweige'] },
-      { name: 'geriebener Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['geriebener', 'gruy', 'aop'] }
+      { name: 'breite Kräuter-Nudeln', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 8.75, tags: ['breite', 'kräuter', 'nudeln'] },
+      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kürbis'] },
+      { name: 'Rohschinken', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.4, tags: ['rohschinken'] },
+      { name: 'Halbrahm', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.7, tags: ['halbrahm'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Knoblauchzehen', amount: 2.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['knoblauchzehen'] },
+      { name: 'Rosmarinzweige', amount: 2.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['rosmarinzweige'] },
+      { name: 'geriebener Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['geriebener', 'gruy', 'aop'] }
     ]
   },
   {
@@ -5916,13 +5916,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Blumenkohl', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 7.5, tags: ['blumenkohl'] },
-      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein', 'bouillon'] },
-      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Muskatnuss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.85, tags: ['muskatnuss'] },
+      { name: 'Blumenkohl', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 5.5, tags: ['blumenkohl'] },
+      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein', 'bouillon'] },
+      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['milch'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Muskatnuss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskatnuss'] },
       { name: 'Msp. Curry', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['msp', 'curry'] },
-      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['sbrinz', 'aop'] },
+      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['sbrinz', 'aop'] },
       { name: 'geriebener Sbrinz AOP', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['geriebener', 'sbrinz', 'aop'] }
     ]
   },
@@ -5937,14 +5937,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Basilikumblätter', amount: 25, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['basilikumblätter'] },
-      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['petersilie'] },
-      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['sbrinz', 'aop'] },
+      { name: 'Basilikumblätter', amount: 25, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['basilikumblätter'] },
+      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['petersilie'] },
+      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['sbrinz', 'aop'] },
       { name: 'Baumnüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['baumnüsse'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'abgeriebene Zitronenschale', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['abgeriebene', 'zitronenschale'] },
-      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['vollrahm'] },
-      { name: 'feine Bohnen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['feine', 'bohnen'] }
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'abgeriebene Zitronenschale', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['abgeriebene', 'zitronenschale'] },
+      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['vollrahm'] },
+      { name: 'feine Bohnen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['feine', 'bohnen'] }
     ]
   },
   {
@@ -5958,13 +5958,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletbrüstchen à ca. 150 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
-      { name: 'Salbeiblätter', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['salbeiblätter'] },
-      { name: 'Tranchen Rohschinken', amount: 16, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['tranchen', 'rohschinken'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Marsala', amount: 1, unit: 'dl', aisle: 'Sonstiges', chf: 0.95, tags: ['marsala'] },
+      { name: 'Pouletbrüstchen à ca. 150 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstchen'] },
+      { name: 'Salbeiblätter', amount: 8, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['salbeiblätter'] },
+      { name: 'Tranchen Rohschinken', amount: 16, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 17.3, tags: ['tranchen', 'rohschinken'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Marsala', amount: 1, unit: 'dl', aisle: 'Sonstiges', chf: 1.1, tags: ['marsala'] },
       { name: 'Bouillon', amount: 1.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bouillon'] },
-      { name: 'Saucenhalbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['saucenhalbrahm'] }
+      { name: 'Saucenhalbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['saucenhalbrahm'] }
     ]
   },
   {
@@ -5978,14 +5978,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bratcrème', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['bratcr'] },
-      { name: 'Honig', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['honig'] },
-      { name: 'Pouletschenkel', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletschenkel'] },
-      { name: 'Langkornreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['langkornreis'] },
-      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['butter'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Curry', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['curry'] },
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] }
+      { name: 'Bratcrème', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['bratcr'] },
+      { name: 'Honig', amount: 0.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['honig'] },
+      { name: 'Pouletschenkel', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletschenkel'] },
+      { name: 'Langkornreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['langkornreis'] },
+      { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['butter'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Curry', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['curry'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] }
     ]
   },
   {
@@ -5999,14 +5999,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'schwarze Linsen', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['schwarze', 'linsen'] },
-      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Gemüse', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['gemüse'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Chicoréeblätter', amount: 14, unit: 'Stk.', aisle: 'Sonstiges', chf: 19.05, tags: ['chicor', 'eblätter'] },
-      { name: 'Kräuteressig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['kräuteressig'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Joghurt nature', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['joghurt', 'nature'] }
+      { name: 'schwarze Linsen', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['schwarze', 'linsen'] },
+      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Gemüse', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['gemüse'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Chicoréeblätter', amount: 14, unit: 'Stk.', aisle: 'Sonstiges', chf: 30.8, tags: ['chicor', 'eblätter'] },
+      { name: 'Kräuteressig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['kräuteressig'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] },
+      { name: 'Joghurt nature', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['joghurt', 'nature'] }
     ]
   },
   {
@@ -6020,14 +6020,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'helle Sultaninen', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['helle', 'sultaninen'] },
-      { name: 'Rotwein oder roter Traubensaft', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['rotwein', 'roter', 'traubensaft'] },
-      { name: 'Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['balsamico', 'essig'] },
-      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['rapsöl'] },
-      { name: 'kleiner Cicorino rosso', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'cicorino', 'rosso'] },
-      { name: '150 g Rotkraut', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['rotkraut'] },
-      { name: 'kleine Rande', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['rande'] },
-      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebel'] }
+      { name: 'helle Sultaninen', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1, tags: ['helle', 'sultaninen'] },
+      { name: 'Rotwein oder roter Traubensaft', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['rotwein', 'roter', 'traubensaft'] },
+      { name: 'Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['balsamico', 'essig'] },
+      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
+      { name: 'kleiner Cicorino rosso', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['kleiner', 'cicorino', 'rosso'] },
+      { name: '150 g Rotkraut', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1, tags: ['rotkraut'] },
+      { name: 'kleine Rande', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['rande'] },
+      { name: 'rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['rote', 'zwiebel'] }
     ]
   },
   {
@@ -6041,14 +6041,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Frühkartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['frühkartoffeln'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Auberginen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.0, tags: ['auberginen'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Zucchini', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['zucchini'] },
-      { name: 'rote und gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rote', 'gelbe', 'peperoni'] },
-      { name: 'Fleischtomaten', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['fleischtomaten'] },
-      { name: 'Knoblauchzehen', amount: 2.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['knoblauchzehen'] }
+      { name: 'Frühkartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['frühkartoffeln'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Auberginen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['auberginen'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Zucchini', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['zucchini'] },
+      { name: 'rote und gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['rote', 'gelbe', 'peperoni'] },
+      { name: 'Fleischtomaten', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['fleischtomaten'] },
+      { name: 'Knoblauchzehen', amount: 2.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['knoblauchzehen'] }
     ]
   },
   {
@@ -6062,14 +6062,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grüne Spargeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 10.8, tags: ['grüne', 'spargeln'] },
-      { name: 'Butter zum Verfeinern', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['butter', 'verfeinern'] },
-      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Bundzwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['bundzwiebeln'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'kandierter Ingwer', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.05, tags: ['kandierter', 'ingwer'] },
-      { name: 'Dörraprikosen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['dörraprikosen'] }
+      { name: 'grüne Spargeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 8.1, tags: ['grüne', 'spargeln'] },
+      { name: 'Butter zum Verfeinern', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'verfeinern'] },
+      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstchen'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Bundzwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'kandierter Ingwer', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['kandierter', 'ingwer'] },
+      { name: 'Dörraprikosen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 7.6, tags: ['dörraprikosen'] }
     ]
   },
   {
@@ -6083,14 +6083,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Roastbeef', amount: 1.1, unit: 'kg', aisle: 'Sonstiges', chf: 17.6, tags: ['roastbeef'] },
-      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['senf'] },
-      { name: 'Orange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['orange'] },
-      { name: 'Grand Marnier oder Orangensaft', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['grand', 'marnier', 'orangensaft'] },
-      { name: 'Anis', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['anis'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'festkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Lauch', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['lauch'] }
+      { name: 'Roastbeef', amount: 1.1, unit: 'kg', aisle: 'Sonstiges', chf: 46.2, tags: ['roastbeef'] },
+      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['senf'] },
+      { name: 'Orange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.95, tags: ['orange'] },
+      { name: 'Grand Marnier oder Orangensaft', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['grand', 'marnier', 'orangensaft'] },
+      { name: 'Anis', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['anis'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'festkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Lauch', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] }
     ]
   },
   {
@@ -6104,13 +6104,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schnittmangold', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['schnittmangold'] },
-      { name: 'Fertig-Knöpfli', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['fertig', 'knöpfli'] },
-      { name: 'gekochtes Siedfleisch', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['gekochtes', 'siedfleisch'] },
-      { name: 'Zweiglein Liebstöckel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['zweiglein', 'liebstöckel'] },
-      { name: 'Saucen-Halbrahm', amount: 1.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['saucen', 'halbrahm'] },
-      { name: 'frisch geriebener Emmentaler AOP', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['geriebener', 'emmentaler', 'aop'] },
-      { name: 'evtl. wenig Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['evtl', 'wenig', 'gemüsebouillon'] }
+      { name: 'Schnittmangold', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 1.65, tags: ['schnittmangold'] },
+      { name: 'Fertig-Knöpfli', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 3.75, tags: ['fertig', 'knöpfli'] },
+      { name: 'gekochtes Siedfleisch', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['gekochtes', 'siedfleisch'] },
+      { name: 'Zweiglein Liebstöckel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['zweiglein', 'liebstöckel'] },
+      { name: 'Saucen-Halbrahm', amount: 1.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['saucen', 'halbrahm'] },
+      { name: 'frisch geriebener Emmentaler AOP', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.9, tags: ['geriebener', 'emmentaler', 'aop'] },
+      { name: 'evtl. wenig Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['evtl', 'wenig', 'gemüsebouillon'] }
     ]
   },
   {
@@ -6124,14 +6124,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Nuss-Stängeli', amount: 125, unit: 'g', aisle: 'Sonstiges', chf: 2.75, tags: ['nuss', 'stängeli'] },
-      { name: 'Mehl', amount: 125, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['mehl'] },
-      { name: 'kalte Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['kalte', 'butter'] },
-      { name: '0,5 dl kaltes Wasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['kaltes', 'wasser'] },
-      { name: 'Quitten', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['quitten'] },
-      { name: 'Äpfel', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['äpfel'] },
-      { name: 'Zucker', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['zucker'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] }
+      { name: 'Nuss-Stängeli', amount: 125, unit: 'g', aisle: 'Sonstiges', chf: 1.25, tags: ['nuss', 'stängeli'] },
+      { name: 'Mehl', amount: 125, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
+      { name: 'kalte Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['kalte', 'butter'] },
+      { name: '0,5 dl kaltes Wasser', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.1, tags: ['kaltes', 'wasser'] },
+      { name: 'Quitten', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['quitten'] },
+      { name: 'Äpfel', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['äpfel'] },
+      { name: 'Zucker', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] }
     ]
   },
   {
@@ -6145,14 +6145,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['butter'] },
-      { name: 'Couscous-Griess', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['couscous', 'griess'] },
-      { name: 'gemischte Kräuter', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['gemischte', 'kräuter'] },
-      { name: 'Joghurt nature', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['joghurt', 'nature'] },
-      { name: 'grobkörniger Senf', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['grobkörniger', 'senf'] },
-      { name: 'Kalbfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 18.4, tags: ['kalbfleisch'] },
-      { name: 'Petersilienblättchen', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['petersilienblättchen'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] }
+      { name: 'Butter', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['butter'] },
+      { name: 'Couscous-Griess', amount: 300, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.25, tags: ['couscous', 'griess'] },
+      { name: 'gemischte Kräuter', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['gemischte', 'kräuter'] },
+      { name: 'Joghurt nature', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['joghurt', 'nature'] },
+      { name: 'grobkörniger Senf', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['grobkörniger', 'senf'] },
+      { name: 'Kalbfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 20.8, tags: ['kalbfleisch'] },
+      { name: 'Petersilienblättchen', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['petersilienblättchen'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] }
     ]
   },
   {
@@ -6166,12 +6166,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Nektarinen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['nektarinen'] },
-      { name: 'Kreuzkümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['kreuzkümmel'] },
-      { name: 'roter Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['roter', 'peperoncino'] },
-      { name: 'kleine rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['rote', 'zwiebel'] },
-      { name: 'weisser Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weisser', 'balsamico', 'essig'] },
-      { name: 'Rapsöl', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['rapsöl'] }
+      { name: 'Nektarinen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['nektarinen'] },
+      { name: 'Kreuzkümmel', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['kreuzkümmel'] },
+      { name: 'roter Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['roter', 'peperoncino'] },
+      { name: 'kleine rote Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['rote', 'zwiebel'] },
+      { name: 'weisser Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weisser', 'balsamico', 'essig'] },
+      { name: 'Rapsöl', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['rapsöl'] }
     ]
   },
   {
@@ -6185,14 +6185,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Weissweinessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['weissweinessig'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] },
-      { name: 'Basilikumblätter', amount: 3.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 5.35, tags: ['basilikumblätter'] },
-      { name: 'Kürbis', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kürbis'] },
-      { name: 'rote Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'peperoni'] },
-      { name: 'Bratcrème zum Rührbraten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['bratcr', 'rührbraten'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Curry', amount: 1, unit: 'Prise', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['curry'] }
+      { name: 'Weissweinessig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['weissweinessig'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] },
+      { name: 'Basilikumblätter', amount: 3.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['basilikumblätter'] },
+      { name: 'Kürbis', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['kürbis'] },
+      { name: 'rote Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'peperoni'] },
+      { name: 'Bratcrème zum Rührbraten', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.65, tags: ['bratcr', 'rührbraten'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Curry', amount: 1, unit: 'Prise', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['curry'] }
     ]
   },
   {
@@ -6206,14 +6206,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Buttermilch', amount: 0.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['buttermilch'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['apfelessig'] },
-      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['rapsöl'] },
-      { name: 'milder Curry', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['milder', 'curry'] },
-      { name: 'Schnittlauch', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['schnittlauch'] },
-      { name: 'Hörnli', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['hörnli'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] }
+      { name: 'Buttermilch', amount: 0.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['buttermilch'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelessig'] },
+      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
+      { name: 'milder Curry', amount: 0.5, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['milder', 'curry'] },
+      { name: 'Schnittlauch', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['schnittlauch'] },
+      { name: 'Hörnli', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['hörnli'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] }
     ]
   },
   {
@@ -6227,14 +6227,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
-      { name: 'Bundzwiebeln mit Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['bundzwiebeln', 'grün'] },
-      { name: 'Naturreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['naturreis'] },
-      { name: 'Geflügelbouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['geflügelbouillon'] },
-      { name: 'Currypulver', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['currypulver'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Sojabohnensprossen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['sojabohnensprossen'] },
-      { name: 'Sojasauce', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sojasauce'] }
+      { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['butter'] },
+      { name: 'Bundzwiebeln mit Grün', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln', 'grün'] },
+      { name: 'Naturreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['naturreis'] },
+      { name: 'Geflügelbouillon', amount: 7, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['geflügelbouillon'] },
+      { name: 'Currypulver', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['currypulver'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Sojabohnensprossen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['sojabohnensprossen'] },
+      { name: 'Sojasauce', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sojasauce'] }
     ]
   },
   {
@@ -6248,14 +6248,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] },
-      { name: 'Puy-Linsen', amount: 75, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['puy', 'linsen'] },
-      { name: 'Schweizer Salatkäse*', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['schweizer', 'salatkäse'] },
-      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Apfelessig', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['apfelessig'] },
-      { name: 'Apfelsaft', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['apfelsaft'] },
-      { name: 'Rapsöl', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.75, tags: ['rapsöl'] }
+      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] },
+      { name: 'Puy-Linsen', amount: 75, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['puy', 'linsen'] },
+      { name: 'Schweizer Salatkäse*', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['schweizer', 'salatkäse'] },
+      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Apfelessig', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['apfelessig'] },
+      { name: 'Apfelsaft', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelsaft'] },
+      { name: 'Rapsöl', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['rapsöl'] }
     ]
   },
   {
@@ -6269,14 +6269,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kalbsgeschnetzeltes', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 23.0, tags: ['kalbsgeschnetzeltes'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'gemischte Peperoni', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 11.0, tags: ['gemischte', 'peperoni'] },
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
+      { name: 'Kalbsgeschnetzeltes', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 26, tags: ['kalbsgeschnetzeltes'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'gemischte Peperoni', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 6.5, tags: ['gemischte', 'peperoni'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
       { name: 'Bouillon', amount: 1.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bouillon'] },
-      { name: 'Doppelrahmfrischkäse mit Kräutern', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['doppelrahmfrischkäse', 'kräutern'] },
-      { name: 'abgezupfte Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['abgezupfte', 'thymianblättchen'] }
+      { name: 'Doppelrahmfrischkäse mit Kräutern', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['doppelrahmfrischkäse', 'kräutern'] },
+      { name: 'abgezupfte Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['abgezupfte', 'thymianblättchen'] }
     ]
   },
   {
@@ -6290,14 +6290,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'helles Brot', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['helles', 'brot'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
+      { name: 'helles Brot', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['helles', 'brot'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
       { name: 'gemahlene Haselnüsse', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 2.2, tags: ['gemahlene', 'haselnüsse'] },
-      { name: 'Ei, verquirlt', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['verquirlt'] }
+      { name: 'Ei, verquirlt', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['verquirlt'] }
     ]
   },
   {
@@ -6311,13 +6311,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
-      { name: 'Salatgurke', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['salatgurke'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['knoblauchzehe'] },
-      { name: 'Joghurt nature', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['joghurt', 'nature'] },
-      { name: '0,5 dl Gemüsebouillon, kalt', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon', 'kalt'] },
-      { name: 'Oregano', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['oregano'] }
+      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['gelbe', 'peperoni'] },
+      { name: 'Salatgurke', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.85, tags: ['salatgurke'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knoblauchzehe'] },
+      { name: 'Joghurt nature', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['joghurt', 'nature'] },
+      { name: '0,5 dl Gemüsebouillon, kalt', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon', 'kalt'] },
+      { name: 'Oregano', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['oregano'] }
     ]
   },
   {
@@ -6331,14 +6331,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletbrüstchen', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.0, tags: ['pouletbrüstchen'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Schweizer Salatkäse*', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['schweizer', 'salatkäse'] },
-      { name: 'Handvoll Rucola', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['handvoll', 'rucola'] },
-      { name: 'Blumenkohl', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['blumenkohl'] },
-      { name: 'festkochende Kartoffeln', amount: 4.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.0, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Apfelessig', amount: 2.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['apfelessig'] }
+      { name: 'Pouletbrüstchen', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.75, tags: ['pouletbrüstchen'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Schweizer Salatkäse*', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['schweizer', 'salatkäse'] },
+      { name: 'Handvoll Rucola', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['handvoll', 'rucola'] },
+      { name: 'Blumenkohl', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['blumenkohl'] },
+      { name: 'festkochende Kartoffeln', amount: 4.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Apfelessig', amount: 2.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['apfelessig'] }
     ]
   },
   {
@@ -6352,12 +6352,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Tomaten', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 8.5, tags: ['tomaten'] },
-      { name: 'Gemüsebouillon', amount: 1.2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Joghurt nature', amount: 450, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['joghurt', 'nature'] },
-      { name: 'Basilikum', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.55, tags: ['basilikum'] },
-      { name: 'Basilikum zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.55, tags: ['basilikum', 'garnieren'] }
+      { name: 'Tomaten', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 5.5, tags: ['tomaten'] },
+      { name: 'Gemüsebouillon', amount: 1.2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['gemüsebouillon'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Joghurt nature', amount: 450, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['joghurt', 'nature'] },
+      { name: 'Basilikum', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['basilikum'] },
+      { name: 'Basilikum zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['basilikum', 'garnieren'] }
     ]
   },
   {
@@ -6371,14 +6371,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Apfelsaft', amount: 1.5, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['apfelsaft'] },
-      { name: 'Zucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['zucker'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Zimtstängel', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['zimtstängel'] },
-      { name: 'Äpfel', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['äpfel'] },
-      { name: 'Cervelats', amount: 3.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 4.75, tags: ['cervelats'] },
+      { name: 'Apfelsaft', amount: 1.5, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['apfelsaft'] },
+      { name: 'Zucker', amount: 1.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Zimtstängel', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['zimtstängel'] },
+      { name: 'Äpfel', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 8, tags: ['äpfel'] },
+      { name: 'Cervelats', amount: 3.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 7.7, tags: ['cervelats'] },
       { name: 'Dinkelvollkornmehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['dinkelvollkornmehl'] },
-      { name: 'Mehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] }
+      { name: 'Mehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['mehl'] }
     ]
   },
   {
@@ -6392,14 +6392,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Mehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
-      { name: 'Butterstücke', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['butterstücke'] },
-      { name: 'geriebener Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['geriebener', 'sbrinz', 'aop'] },
-      { name: 'Rahmquark', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['rahmquark'] },
-      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eigelb'] },
-      { name: 'Kümmel', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['kümmel'] },
-      { name: 'Fleisch- oder Gemüsebouillon', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fleisch', 'gemüsebouillon'] },
-      { name: 'Weisswein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['weisswein'] }
+      { name: 'Mehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
+      { name: 'Butterstücke', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['butterstücke'] },
+      { name: 'geriebener Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['geriebener', 'sbrinz', 'aop'] },
+      { name: 'Rahmquark', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahmquark'] },
+      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eigelb'] },
+      { name: 'Kümmel', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['kümmel'] },
+      { name: 'Fleisch- oder Gemüsebouillon', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['fleisch', 'gemüsebouillon'] },
+      { name: 'Weisswein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['weisswein'] }
     ]
   },
   {
@@ -6413,14 +6413,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'feine Haferflocken', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['feine', 'haferflocken'] },
-      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
-      { name: 'Mehl', amount: 260, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['mehl'] },
-      { name: 'Crème fraîche', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['fra', 'che'] },
-      { name: 'Ketchup', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['ketchup'] },
-      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['senf'] },
-      { name: 'Sambal Oelek', amount: 4, unit: 'TL', aisle: 'Sonstiges', chf: 1.4, tags: ['sambal', 'oelek'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] }
+      { name: 'feine Haferflocken', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['feine', 'haferflocken'] },
+      { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['milch'] },
+      { name: 'Mehl', amount: 260, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['mehl'] },
+      { name: 'Crème fraîche', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['fra', 'che'] },
+      { name: 'Ketchup', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.8, tags: ['ketchup'] },
+      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['senf'] },
+      { name: 'Sambal Oelek', amount: 4, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['sambal', 'oelek'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] }
     ]
   },
   {
@@ -6434,11 +6434,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Milchwasser', amount: 1, unit: 'l', aisle: 'Milchprodukte & Eier', chf: 1.25, tags: ['milchwasser'] },
-      { name: 'Bramata-Mais', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['bramata', 'mais'] },
-      { name: 'milder Tilsiter', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['milder', 'tilsiter'] },
-      { name: 'Sauerampfer', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 2.25, tags: ['sauerampfer'] },
-      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'tropfen', 'zitronensaft'] }
+      { name: 'Milchwasser', amount: 1, unit: 'l', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milchwasser'] },
+      { name: 'Bramata-Mais', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 2.1, tags: ['bramata', 'mais'] },
+      { name: 'milder Tilsiter', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['milder', 'tilsiter'] },
+      { name: 'Sauerampfer', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 1.8, tags: ['sauerampfer'] },
+      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['einige', 'tropfen', 'zitronensaft'] }
     ]
   },
   {
@@ -6452,14 +6452,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 2.1, tags: ['öl'] },
-      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['essig'] },
-      { name: 'Bouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['bouillon'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Zucker', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['zucker'] },
-      { name: 'Rucola', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.0, tags: ['rucola'] },
-      { name: 'Kürbis', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kürbis'] },
-      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dünsten'] }
+      { name: 'Öl', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['öl'] },
+      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['essig'] },
+      { name: 'Bouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Zucker', amount: 0.5, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Rucola', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['rucola'] },
+      { name: 'Kürbis', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kürbis'] },
+      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dünsten'] }
     ]
   },
   {
@@ -6473,12 +6473,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Wirz oder Federkohl', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.6, tags: ['wirz', 'federkohl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'kräftige Bouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['kräftige', 'bouillon'] },
-      { name: 'Maisgriess', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['maisgriess'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] },
-      { name: 'Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['gruy', 'aop'] }
+      { name: 'Wirz oder Federkohl', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['wirz', 'federkohl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'kräftige Bouillon', amount: 6, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['kräftige', 'bouillon'] },
+      { name: 'Maisgriess', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['maisgriess'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['gruy', 'aop'] }
     ]
   },
   {
@@ -6492,14 +6492,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.0, tags: ['grüne', 'spargeln'] },
-      { name: 'Frühkartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['frühkartoffeln'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
+      { name: 'grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.75, tags: ['grüne', 'spargeln'] },
+      { name: 'Frühkartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['frühkartoffeln'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
       { name: 'Kapern', amount: 2.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.9, tags: ['kapern'] },
-      { name: 'rote Peperoncini', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['rote', 'peperoncini'] },
-      { name: 'kalter Braten oder Schinken', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.5, tags: ['kalter', 'braten', 'schinken'] },
-      { name: 'Apfelessig', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['apfelessig'] },
-      { name: 'Rapsöl', amount: 3.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['rapsöl'] }
+      { name: 'rote Peperoncini', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.65, tags: ['rote', 'peperoncini'] },
+      { name: 'kalter Braten oder Schinken', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.2, tags: ['kalter', 'braten', 'schinken'] },
+      { name: 'Apfelessig', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['apfelessig'] },
+      { name: 'Rapsöl', amount: 3.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['rapsöl'] }
     ]
   },
   {
@@ -6513,14 +6513,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'mehligkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['mehligkochende', 'kartoffeln'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: '200 g Mehl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['mehl'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Bohnen', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 7.2, tags: ['bohnen'] },
+      { name: 'mehligkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['mehligkochende', 'kartoffeln'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: '200 g Mehl', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Bohnen', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['bohnen'] },
       { name: 'einige Zweige Bohnenkraut', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'zweige', 'bohnenkraut'] },
-      { name: 'je 1 gelbe und grüne Zucchini', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['gelbe', 'grüne', 'zucchini'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] }
+      { name: 'je 1 gelbe und grüne Zucchini', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['gelbe', 'grüne', 'zucchini'] },
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] }
     ]
   },
   {
@@ -6534,14 +6534,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Bratcrème oder Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratcr', 'bratbutter'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Champignons', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 7.8, tags: ['champignons'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Weisswein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['weisswein'] },
-      { name: 'Bouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['bouillon'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] }
+      { name: 'Bratcrème oder Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratcr', 'bratbutter'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Champignons', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 8.7, tags: ['champignons'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Weisswein', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein'] },
+      { name: 'Bouillon', amount: 5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1, tags: ['bouillon'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zitronensaft'] }
     ]
   },
   {
@@ -6555,14 +6555,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'kleine Zwiebeln', amount: 4.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['zwiebeln'] },
-      { name: 'Butter zum Andämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'andämpfen'] },
-      { name: 'Rohessspecktranchen', amount: 5, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 12.3, tags: ['rohessspecktranchen'] },
-      { name: 'Schalotten- oder Kräuteressig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten', 'kräuteressig'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] },
+      { name: 'kleine Zwiebeln', amount: 4.5, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['zwiebeln'] },
+      { name: 'Butter zum Andämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'andämpfen'] },
+      { name: 'Rohessspecktranchen', amount: 5, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['rohessspecktranchen'] },
+      { name: 'Schalotten- oder Kräuteressig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['schalotten', 'kräuteressig'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] },
       { name: 'Haselnüsse', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['haselnüsse'] },
-      { name: 'Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymianblättchen'] },
-      { name: 'Thymian zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['thymian', 'garnieren'] }
+      { name: 'Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['thymianblättchen'] },
+      { name: 'Thymian zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['thymian', 'garnieren'] }
     ]
   },
   {
@@ -6576,14 +6576,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dünsten'] },
-      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['risottoreis'] },
-      { name: 'Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['apfelwein'] },
-      { name: '9 dl Bouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'Birnendicksaft oder Honig', amount: 1.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['birnendicksaft', 'honig'] },
-      { name: 'geriebener Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['geriebener', 'gruy', 'aop'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter zum Dünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dünsten'] },
+      { name: 'Risottoreis', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['risottoreis'] },
+      { name: 'Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['apfelwein'] },
+      { name: '9 dl Bouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bouillon'] },
+      { name: 'Birnendicksaft oder Honig', amount: 1.5, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['birnendicksaft', 'honig'] },
+      { name: 'geriebener Gruyère AOP', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['geriebener', 'gruy', 'aop'] }
     ]
   },
   {
@@ -6597,14 +6597,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kräuteressig', amount: 2.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kräuteressig'] },
-      { name: 'Rapsöl', amount: 3.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['rapsöl'] },
-      { name: 'Mayonnaise', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['mayonnaise'] },
-      { name: 'je 1 EL Sesam', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sesam'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Eier', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['eier'] },
-      { name: 'Handvoll Salat', amount: 5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 6.8, tags: ['handvoll', 'salat'] },
-      { name: 'einige essbare Blüten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'essbare', 'blüten'] }
+      { name: 'Kräuteressig', amount: 2.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['kräuteressig'] },
+      { name: 'Rapsöl', amount: 3.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['rapsöl'] },
+      { name: 'Mayonnaise', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.2, tags: ['mayonnaise'] },
+      { name: 'je 1 EL Sesam', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['sesam'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] },
+      { name: 'Eier', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.5, tags: ['eier'] },
+      { name: 'Handvoll Salat', amount: 5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 11, tags: ['handvoll', 'salat'] },
+      { name: 'einige essbare Blüten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['einige', 'essbare', 'blüten'] }
     ]
   },
   {
@@ -6618,14 +6618,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kohlrabi', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kohlrabi'] },
-      { name: 'Rüebli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['rüebli'] },
-      { name: 'bunter Krautstiel', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 12.8, tags: ['bunter', 'krautstiel'] },
-      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauch'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Fischfilets mit Haut', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['fischfilets', 'haut'] },
-      { name: 'Mehl zum Bestäuben', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['mehl', 'bestäuben'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] }
+      { name: 'Kohlrabi', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kohlrabi'] },
+      { name: 'Rüebli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rüebli'] },
+      { name: 'bunter Krautstiel', amount: 800, unit: 'g', aisle: 'Sonstiges', chf: 4.4, tags: ['bunter', 'krautstiel'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauch'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Fischfilets mit Haut', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['fischfilets', 'haut'] },
+      { name: 'Mehl zum Bestäuben', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl', 'bestäuben'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] }
     ]
   },
   {
@@ -6639,14 +6639,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'rechteckig ausgewallter Kuchen- oder Blätterteig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['rechteckig', 'ausgewallter', 'kuchen'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] },
-      { name: 'Majoran', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['majoran'] },
-      { name: 'Geissfrischkäse oder anderer Frischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['geissfrischkäse', 'anderer', 'frischkäse'] },
-      { name: 'Rahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['rahm'] }
+      { name: 'rechteckig ausgewallter Kuchen- oder Blätterteig', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['rechteckig', 'ausgewallter', 'kuchen'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
+      { name: 'Majoran', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['majoran'] },
+      { name: 'Geissfrischkäse oder anderer Frischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['geissfrischkäse', 'anderer', 'frischkäse'] },
+      { name: 'Rahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['rahm'] }
     ]
   },
   {
@@ -6660,14 +6660,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Joghurt nature', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['joghurt', 'nature'] },
-      { name: 'Gemüsebouillon', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['gemüsebouillon'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] },
-      { name: 'milder Curry', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['milder', 'curry'] },
-      { name: 'Ingwerwurzel', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['ingwerwurzel'] },
-      { name: 'Honig', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['honig'] },
-      { name: 'Schnittlauch', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['schnittlauch'] }
+      { name: 'Joghurt nature', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['joghurt', 'nature'] },
+      { name: 'Gemüsebouillon', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] },
+      { name: 'milder Curry', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['milder', 'curry'] },
+      { name: 'Ingwerwurzel', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['ingwerwurzel'] },
+      { name: 'Honig', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['honig'] },
+      { name: 'Schnittlauch', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['schnittlauch'] }
     ]
   },
   {
@@ -6681,14 +6681,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'kleine Sellerieknolle', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['sellerieknolle'] },
-      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'kleiner Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'lauchstängel'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Gewürznelken', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['gewürznelken'] },
-      { name: 'schwarze Pfefferkörner', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['schwarze', 'pfefferkörner'] },
-      { name: 'Peterli', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 2.25, tags: ['peterli'] },
-      { name: 'Halbrahm', amount: 1.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['halbrahm'] }
+      { name: 'kleine Sellerieknolle', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['sellerieknolle'] },
+      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'kleiner Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['kleiner', 'lauchstängel'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Gewürznelken', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['gewürznelken'] },
+      { name: 'schwarze Pfefferkörner', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.2, tags: ['schwarze', 'pfefferkörner'] },
+      { name: 'Peterli', amount: 1, unit: 'Bund', aisle: 'Sonstiges', chf: 1.8, tags: ['peterli'] },
+      { name: 'Halbrahm', amount: 1.8, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['halbrahm'] }
     ]
   },
   {
@@ -6702,14 +6702,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'kleiner Fenchel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'fenchel'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Fenchelsamen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['fenchelsamen'] },
-      { name: 'Pastis', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['pastis'] },
-      { name: 'Gehacktes "Dreierlei"', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.2, tags: ['gehacktes', 'dreierlei'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'kleiner Fenchel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['kleiner', 'fenchel'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Fenchelsamen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['fenchelsamen'] },
+      { name: 'Pastis', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['pastis'] },
+      { name: 'Gehacktes "Dreierlei"', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 10.4, tags: ['gehacktes', 'dreierlei'] },
       { name: 'altbackenes Brot', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.4, tags: ['altbackenes', 'brot'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] }
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] }
     ]
   },
   {
@@ -6723,14 +6723,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
-      { name: 'Raclettekäse', amount: 4, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 8.5, tags: ['raclettekäse'] },
-      { name: 'Speck', amount: 8, unit: 'Scheiben', aisle: 'Fleisch & Fisch', chf: 19.7, tags: ['speck'] },
-      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Cornflakes', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 1.9, tags: ['cornflakes'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Rahm', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['rahm'] },
-      { name: 'Msp. mildes Paprikapulver', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['msp', 'mildes', 'paprikapulver'] }
+      { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['pouletbrüstchen'] },
+      { name: 'Raclettekäse', amount: 4, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['raclettekäse'] },
+      { name: 'Speck', amount: 8, unit: 'Scheiben', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['speck'] },
+      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['mehl'] },
+      { name: 'Cornflakes', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 1.2, tags: ['cornflakes'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Rahm', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['rahm'] },
+      { name: 'Msp. mildes Paprikapulver', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['msp', 'mildes', 'paprikapulver'] }
     ]
   },
   {
@@ -6744,14 +6744,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'weisser Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weisser', 'balsamico', 'essig'] },
-      { name: 'Rapsöl', amount: 2.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['rapsöl'] },
-      { name: 'fein gehackte glattblättrige Petersilie', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['gehackte', 'glattblättrige', 'petersilie'] },
-      { name: 'Zucchini', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['zucchini'] },
-      { name: 'Schweizer Salatkäse*', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['schweizer', 'salatkäse'] },
-      { name: 'glattblättrige Petersilie zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['glattblättrige', 'petersilie', 'garnieren'] },
-      { name: 'Parisettescheiben', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.3, tags: ['parisettescheiben'] }
+      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'weisser Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weisser', 'balsamico', 'essig'] },
+      { name: 'Rapsöl', amount: 2.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['rapsöl'] },
+      { name: 'fein gehackte glattblättrige Petersilie', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['gehackte', 'glattblättrige', 'petersilie'] },
+      { name: 'Zucchini', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['zucchini'] },
+      { name: 'Schweizer Salatkäse*', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['schweizer', 'salatkäse'] },
+      { name: 'glattblättrige Petersilie zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['glattblättrige', 'petersilie', 'garnieren'] },
+      { name: 'Parisettescheiben', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['parisettescheiben'] }
     ]
   },
   {
@@ -6765,14 +6765,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'fein gewürfelter Stangensellerie', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['gewürfelter', 'stangensellerie'] },
-      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel'] },
-      { name: 'gehackter Rosmarin oder 1/2 EL gehackter Estragon', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['gehackter', 'rosmarin', 'estragon'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Pouletbrüstchen', amount: 350, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.8, tags: ['pouletbrüstchen'] },
-      { name: 'gehackte Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['gehackte', 'petersilie'] },
-      { name: 'Fleischtomaten', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['fleischtomaten'] }
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'fein gewürfelter Stangensellerie', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['gewürfelter', 'stangensellerie'] },
+      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel'] },
+      { name: 'gehackter Rosmarin oder 1/2 EL gehackter Estragon', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['gehackter', 'rosmarin', 'estragon'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Pouletbrüstchen', amount: 350, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.7, tags: ['pouletbrüstchen'] },
+      { name: 'gehackte Petersilie', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['gehackte', 'petersilie'] },
+      { name: 'Fleischtomaten', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['fleischtomaten'] }
     ]
   },
   {
@@ -6786,14 +6786,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Salatgurken', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['salatgurken'] },
-      { name: 'Räucherforelle', amount: 250, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.75, tags: ['räucherforelle'] },
+      { name: 'Salatgurken', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['salatgurken'] },
+      { name: 'Räucherforelle', amount: 250, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['räucherforelle'] },
       { name: 'Kapern', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['kapern'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
       { name: 'Rucola', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['rucola'] },
-      { name: 'Crème fraîche', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['fra', 'che'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Schweizer Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['schweizer', 'mozzarella'] }
+      { name: 'Crème fraîche', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['fra', 'che'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Schweizer Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.05, tags: ['schweizer', 'mozzarella'] }
     ]
   },
   {
@@ -6807,14 +6807,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Magronen', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['magronen'] },
-      { name: '6 dl Milch', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
-      { name: 'Gemüsebouillongranulat', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['gemüsebouillongranulat'] },
-      { name: 'Briefchen Safran oder einige Safranfäden', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['briefchen', 'safran', 'einige'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'festkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Rüebli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['rüebli'] },
-      { name: 'Schweizer Mascarpone', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['schweizer', 'mascarpone'] }
+      { name: 'Magronen', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 0.75, tags: ['magronen'] },
+      { name: '6 dl Milch', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Gemüsebouillongranulat', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['gemüsebouillongranulat'] },
+      { name: 'Briefchen Safran oder einige Safranfäden', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 5.6, tags: ['briefchen', 'safran', 'einige'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'festkochende Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Rüebli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rüebli'] },
+      { name: 'Schweizer Mascarpone', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['schweizer', 'mascarpone'] }
     ]
   },
   {
@@ -6828,14 +6828,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'mittelgrosse festkochende Kartoffeln', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['mittelgrosse', 'festkochende', 'kartoffeln'] },
-      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['senf'] },
-      { name: 'Tilsiter Grün', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 2.4, tags: ['tilsiter', 'grün'] },
-      { name: 'Schinken', amount: 120, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.6, tags: ['schinken'] },
-      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['bundzwiebel'] },
-      { name: 'Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['petersilie'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] }
+      { name: 'mittelgrosse festkochende Kartoffeln', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['mittelgrosse', 'festkochende', 'kartoffeln'] },
+      { name: 'Senf', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['senf'] },
+      { name: 'Tilsiter Grün', amount: 150, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['tilsiter', 'grün'] },
+      { name: 'Schinken', amount: 120, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.35, tags: ['schinken'] },
+      { name: 'Bundzwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['bundzwiebel'] },
+      { name: 'Petersilie', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['petersilie'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'Paprika', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika'] }
     ]
   },
   {
@@ -6849,12 +6849,12 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'rote Zwiebeln', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rote', 'zwiebeln'] },
-      { name: 'Birnen', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['birnen'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Teigwarenreste', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['teigwarenreste'] },
-      { name: 'Rahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['rahm'] },
-      { name: 'Bergkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['bergkäse'] }
+      { name: 'rote Zwiebeln', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'zwiebeln'] },
+      { name: 'Birnen', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3, tags: ['birnen'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Teigwarenreste', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['teigwarenreste'] },
+      { name: 'Rahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['rahm'] },
+      { name: 'Bergkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['bergkäse'] }
     ]
   },
   {
@@ -6868,14 +6868,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Rindsgulasch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 22.8, tags: ['rindsgulasch'] },
-      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter'] },
-      { name: 'Thymianblättchen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymianblättchen'] },
-      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeerblatt'] },
-      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['lauch'] },
-      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] }
+      { name: 'Rindsgulasch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 25.2, tags: ['rindsgulasch'] },
+      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter'] },
+      { name: 'Thymianblättchen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thymianblättchen'] },
+      { name: 'Lorbeerblatt', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['lorbeerblatt'] },
+      { name: 'Rüebli', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Lauch', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['lauch'] },
+      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['mehl'] }
     ]
   },
   {
@@ -6889,13 +6889,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['steamer'],
     ingredients: [
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Risottoreis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['risottoreis'] },
-      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein', 'bouillon'] },
-      { name: '9 dl Bouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'gedämpfte Randen', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['gedämpfte', 'randen'] },
-      { name: 'Schweizer Blauschimmelkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['schweizer', 'blauschimmelkäse'] }
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Risottoreis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['risottoreis'] },
+      { name: 'Weisswein oder Bouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein', 'bouillon'] },
+      { name: '9 dl Bouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bouillon'] },
+      { name: 'gedämpfte Randen', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['gedämpfte', 'randen'] },
+      { name: 'Schweizer Blauschimmelkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['schweizer', 'blauschimmelkäse'] }
     ]
   },
   {
@@ -6909,12 +6909,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['spinat'] },
-      { name: 'Milchwasser', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milchwasser'] },
-      { name: 'feiner weisser Mais', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['feiner', 'weisser', 'mais'] },
-      { name: 'würziger Käse', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['würziger', 'käse'] },
-      { name: 'feiner gelber Mais', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['feiner', 'gelber', 'mais'] },
-      { name: 'Blattsalat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['blattsalat'] }
+      { name: 'Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['spinat'] },
+      { name: 'Milchwasser', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['milchwasser'] },
+      { name: 'feiner weisser Mais', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['feiner', 'weisser', 'mais'] },
+      { name: 'würziger Käse', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['würziger', 'käse'] },
+      { name: 'feiner gelber Mais', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['feiner', 'gelber', 'mais'] },
+      { name: 'Blattsalat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1, tags: ['blattsalat'] }
     ]
   },
   {
@@ -6928,13 +6928,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Vollkornspaghetti', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['vollkornspaghetti'] },
-      { name: 'Lauch', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['lauch'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['mehl'] },
-      { name: 'Weisswein oder Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein', 'gemüsebouillon'] },
-      { name: '2,5 dl Gemüsebouillon, Salz', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon', 'salz'] },
-      { name: 'Hüttenkäse zum Garnieren', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['hüttenkäse', 'garnieren'] }
+      { name: 'Vollkornspaghetti', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['vollkornspaghetti'] },
+      { name: 'Lauch', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['lauch'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Weisswein oder Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['weisswein', 'gemüsebouillon'] },
+      { name: '2,5 dl Gemüsebouillon, Salz', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon', 'salz'] },
+      { name: 'Hüttenkäse zum Garnieren', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['hüttenkäse', 'garnieren'] }
     ]
   },
   {
@@ -6948,12 +6948,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.2, tags: ['spaghetti'] },
-      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] },
-      { name: 'Weissweinessig', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['weissweinessig'] },
-      { name: 'Gemüsebouillon', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.75, tags: ['gemüsebouillon'] },
-      { name: 'Rapsöl', amount: 4.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.6, tags: ['rapsöl'] }
+      { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['spaghetti'] },
+      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rüebli'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] },
+      { name: 'Weissweinessig', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['weissweinessig'] },
+      { name: 'Gemüsebouillon', amount: 5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.75, tags: ['gemüsebouillon'] },
+      { name: 'Rapsöl', amount: 4.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['rapsöl'] }
     ]
   },
   {
@@ -6967,14 +6967,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Zucchini', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 7.5, tags: ['zucchini'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] },
-      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['fra', 'che'] },
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: '1½ TL Salz', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['salz'] },
-      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'geriebener Gruyère AOP', amount: 130, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.65, tags: ['geriebener', 'gruy', 'aop'] },
-      { name: 'Paniermehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.75, tags: ['paniermehl'] }
+      { name: 'Zucchini', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.8, tags: ['zucchini'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['fra', 'che'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: '1½ TL Salz', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['salz'] },
+      { name: 'Muskat', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskat'] },
+      { name: 'geriebener Gruyère AOP', amount: 130, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.45, tags: ['geriebener', 'gruy', 'aop'] },
+      { name: 'Paniermehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['paniermehl'] }
     ]
   },
   {
@@ -6988,14 +6988,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Tomahawk oder Côte de bœuf', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['tomahawk'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kräuter', amount: 3.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['kräuter'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Bratcrème', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.9, tags: ['bratcr'] },
-      { name: 'rote und grüne Chilis', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rote', 'grüne', 'chilis'] },
-      { name: 'Bundzwiebeln', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['bundzwiebeln'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] }
+      { name: 'Tomahawk oder Côte de bœuf', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['tomahawk'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kräuter', amount: 3.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['kräuter'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronensaft'] },
+      { name: 'Bratcrème', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['bratcr'] },
+      { name: 'rote und grüne Chilis', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1, tags: ['rote', 'grüne', 'chilis'] },
+      { name: 'Bundzwiebeln', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['bundzwiebeln'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] }
     ]
   },
   {
@@ -7009,14 +7009,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['halbrahm'] },
-      { name: 'Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['ingwer'] },
-      { name: 'Zucker', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['zucker'] },
-      { name: 'Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['couscous'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'Zitronen- oder Holunderblütensirup', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['zitronen', 'holunderblütensirup'] },
-      { name: 'kandierter Ingwer', amount: 3.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kandierter', 'ingwer'] },
-      { name: 'Aprikosen', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['aprikosen'] }
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['halbrahm'] },
+      { name: 'Ingwer', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['ingwer'] },
+      { name: 'Zucker', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['zucker'] },
+      { name: 'Couscous', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.85, tags: ['couscous'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronensaft'] },
+      { name: 'Zitronen- oder Holunderblütensirup', amount: 4, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zitronen', 'holunderblütensirup'] },
+      { name: 'kandierter Ingwer', amount: 3.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['kandierter', 'ingwer'] },
+      { name: 'Aprikosen', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 2.5, tags: ['aprikosen'] }
     ]
   },
   {
@@ -7030,14 +7030,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Topinambur oder festkochende Kartoffeln', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['topinambur', 'festkochende', 'kartoffeln'] },
-      { name: 'Hokkaido', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 4.0, tags: ['hokkaido'] },
-      { name: 'gemischtes Gemüse', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['gemischtes', 'gemüse'] },
-      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
-      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
-      { name: 'Tomatensauce', amount: 7, unit: 'dl', aisle: 'Gemüse & Obst', chf: 3.55, tags: ['tomatensauce'] }
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Topinambur oder festkochende Kartoffeln', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['topinambur', 'festkochende', 'kartoffeln'] },
+      { name: 'Hokkaido', amount: 250, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['hokkaido'] },
+      { name: 'gemischtes Gemüse', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['gemischtes', 'gemüse'] },
+      { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Gemüsebouillon', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['gemüsebouillon'] },
+      { name: 'Tomatensauce', amount: 7, unit: 'dl', aisle: 'Gemüse & Obst', chf: 3.85, tags: ['tomatensauce'] }
     ]
   },
   {
@@ -7051,11 +7051,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hand voll gemischter Blattsalat', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['hand', 'voll', 'gemischter'] },
-      { name: 'Tranchen Bündnerfleisch', amount: 16, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 8.85, tags: ['tranchen', 'bündnerfleisch'] },
-      { name: 'Schweizer Mozzarella-Perlen', amount: 120, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['schweizer', 'mozzarella', 'perlen'] },
-      { name: 'Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['balsamico', 'essig'] },
-      { name: 'Haselnuss- oder Rapsöl', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.9, tags: ['haselnuss', 'rapsöl'] }
+      { name: 'Hand voll gemischter Blattsalat', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['hand', 'voll', 'gemischter'] },
+      { name: 'Tranchen Bündnerfleisch', amount: 16, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 17.3, tags: ['tranchen', 'bündnerfleisch'] },
+      { name: 'Schweizer Mozzarella-Perlen', amount: 120, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['schweizer', 'mozzarella', 'perlen'] },
+      { name: 'Balsamico-Essig', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['balsamico', 'essig'] },
+      { name: 'Haselnuss- oder Rapsöl', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['haselnuss', 'rapsöl'] }
     ]
   },
   {
@@ -7069,14 +7069,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Schweizer Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['schweizer', 'mozzarella'] },
-      { name: 'Blattspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['blattspinat'] },
-      { name: 'Pouletgeschnetzeltes', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 5.6, tags: ['pouletgeschnetzeltes'] },
-      { name: 'Curry', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.6, tags: ['curry'] },
-      { name: 'Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymianblättchen'] },
-      { name: 'cm Pizzateige von je ca. 28 ø', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['pizzateige', 'von'] },
-      { name: 'Bratcrème', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['bratcr'] },
-      { name: 'kleine Tomate', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['tomate'] }
+      { name: 'Schweizer Mozzarella', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.05, tags: ['schweizer', 'mozzarella'] },
+      { name: 'Blattspinat', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['blattspinat'] },
+      { name: 'Pouletgeschnetzeltes', amount: 200, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.7, tags: ['pouletgeschnetzeltes'] },
+      { name: 'Curry', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['curry'] },
+      { name: 'Thymianblättchen', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['thymianblättchen'] },
+      { name: 'cm Pizzateige von je ca. 28 ø', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['pizzateige', 'von'] },
+      { name: 'Bratcrème', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['bratcr'] },
+      { name: 'kleine Tomate', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['tomate'] }
     ]
   },
   {
@@ -7090,14 +7090,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Blattspinat', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['blattspinat'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Muskatnuss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.85, tags: ['muskatnuss'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Forellenfilets', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 6.65, tags: ['forellenfilets'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Rahm', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['rahm'] },
-      { name: 'einige Butterflocken', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'butterflocken'] }
+      { name: 'Blattspinat', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.75, tags: ['blattspinat'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Muskatnuss', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['muskatnuss'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Forellenfilets', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 11, tags: ['forellenfilets'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zitronensaft'] },
+      { name: 'Rahm', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['rahm'] },
+      { name: 'einige Butterflocken', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['einige', 'butterflocken'] }
     ]
   },
   {
@@ -7111,14 +7111,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gourmet'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Forellenfilets', amount: 6, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 19.9, tags: ['forellenfilets'] },
-      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['einige', 'tropfen', 'zitronensaft'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Gemüsebouillon', amount: 3.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['gemüsebouillon'] },
-      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['briefchen', 'safran'] },
-      { name: '800 g festkochende Kartoffeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Weisswein oder alkoholfreier Apfelwein', amount: 1.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['weisswein', 'alkoholfreier', 'apfelwein'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] }
+      { name: 'Forellenfilets', amount: 6, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 33, tags: ['forellenfilets'] },
+      { name: 'einige Tropfen Zitronensaft', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['einige', 'tropfen', 'zitronensaft'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Gemüsebouillon', amount: 3.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['gemüsebouillon'] },
+      { name: 'Briefchen Safran', amount: 1, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 2.8, tags: ['briefchen', 'safran'] },
+      { name: '800 g festkochende Kartoffeln', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Weisswein oder alkoholfreier Apfelwein', amount: 1.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['weisswein', 'alkoholfreier', 'apfelwein'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] }
     ]
   },
   {
@@ -7132,14 +7132,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Vollkorn oder Ruchmehl', amount: 230, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['vollkorn', 'ruchmehl'] },
-      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['butter'] },
-      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['quark'] },
-      { name: 'geriebener Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['geriebener', 'gruy', 'aop'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: '1 TL Salz', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['salz'] },
-      { name: 'Speisestärke', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['speisestärke'] },
-      { name: 'Schnittmangold oder Krautstiel', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['schnittmangold', 'krautstiel'] }
+      { name: 'Vollkorn oder Ruchmehl', amount: 230, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.65, tags: ['vollkorn', 'ruchmehl'] },
+      { name: 'Butter', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter'] },
+      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['quark'] },
+      { name: 'geriebener Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['geriebener', 'gruy', 'aop'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: '1 TL Salz', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.1, tags: ['salz'] },
+      { name: 'Speisestärke', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.1, tags: ['speisestärke'] },
+      { name: 'Schnittmangold oder Krautstiel', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 2.2, tags: ['schnittmangold', 'krautstiel'] }
     ]
   },
   {
@@ -7153,14 +7153,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Langkornreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['langkornreis'] },
-      { name: 'Pouletbrüstchen', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 4.75, tags: ['pouletbrüstchen'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'blaue Trauben', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['blaue', 'trauben'] },
-      { name: 'saurer Halbrahm', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.0, tags: ['saurer', 'halbrahm'] },
-      { name: 'Obstessig oder weisser Balsamico-Essig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['obstessig', 'weisser', 'balsamico'] },
-      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limette'] },
-      { name: 'Rohzucker oder Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['rohzucker', 'zucker'] }
+      { name: 'Langkornreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['langkornreis'] },
+      { name: 'Pouletbrüstchen', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.8, tags: ['pouletbrüstchen'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'blaue Trauben', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2.8, tags: ['blaue', 'trauben'] },
+      { name: 'saurer Halbrahm', amount: 180, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['saurer', 'halbrahm'] },
+      { name: 'Obstessig oder weisser Balsamico-Essig', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['obstessig', 'weisser', 'balsamico'] },
+      { name: 'Limette', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['limette'] },
+      { name: 'Rohzucker oder Zucker', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['rohzucker', 'zucker'] }
     ]
   },
   {
@@ -7174,14 +7174,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Sellerie', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauchstängel'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'grüne oder braune Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['grüne', 'braune', 'linsen'] },
-      { name: 'Apfelwein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['apfelwein', 'alkoholfreier'] }
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Sellerie', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['sellerie'] },
+      { name: 'Lauchstängel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauchstängel'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'grüne oder braune Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['grüne', 'braune', 'linsen'] },
+      { name: 'Apfelwein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['apfelwein', 'alkoholfreier'] }
     ]
   },
   {
@@ -7195,13 +7195,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'kleinere Spaghetti-Kürbisse à je ca. 1 kg', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['kleinere', 'spaghetti', 'kürbisse'] },
-      { name: 'Öl, zum Bepinseln', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bepinseln'] },
-      { name: 'Rahmspinat', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 5.5, tags: ['rahmspinat'] },
-      { name: 'Champignons', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['champignons'] },
-      { name: 'Reibkäse oder Schweizer Salatkäse*', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['reibkäse', 'schweizer', 'salatkäse'] },
-      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['knoblauchzehen'] },
-      { name: 'Butterflocken', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butterflocken'] }
+      { name: 'kleinere Spaghetti-Kürbisse à je ca. 1 kg', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 6.4, tags: ['kleinere', 'spaghetti', 'kürbisse'] },
+      { name: 'Öl, zum Bepinseln', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['bepinseln'] },
+      { name: 'Rahmspinat', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.75, tags: ['rahmspinat'] },
+      { name: 'Champignons', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['champignons'] },
+      { name: 'Reibkäse oder Schweizer Salatkäse*', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['reibkäse', 'schweizer', 'salatkäse'] },
+      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['knoblauchzehen'] },
+      { name: 'Butterflocken', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butterflocken'] }
     ]
   },
   {
@@ -7215,14 +7215,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Pouletbrüstchen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['pouletbrüstchen'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Weisswein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weisswein', 'alkoholfreier', 'apfelwein'] },
-      { name: 'Hühnerbouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['hühnerbouillon'] },
-      { name: 'Becher Saucenhalbrahm', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['becher', 'saucenhalbrahm'] },
-      { name: 'Rosmarinzweige', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['rosmarinzweige'] },
-      { name: 'Oliven', amount: 7, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 10.7, tags: ['oliven'] }
+      { name: 'Pouletbrüstchen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 20.1, tags: ['pouletbrüstchen'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Weisswein oder alkoholfreier Apfelwein', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weisswein', 'alkoholfreier', 'apfelwein'] },
+      { name: 'Hühnerbouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['hühnerbouillon'] },
+      { name: 'Becher Saucenhalbrahm', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['becher', 'saucenhalbrahm'] },
+      { name: 'Rosmarinzweige', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['rosmarinzweige'] },
+      { name: 'Oliven', amount: 7, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['oliven'] }
     ]
   },
   {
@@ -7236,14 +7236,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Kohlrabi', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kohlrabi'] },
-      { name: 'mehligkochende Kartoffel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['mehligkochende', 'kartoffel'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Bouillon', amount: 6.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.8, tags: ['bouillon'] },
-      { name: 'Tiefkühlerbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.65, tags: ['tiefkühlerbsen'] },
-      { name: 'Paprika zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika', 'garnieren'] }
+      { name: 'Kohlrabi', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kohlrabi'] },
+      { name: 'mehligkochende Kartoffel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['mehligkochende', 'kartoffel'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Bouillon', amount: 6.5, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['bouillon'] },
+      { name: 'Tiefkühlerbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tiefkühlerbsen'] },
+      { name: 'Paprika zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['paprika', 'garnieren'] }
     ]
   },
   {
@@ -7257,14 +7257,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rindshuft', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['rindshuft'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'mittlerer Lauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['mittlerer', 'lauch'] },
-      { name: 'kleiner Romanesco', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'romanesco'] },
-      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'starke Bouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['starke', 'bouillon'] },
-      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['maisstärke'] },
-      { name: 'rosa Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['rosa', 'pfeffer'] }
+      { name: 'Rindshuft', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['rindshuft'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'mittlerer Lauch', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['mittlerer', 'lauch'] },
+      { name: 'kleiner Romanesco', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['kleiner', 'romanesco'] },
+      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'starke Bouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['starke', 'bouillon'] },
+      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['maisstärke'] },
+      { name: 'rosa Pfeffer', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['rosa', 'pfeffer'] }
     ]
   },
   {
@@ -7278,14 +7278,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Zopf oder Weggli', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['zopf', 'weggli'] },
-      { name: 'Milch', amount: 2.2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
-      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['butter'] },
-      { name: 'Halbfettquark', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['halbfettquark'] },
-      { name: 'Rohzucker', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 1.3, tags: ['rohzucker'] },
-      { name: 'Eigelb', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eigelb'] },
+      { name: 'Zopf oder Weggli', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['zopf', 'weggli'] },
+      { name: 'Milch', amount: 2.2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['milch'] },
+      { name: 'Butter', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['butter'] },
+      { name: 'Halbfettquark', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['halbfettquark'] },
+      { name: 'Rohzucker', amount: 80, unit: 'g', aisle: 'Sonstiges', chf: 0.35, tags: ['rohzucker'] },
+      { name: 'Eigelb', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eigelb'] },
       { name: 'Mandelstifte', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['mandelstifte'] },
-      { name: 'Limetten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['limetten'] }
+      { name: 'Limetten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['limetten'] }
     ]
   },
   {
@@ -7299,14 +7299,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['butter'] },
-      { name: 'Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['gruy', 'aop'] },
-      { name: 'Rahm', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['rahm'] },
-      { name: 'Backpulver', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.3, tags: ['backpulver'] },
-      { name: 'Mehl', amount: 125, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.45, tags: ['mehl'] },
+      { name: 'Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['butter'] },
+      { name: 'Gruyère AOP', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.65, tags: ['gruy', 'aop'] },
+      { name: 'Rahm', amount: 0.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['rahm'] },
+      { name: 'Backpulver', amount: 0.2, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['backpulver'] },
+      { name: 'Mehl', amount: 125, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
       { name: 'Sesamsamen', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['sesamsamen'] },
-      { name: 'dünne Tranchen geräucherte Lachsforelle', amount: 12, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['dünne', 'tranchen', 'geräucherte'] },
-      { name: 'Hüttenkäse', amount: 6, unit: 'TL', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['hüttenkäse'] }
+      { name: 'dünne Tranchen geräucherte Lachsforelle', amount: 12, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['dünne', 'tranchen', 'geräucherte'] },
+      { name: 'Hüttenkäse', amount: 6, unit: 'TL', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['hüttenkäse'] }
     ]
   },
   {
@@ -7320,14 +7320,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['knoblauchzehen'] },
-      { name: 'Curry', amount: 2, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['curry'] },
-      { name: 'Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['paprika'] },
-      { name: 'Rosmarin', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['rosmarin'] },
-      { name: 'Bratcrème', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.9, tags: ['bratcr'] },
-      { name: 'festkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['festkochende', 'kartoffeln'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eigelb'] }
+      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['knoblauchzehen'] },
+      { name: 'Curry', amount: 2, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['curry'] },
+      { name: 'Paprika', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Rosmarin', amount: 1, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['rosmarin'] },
+      { name: 'Bratcrème', amount: 2.5, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['bratcr'] },
+      { name: 'festkochende Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['festkochende', 'kartoffeln'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eigelb'] }
     ]
   },
   {
@@ -7341,14 +7341,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: '100 g Nüsslisalat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['nüsslisalat'] },
-      { name: 'Käse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['käse'] },
-      { name: 'Birne', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['birne'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: 'Gemüsebouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['gemüsebouillon'] },
-      { name: 'Apfelessig', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['apfelessig'] },
-      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['rapsöl'] },
-      { name: 'Williams', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['williams'] }
+      { name: '100 g Nüsslisalat', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 2.65, tags: ['nüsslisalat'] },
+      { name: 'Käse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['käse'] },
+      { name: 'Birne', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['birne'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: 'Gemüsebouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon'] },
+      { name: 'Apfelessig', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['apfelessig'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] },
+      { name: 'Williams', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['williams'] }
     ]
   },
   {
@@ -7362,12 +7362,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rindfleisch', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['rindfleisch'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Rüebli', amount: 750, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['rüebli'] },
-      { name: 'mehlig kochende Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['mehlig', 'kochende', 'kartoffeln'] },
-      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zwiebeln'] },
-      { name: 'Lorbeer zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['lorbeer', 'garnieren'] }
+      { name: 'Rindfleisch', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 33.6, tags: ['rindfleisch'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Rüebli', amount: 750, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['rüebli'] },
+      { name: 'mehlig kochende Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['mehlig', 'kochende', 'kartoffeln'] },
+      { name: 'Zwiebeln', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
+      { name: 'Lorbeer zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.5, tags: ['lorbeer', 'garnieren'] }
     ]
   },
   {
@@ -7381,14 +7381,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zucchetti à ca. 250 g', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['zucchetti'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] },
-      { name: 'geriebener Sbrinz AOP', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 1.9, tags: ['geriebener', 'sbrinz', 'aop'] },
-      { name: 'Mehl', amount: 3.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['mehl'] },
-      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter'] },
+      { name: 'Zucchetti à ca. 250 g', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['zucchetti'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'geriebener Sbrinz AOP', amount: 120, unit: 'g', aisle: 'Sonstiges', chf: 3.7, tags: ['geriebener', 'sbrinz', 'aop'] },
+      { name: 'Mehl', amount: 3.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
+      { name: 'Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter'] },
       { name: 'Cherry- oder Datteltomaten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.25, tags: ['cherry', 'datteltomaten'] },
-      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['knoblauchzehen'] },
-      { name: 'Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['kräuter'] }
+      { name: 'Knoblauchzehen', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['knoblauchzehen'] },
+      { name: 'Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kräuter'] }
     ]
   },
   {
@@ -7402,13 +7402,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: '5 dl Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon'] },
+      { name: '5 dl Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
       { name: 'Dinkelschrot', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['dinkelschrot'] },
       { name: 'tiefgekühlte Marroni', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['tiefgekühlte', 'marroni'] },
-      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['apfelessig'] },
-      { name: 'Gemüsebouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['gemüsebouillon'] },
-      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['rapsöl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
+      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelessig'] },
+      { name: 'Gemüsebouillon', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon'] },
+      { name: 'Rapsöl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
       { name: 'Preiselbeeren aus dem Glas oder Preiselbeerkonfitüre', amount: 2.5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['preiselbeeren', 'dem', 'glas'] }
     ]
   },
@@ -7423,14 +7423,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rapsöl', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Nudeln', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.6, tags: ['nudeln'] },
-      { name: 'Handvoll junge Spinatblätter', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 3.05, tags: ['handvoll', 'junge', 'spinatblätter'] },
-      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['knoblauchzehe'] },
+      { name: 'Rapsöl', amount: 2, unit: 'dl', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['rapsöl'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Nudeln', amount: 350, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.35, tags: ['nudeln'] },
+      { name: 'Handvoll junge Spinatblätter', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 8.4, tags: ['handvoll', 'junge', 'spinatblätter'] },
+      { name: 'Knoblauchzehe', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['knoblauchzehe'] },
       { name: 'Cherrytomaten', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['cherrytomaten'] },
-      { name: 'leichte Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['leichte', 'gemüsebouillon'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] }
+      { name: 'leichte Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['leichte', 'gemüsebouillon'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] }
     ]
   },
   {
@@ -7444,13 +7444,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gschwellti', amount: 2.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.4, tags: ['gschwellti'] },
-      { name: 'Kalbsbrät', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.8, tags: ['kalbsbrät'] },
-      { name: 'Peperoni', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['peperoni'] },
-      { name: 'fein gehackter Rosmarin', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['gehackter', 'rosmarin'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Rapsöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['rapsöl'] },
-      { name: 'Chiliflocken und Rosmarin zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['chiliflocken', 'rosmarin', 'garnieren'] }
+      { name: 'Gschwellti', amount: 2.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.75, tags: ['gschwellti'] },
+      { name: 'Kalbsbrät', amount: 300, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.6, tags: ['kalbsbrät'] },
+      { name: 'Peperoni', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['peperoni'] },
+      { name: 'fein gehackter Rosmarin', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['gehackter', 'rosmarin'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rapsöl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['rapsöl'] },
+      { name: 'Chiliflocken und Rosmarin zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['chiliflocken', 'rosmarin', 'garnieren'] }
     ]
   },
   {
@@ -7464,13 +7464,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['eier'] },
+      { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['eier'] },
       { name: 'Sbrinz AOP', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['sbrinz', 'aop'] },
-      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['knoblauchzehe'] },
-      { name: 'Basilikum', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['basilikum'] },
-      { name: 'Bratbutter zum Braten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'braten'] },
-      { name: '10 Cherry-Tomaten', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['cherry', 'tomaten'] },
-      { name: 'Basilikum für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 1.55, tags: ['basilikum', 'die', 'garnitur'] }
+      { name: 'kleine Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Basilikum', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['basilikum'] },
+      { name: 'Bratbutter zum Braten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'braten'] },
+      { name: '10 Cherry-Tomaten', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['cherry', 'tomaten'] },
+      { name: 'Basilikum für die Garnitur', amount: 1, unit: 'Port.', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['basilikum', 'die', 'garnitur'] }
     ]
   },
   {
@@ -7484,14 +7484,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Orangen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['orangen'] },
-      { name: 'Zucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] },
-      { name: 'Ei und 1 Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eigelb'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'Crème Fraîche', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['fra', 'che'] },
-      { name: 'Vanillezucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['vanillezucker'] },
-      { name: 'abgeriebene Orangenschale', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.35, tags: ['abgeriebene', 'orangenschale'] },
-      { name: 'Nelkenpulver', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.7, tags: ['nelkenpulver'] }
+      { name: 'Orangen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.8, tags: ['orangen'] },
+      { name: 'Zucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Ei und 1 Eigelb', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['eigelb'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Crème Fraîche', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['fra', 'che'] },
+      { name: 'Vanillezucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.8, tags: ['vanillezucker'] },
+      { name: 'abgeriebene Orangenschale', amount: 1, unit: 'TL', aisle: 'Sonstiges', chf: 0.1, tags: ['abgeriebene', 'orangenschale'] },
+      { name: 'Nelkenpulver', amount: 2, unit: 'Prisen', aisle: 'Sonstiges', chf: 0.1, tags: ['nelkenpulver'] }
     ]
   },
   {
@@ -7505,14 +7505,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['gemüsebouillon'] },
-      { name: 'Randen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['randen'] },
-      { name: 'Pfälzer', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['pfälzer'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Wirz', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['wirz'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'Tomatenpüree', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['tomatenpüree'] },
-      { name: 'Rotweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['rotweinessig'] }
+      { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 2, tags: ['gemüsebouillon'] },
+      { name: 'Randen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['randen'] },
+      { name: 'Pfälzer', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['pfälzer'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Wirz', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['wirz'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'Tomatenpüree', amount: 1.5, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['tomatenpüree'] },
+      { name: 'Rotweinessig', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['rotweinessig'] }
     ]
   },
   {
@@ -7526,14 +7526,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Kefen', amount: 350, unit: 'g', aisle: 'Sonstiges', chf: 5.6, tags: ['kefen'] },
-      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
-      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'dämpfen'] },
-      { name: '8 dl Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['gemüsebouillon'] },
-      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['maisstärke'] },
-      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['halbrahm'] },
-      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['sbrinz', 'aop'] },
-      { name: 'Kerbel zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['kerbel', 'garnieren'] }
+      { name: 'Kefen', amount: 350, unit: 'g', aisle: 'Sonstiges', chf: 3, tags: ['kefen'] },
+      { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['schalotte'] },
+      { name: 'Butter zum Dämpfen', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'dämpfen'] },
+      { name: '8 dl Gemüsebouillon', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['gemüsebouillon'] },
+      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['maisstärke'] },
+      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['halbrahm'] },
+      { name: 'Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['sbrinz', 'aop'] },
+      { name: 'Kerbel zum Garnieren', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 3.5, tags: ['kerbel', 'garnieren'] }
     ]
   },
   {
@@ -7547,14 +7547,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Milch', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.75, tags: ['milch'] },
-      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] },
+      { name: 'Milch', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['milch'] },
+      { name: 'Senf', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['paniermehl'] },
       { name: 'Hasel- oder Baumnüsse', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['hasel', 'baumnüsse'] },
-      { name: 'Thymian', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['thymian'] },
-      { name: 'geriebener Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['geriebener', 'sbrinz', 'aop'] },
-      { name: 'Butternut', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 9.0, tags: ['butternut'] },
-      { name: 'Bratcrème', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 1.35, tags: ['bratcr'] }
+      { name: 'Thymian', amount: 2, unit: 'TL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['thymian'] },
+      { name: 'geriebener Sbrinz AOP', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['geriebener', 'sbrinz', 'aop'] },
+      { name: 'Butternut', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 8, tags: ['butternut'] },
+      { name: 'Bratcrème', amount: 1, unit: 'Port.', aisle: 'Sonstiges', chf: 0.65, tags: ['bratcr'] }
     ]
   },
   {
@@ -7568,14 +7568,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Rindfleischgeschnetzeltes', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['rindfleischgeschnetzeltes'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['mehl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Knollensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['knollensellerie'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'Fleischbouillon', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['fleischbouillon'] }
+      { name: 'Rindfleischgeschnetzeltes', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 21, tags: ['rindfleischgeschnetzeltes'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Knollensellerie', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['knollensellerie'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'Fleischbouillon', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['fleischbouillon'] }
     ]
   },
   {
@@ -7589,14 +7589,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Champignons', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.2, tags: ['champignons'] },
-      { name: 'Butter zum Andünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter', 'andünsten'] },
-      { name: 'trockener Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['trockener', 'weisswein'] },
-      { name: 'Thymianblättchen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['thymianblättchen'] },
-      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['petersilie'] },
-      { name: 'Camembert Suisse à 125 g', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['camembert', 'suisse'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Champignons', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.8, tags: ['champignons'] },
+      { name: 'Butter zum Andünsten', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['butter', 'andünsten'] },
+      { name: 'trockener Weisswein', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['trockener', 'weisswein'] },
+      { name: 'Thymianblättchen', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['thymianblättchen'] },
+      { name: 'Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['petersilie'] },
+      { name: 'Camembert Suisse à 125 g', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 13.6, tags: ['camembert', 'suisse'] }
     ]
   },
   {
@@ -7610,14 +7610,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Hohrücken', amount: 1.2, unit: 'kg', aisle: 'Sonstiges', chf: 19.2, tags: ['hohrücken'] },
-      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratbutter', 'bratcr'] },
-      { name: 'Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['senf'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'trockener Wermut', amount: 1, unit: 'dl', aisle: 'Sonstiges', chf: 0.95, tags: ['trockener', 'wermut'] },
-      { name: 'Kalbsfond oder Fleischbouillon', amount: 4, unit: 'dl', aisle: 'Fleisch & Fisch', chf: 11.05, tags: ['kalbsfond', 'fleischbouillon'] },
-      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['vollrahm'] },
-      { name: 'Tranchen magerer Frühstücksspeck', amount: 6, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 14.8, tags: ['tranchen', 'magerer', 'frühstücksspeck'] }
+      { name: 'Hohrücken', amount: 1.2, unit: 'kg', aisle: 'Sonstiges', chf: 12, tags: ['hohrücken'] },
+      { name: 'Bratbutter oder Bratcrème', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['bratbutter', 'bratcr'] },
+      { name: 'Senf', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['senf'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'trockener Wermut', amount: 1, unit: 'dl', aisle: 'Sonstiges', chf: 0.6, tags: ['trockener', 'wermut'] },
+      { name: 'Kalbsfond oder Fleischbouillon', amount: 4, unit: 'dl', aisle: 'Fleisch & Fisch', chf: 20.8, tags: ['kalbsfond', 'fleischbouillon'] },
+      { name: 'Vollrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['vollrahm'] },
+      { name: 'Tranchen magerer Frühstücksspeck', amount: 6, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.3, tags: ['tranchen', 'magerer', 'frühstücksspeck'] }
     ]
   },
   {
@@ -7631,11 +7631,11 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lauch', amount: 4, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 2.55, tags: ['lauch'] },
-      { name: 'Schinken', amount: 12, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['schinken'] },
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['halbrahm'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['reibkäse'] }
+      { name: 'Lauch', amount: 4, unit: 'Stangen', aisle: 'Gemüse & Obst', chf: 5.4, tags: ['lauch'] },
+      { name: 'Schinken', amount: 12, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 6.7, tags: ['schinken'] },
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['halbrahm'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['reibkäse'] }
     ]
   },
   {
@@ -7649,14 +7649,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'rote Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rote', 'peperoni'] },
-      { name: 'gelbe Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['gelbe', 'peperoni'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kidneybohnen', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kidneybohnen'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Pouletgeschnetzeltes', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.2, tags: ['pouletgeschnetzeltes'] },
-      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitetes', 'gemüse'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'rote Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rote', 'peperoni'] },
+      { name: 'gelbe Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['gelbe', 'peperoni'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kidneybohnen', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['kidneybohnen'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Pouletgeschnetzeltes', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.4, tags: ['pouletgeschnetzeltes'] },
+      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitetes', 'gemüse'] }
     ]
   },
   {
@@ -7670,8 +7670,8 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Schweinsplätzli à 100 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 8.5, tags: ['schweinsplätzli'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Schweinsplätzli à 100 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['schweinsplätzli'] }
     ]
   },
   {
@@ -7685,14 +7685,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kräuter', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['kräuter'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.6, tags: ['hackfleisch'] },
-      { name: 'vorbereitete Gemüse und Kräuter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'gemüse', 'kräuter'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kräuter', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['kräuter'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['sellerie'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.8, tags: ['hackfleisch'] },
+      { name: 'vorbereitete Gemüse und Kräuter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['vorbereitete', 'gemüse', 'kräuter'] }
     ]
   },
   {
@@ -7706,8 +7706,8 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['bratbutter'] },
-      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] }
+      { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['bratbutter'] },
+      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] }
     ]
   },
   {
@@ -7721,14 +7721,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 9.6, tags: ['hackfleisch'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Paniermehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['paniermehl'] },
-      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'getrockneter Thymian', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['getrockneter', 'thymian'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Sojasauce', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['sojasauce'] }
+      { name: 'Hackfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 8.8, tags: ['hackfleisch'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Paniermehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['paniermehl'] },
+      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'getrockneter Thymian', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['getrockneter', 'thymian'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Sojasauce', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.25, tags: ['sojasauce'] }
     ]
   },
   {
@@ -7742,10 +7742,10 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Fleisch', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['fleisch'] },
-      { name: 'Fleischbouillon', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.75, tags: ['fleischbouillon'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] }
+      { name: 'Fleisch', amount: 600, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 8.4, tags: ['fleisch'] },
+      { name: 'Fleischbouillon', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['fleischbouillon'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] }
     ]
   },
   {
@@ -7759,14 +7759,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['linsen'] },
-      { name: 'Broccoli', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.75, tags: ['broccoli'] },
-      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['apfel'] },
-      { name: 'Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['currypaste'] },
-      { name: 'Limettensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['limettensaft'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['linsen'] },
+      { name: 'Broccoli', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3, tags: ['broccoli'] },
+      { name: 'Apfel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['apfel'] },
+      { name: 'Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['currypaste'] },
+      { name: 'Limettensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['limettensaft'] }
     ]
   },
   {
@@ -7780,14 +7780,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Thymianblättchen', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['thymianblättchen'] },
-      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 9.6, tags: ['gemüse'] },
-      { name: 'Buchweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['buchweizen'] },
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'saurer Halbrahm', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['saurer', 'halbrahm'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Thymianblättchen', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['thymianblättchen'] },
+      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 6, tags: ['gemüse'] },
+      { name: 'Buchweizen', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['buchweizen'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'saurer Halbrahm', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['saurer', 'halbrahm'] }
     ]
   },
   {
@@ -7801,10 +7801,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] }
+      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] }
     ]
   },
   {
@@ -7818,14 +7818,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Petersilie', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['petersilie'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Geschnetzeltes', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['geschnetzeltes'] },
-      { name: 'vorbereitete Zwiebel und Kräuter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'zwiebel', 'kräuter'] },
-      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
-      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['paprika'] },
-      { name: 'Rahm', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['rahm'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Petersilie', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['petersilie'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Geschnetzeltes', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['geschnetzeltes'] },
+      { name: 'vorbereitete Zwiebel und Kräuter', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['vorbereitete', 'zwiebel', 'kräuter'] },
+      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Rahm', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['rahm'] }
     ]
   },
   {
@@ -7839,14 +7839,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
       { name: 'Baumnüsse', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['baumnüsse'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] },
-      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['äpfel'] },
-      { name: 'Paniermehl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['paniermehl'] },
-      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'flüssiger Honig', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 2.7, tags: ['flüssiger', 'honig'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] },
+      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['äpfel'] },
+      { name: 'Paniermehl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] },
+      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'flüssiger Honig', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['flüssiger', 'honig'] }
     ]
   },
   {
@@ -7860,14 +7860,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lauch', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['lauch'] },
-      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitrone'] },
-      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.9, tags: ['speckwürfelchen'] },
-      { name: 'Weinbeeren', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['weinbeeren'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'vorbereitete Lauchmischung', amount: 1, unit: '⅓ Portion', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'lauchmischung'] },
-      { name: 'Saftplätzli vom Rind à ca. 120 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 12.9, tags: ['saftplätzli', 'vom', 'rind'] }
+      { name: 'Lauch', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['lauch'] },
+      { name: 'Zitrone', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zitrone'] },
+      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['speckwürfelchen'] },
+      { name: 'Weinbeeren', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weinbeeren'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'vorbereitete Lauchmischung', amount: 1, unit: '⅓ Portion', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['vorbereitete', 'lauchmischung'] },
+      { name: 'Saftplätzli vom Rind à ca. 120 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 26, tags: ['saftplätzli', 'vom', 'rind'] }
     ]
   },
   {
@@ -7881,12 +7881,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.0, tags: ['kürbis'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'getrockneter Oregano', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 2.7, tags: ['getrockneter', 'oregano'] },
-      { name: 'getrockneter Thymian', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['getrockneter', 'thymian'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['flüssiger', 'honig'] },
+      { name: 'Kürbis', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['kürbis'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'getrockneter Oregano', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 0.1, tags: ['getrockneter', 'oregano'] },
+      { name: 'getrockneter Thymian', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['getrockneter', 'thymian'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['flüssiger', 'honig'] },
       { name: 'Nüsse', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['nüsse'] }
     ]
   },
@@ -7901,14 +7901,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Süsskartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['süsskartoffeln'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Halbhartkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['halbhartkäse'] },
-      { name: 'Speck', amount: 8, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 19.7, tags: ['speck'] },
-      { name: 'Kresse', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.3, tags: ['kresse'] }
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Süsskartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['süsskartoffeln'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Halbhartkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['halbhartkäse'] },
+      { name: 'Speck', amount: 8, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 4.4, tags: ['speck'] },
+      { name: 'Kresse', amount: 20, unit: 'g', aisle: 'Sonstiges', chf: 0.2, tags: ['kresse'] }
     ]
   },
   {
@@ -7922,13 +7922,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Brot', amount: 2, unit: 'Scheiben', aisle: 'Sonstiges', chf: 1.35, tags: ['brot'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['nelken'] },
-      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['rüebli'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Brot', amount: 2, unit: 'Scheiben', aisle: 'Sonstiges', chf: 0.3, tags: ['brot'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['nelken'] },
+      { name: 'Rüebli', amount: 3, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rüebli'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
       { name: 'Petersilie', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['petersilie'] }
     ]
   },
@@ -7943,14 +7943,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Naturejoghurt', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['naturejoghurt'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Mayonnaise', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['mayonnaise'] },
-      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['senf'] },
-      { name: 'flüssiger Honig', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 1.35, tags: ['flüssiger', 'honig'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Weisskabis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['weisskabis'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] }
+      { name: 'Naturejoghurt', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['naturejoghurt'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Mayonnaise', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.4, tags: ['mayonnaise'] },
+      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['senf'] },
+      { name: 'flüssiger Honig', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['flüssiger', 'honig'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Weisskabis', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['weisskabis'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] }
     ]
   },
   {
@@ -7964,13 +7964,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Zucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 2.7, tags: ['zucker'] },
-      { name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['kartoffeln'] },
-      { name: 'gekochtes Sauerkraut', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['gekochtes', 'sauerkraut'] },
-      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['vollrahm'] },
-      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['äpfel'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Zucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kartoffeln'] },
+      { name: 'gekochtes Sauerkraut', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 2.75, tags: ['gekochtes', 'sauerkraut'] },
+      { name: 'Vollrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['vollrahm'] },
+      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['äpfel'] }
     ]
   },
   {
@@ -7984,13 +7984,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['paprika'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Bratwürste', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['bratwürste'] },
-      { name: 'vorbereitete Zwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'zwiebeln'] },
-      { name: 'vorbereitete Bratwürste', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'bratwürste'] }
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Bratwürste', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['bratwürste'] },
+      { name: 'vorbereitete Zwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['vorbereitete', 'zwiebeln'] },
+      { name: 'vorbereitete Bratwürste', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitete', 'bratwürste'] }
     ]
   },
   {
@@ -8004,10 +8004,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['essig'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] },
-      { name: 'Dill', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['dill'] },
-      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] }
+      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['essig'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] },
+      { name: 'Dill', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['dill'] },
+      { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gurke'] }
     ]
   },
   {
@@ -8021,14 +8021,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Lauch', amount: 260, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['lauch'] },
-      { name: 'Hörnli', amount: 180, unit: 'g', aisle: 'Sonstiges', chf: 2.9, tags: ['hörnli'] },
-      { name: 'Schinken', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.8, tags: ['schinken'] },
-      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['milch'] },
-      { name: 'Reibkäse', amount: 160, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['reibkäse'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] },
-      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['paprika'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] }
+      { name: 'Lauch', amount: 260, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['lauch'] },
+      { name: 'Hörnli', amount: 180, unit: 'g', aisle: 'Sonstiges', chf: 1.8, tags: ['hörnli'] },
+      { name: 'Schinken', amount: 160, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.5, tags: ['schinken'] },
+      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] },
+      { name: 'Reibkäse', amount: 160, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.85, tags: ['reibkäse'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] }
     ]
   },
   {
@@ -8042,12 +8042,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'gehackte Tomaten', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['gehackte', 'tomaten'] },
-      { name: 'Zucchetti', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['zucchetti'] },
-      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['ricotta'] },
-      { name: 'Reibkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['reibkäse'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] }
+      { name: 'gehackte Tomaten', amount: 1, unit: 'Dose', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['gehackte', 'tomaten'] },
+      { name: 'Zucchetti', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.85, tags: ['zucchetti'] },
+      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['ricotta'] },
+      { name: 'Reibkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['reibkäse'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] }
     ]
   },
   {
@@ -8061,12 +8061,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.0, tags: ['grüne', 'spargeln'] },
-      { name: 'Mehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.75, tags: ['mehl'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Milch', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.05, tags: ['milch'] },
-      { name: 'geriebener Sbrinz', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 0.8, tags: ['geriebener', 'sbrinz'] },
-      { name: 'Paniermehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] }
+      { name: 'grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.75, tags: ['grüne', 'spargeln'] },
+      { name: 'Mehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['mehl'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Milch', amount: 3, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['milch'] },
+      { name: 'geriebener Sbrinz', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.55, tags: ['geriebener', 'sbrinz'] },
+      { name: 'Paniermehl', amount: 50, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['paniermehl'] }
     ]
   },
   {
@@ -8080,9 +8080,9 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.0, tags: ['spargeln'] },
-      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Zucker', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 1.35, tags: ['zucker'] }
+      { name: 'Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.75, tags: ['spargeln'] },
+      { name: 'Butter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Zucker', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] }
     ]
   },
   {
@@ -8096,12 +8096,12 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] },
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] },
-      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['halbrahm'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['reibkäse'] }
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] },
+      { name: 'Halbrahm', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['halbrahm'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['reibkäse'] }
     ]
   },
   {
@@ -8115,14 +8115,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['milch'] },
+      { name: 'Milch', amount: 4, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['milch'] },
       { name: 'Chiasamen', amount: 6, unit: 'EL', aisle: 'Sonstiges', chf: 2.1, tags: ['chiasamen'] },
-      { name: 'Schokoladenpulver', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['schokoladenpulver'] },
-      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['quark'] },
-      { name: 'griechischer Joghurt', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['griechischer', 'joghurt'] },
-      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['flüssiger', 'honig'] },
-      { name: 'Feigen', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['feigen'] },
-      { name: 'Trauben', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['trauben'] }
+      { name: 'Schokoladenpulver', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['schokoladenpulver'] },
+      { name: 'Quark', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['quark'] },
+      { name: 'griechischer Joghurt', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['griechischer', 'joghurt'] },
+      { name: 'flüssiger Honig', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['flüssiger', 'honig'] },
+      { name: 'Feigen', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3.8, tags: ['feigen'] },
+      { name: 'Trauben', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 5.6, tags: ['trauben'] }
     ]
   },
   {
@@ -8136,14 +8136,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Mehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'kalte Butter', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.25, tags: ['kalte', 'butter'] },
+      { name: 'Mehl', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['mehl'] },
+      { name: 'kalte Butter', amount: 70, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['kalte', 'butter'] },
       { name: 'gemahlene Nüsse', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['gemahlene', 'nüsse'] },
-      { name: 'Früchte', amount: 700, unit: 'g', aisle: 'Sonstiges', chf: 11.2, tags: ['früchte'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] },
-      { name: 'Vanillezucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['vanillezucker'] },
-      { name: 'Zucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['zucker'] }
+      { name: 'Früchte', amount: 700, unit: 'g', aisle: 'Sonstiges', chf: 7, tags: ['früchte'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] },
+      { name: 'Vanillezucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.8, tags: ['vanillezucker'] },
+      { name: 'Zucker', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] }
     ]
   },
   {
@@ -8157,11 +8157,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zucchetti', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['zucchetti'] },
-      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['reibkäse'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] }
+      { name: 'Zucchetti', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['zucchetti'] },
+      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['mehl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['reibkäse'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] }
     ]
   },
   {
@@ -8175,14 +8175,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Thymian', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['thymian'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'Rindsbraten', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 28.0, tags: ['rindsbraten'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Thymian', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['thymian'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['sellerie'] },
+      { name: 'Rindsbraten', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 33.6, tags: ['rindsbraten'] }
     ]
   },
   {
@@ -8196,11 +8196,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Bohnenkraut', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['bohnenkraut'] },
-      { name: 'Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['bohnen'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Bohnenkraut', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['bohnenkraut'] },
+      { name: 'Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.75, tags: ['bohnen'] }
     ]
   },
   {
@@ -8214,14 +8214,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['frühlingszwiebeln'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'braune Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['braune', 'linsen'] },
-      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['safran'] },
-      { name: 'vorbereitete Frühlingszwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'frühlingszwiebeln'] },
-      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['apfelessig'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['frühlingszwiebeln'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'braune Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['braune', 'linsen'] },
+      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['safran'] },
+      { name: 'vorbereitete Frühlingszwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['vorbereitete', 'frühlingszwiebeln'] },
+      { name: 'Apfelessig', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['apfelessig'] }
     ]
   },
   {
@@ -8235,9 +8235,9 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['fra', 'che'] },
-      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] }
+      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['fra', 'che'] },
+      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] }
     ]
   },
   {
@@ -8251,13 +8251,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
-      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
-      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['paprika'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Greyerzer', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['greyerzer'] }
+      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
+      { name: 'Milch', amount: 2, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['milch'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Greyerzer', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 7.95, tags: ['greyerzer'] }
     ]
   },
   {
@@ -8271,14 +8271,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Saisongemüse', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['saisongemüse'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Bratspeck', amount: 4, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 9.85, tags: ['bratspeck'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'vorbereitetes Gemüse', amount: 1, unit: '½ Portion', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitetes', 'gemüse'] },
-      { name: 'Saftplätzli vom Rind à ca. 120 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 12.9, tags: ['saftplätzli', 'vom', 'rind'] },
-      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['paprika'] },
-      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['senf'] }
+      { name: 'Saisongemüse', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 5, tags: ['saisongemüse'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Bratspeck', amount: 4, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 2.2, tags: ['bratspeck'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'vorbereitetes Gemüse', amount: 1, unit: '½ Portion', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitetes', 'gemüse'] },
+      { name: 'Saftplätzli vom Rind à ca. 120 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 26, tags: ['saftplätzli', 'vom', 'rind'] },
+      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['senf'] }
     ]
   },
   {
@@ -8292,8 +8292,8 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Raclettekartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['raclettekartoffeln'] },
-      { name: 'Raclettekäse', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 20.0, tags: ['raclettekäse'] }
+      { name: 'Raclettekartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 21.2, tags: ['raclettekartoffeln'] },
+      { name: 'Raclettekäse', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 21.2, tags: ['raclettekäse'] }
     ]
   },
   {
@@ -8307,13 +8307,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'schnell', 'gourmet'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Risottoreis', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['risottoreis'] },
-      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 1.3, tags: ['safran'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Reibkäse', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['reibkäse'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Risottoreis', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['risottoreis'] },
+      { name: 'Safran', amount: 1, unit: 'Briefchen', aisle: 'Gewürze & Öle', chf: 0.85, tags: ['safran'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Reibkäse', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['reibkäse'] }
     ]
   },
   {
@@ -8327,14 +8327,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'gekochte Randen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.25, tags: ['gekochte', 'randen'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Zimtstange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['zimtstange'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'griechischer Joghurt', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['griechischer', 'joghurt'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'gekochte Randen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['gekochte', 'randen'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Zimtstange', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.15, tags: ['zimtstange'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'griechischer Joghurt', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['griechischer', 'joghurt'] }
     ]
   },
   {
@@ -8348,14 +8348,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['zwiebeln'] },
-      { name: 'Rindsvoressen', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['rindsvoressen'] },
-      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.9, tags: ['speckwürfelchen'] },
-      { name: 'vorbereitete Fleischwürfel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'fleischwürfel'] },
-      { name: 'vorbereitete Zwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['tomatenpüree'] },
-      { name: 'Paprika', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['paprika'] }
+      { name: 'Zwiebeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['zwiebeln'] },
+      { name: 'Rindsvoressen', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['rindsvoressen'] },
+      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['speckwürfelchen'] },
+      { name: 'vorbereitete Fleischwürfel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitete', 'fleischwürfel'] },
+      { name: 'vorbereitete Zwiebeln', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['vorbereitete', 'zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Tomatenpüree', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['tomatenpüree'] },
+      { name: 'Paprika', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] }
     ]
   },
   {
@@ -8369,14 +8369,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kräuter', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['kräuter'] },
-      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 9.6, tags: ['gemüse'] },
-      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['tomatenpüree'] },
-      { name: 'Milch', amount: 6, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kräuter', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['kräuter'] },
+      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 6, tags: ['gemüse'] },
+      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['tomatenpüree'] },
+      { name: 'Milch', amount: 6, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['milch'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] }
     ]
   },
   {
@@ -8390,8 +8390,8 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'getrocknete Früchte', amount: 20, unit: 'Stk.', aisle: 'Sonstiges', chf: 27.2, tags: ['getrocknete', 'früchte'] },
-      { name: 'Speck', amount: 10, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 24.65, tags: ['speck'] }
+      { name: 'getrocknete Früchte', amount: 20, unit: 'Stk.', aisle: 'Sonstiges', chf: 2, tags: ['getrocknete', 'früchte'] },
+      { name: 'Speck', amount: 10, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 5.5, tags: ['speck'] }
     ]
   },
   {
@@ -8405,14 +8405,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Schweinsplätzli à 100 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 8.5, tags: ['schweinsplätzli'] },
-      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['paprika'] },
-      { name: 'Curry', amount: 2, unit: 'Msp.', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['curry'] },
-      { name: 'Schinken', amount: 4, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 10.2, tags: ['schinken'] },
-      { name: 'Käse', amount: 4, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 8.5, tags: ['käse'] },
-      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['mehl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Paniermehl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['paniermehl'] }
+      { name: 'Schweinsplätzli à 100 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['schweinsplätzli'] },
+      { name: 'Paprika', amount: 0.5, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Curry', amount: 2, unit: 'Msp.', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['curry'] },
+      { name: 'Schinken', amount: 4, unit: 'Tranchen', aisle: 'Fleisch & Fisch', chf: 2.25, tags: ['schinken'] },
+      { name: 'Käse', amount: 4, unit: 'Scheiben', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['käse'] },
+      { name: 'Mehl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.25, tags: ['mehl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Paniermehl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['paniermehl'] }
     ]
   },
   {
@@ -8426,14 +8426,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Blumenkohl', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['blumenkohl'] },
-      { name: 'Mehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
-      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Cayennepfeffer', amount: 1, unit: 'Msp.', aisle: 'Sonstiges', chf: 1.35, tags: ['cayennepfeffer'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Sweet Chili Sauce', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 1.05, tags: ['sweet', 'chili', 'sauce'] },
-      { name: 'Öl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['öl'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] }
+      { name: 'Blumenkohl', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.3, tags: ['blumenkohl'] },
+      { name: 'Mehl', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['mehl'] },
+      { name: 'Milch', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['milch'] },
+      { name: 'Cayennepfeffer', amount: 1, unit: 'Msp.', aisle: 'Sonstiges', chf: 0.1, tags: ['cayennepfeffer'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Sweet Chili Sauce', amount: 3, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['sweet', 'chili', 'sauce'] },
+      { name: 'Öl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] }
     ]
   },
   {
@@ -8447,12 +8447,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Dörrbohnen', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['dörrbohnen'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Bohnenkraut', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['bohnenkraut'] },
-      { name: 'eingeweichte Dörrbohnen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['eingeweichte', 'dörrbohnen'] }
+      { name: 'Dörrbohnen', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.55, tags: ['dörrbohnen'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Bohnenkraut', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['bohnenkraut'] },
+      { name: 'eingeweichte Dörrbohnen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eingeweichte', 'dörrbohnen'] }
     ]
   },
   {
@@ -8466,14 +8466,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['schalotten'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Langkornreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['langkornreis'] },
-      { name: 'tiefgekühlte Erbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.65, tags: ['tiefgekühlte', 'erbsen'] },
-      { name: 'Saisongemüse', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 8.0, tags: ['saisongemüse'] },
-      { name: 'Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['currypaste'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Schalotten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['schalotten'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Langkornreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['langkornreis'] },
+      { name: 'tiefgekühlte Erbsen', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tiefgekühlte', 'erbsen'] },
+      { name: 'Saisongemüse', amount: 500, unit: 'g', aisle: 'Sonstiges', chf: 5, tags: ['saisongemüse'] },
+      { name: 'Currypaste', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.1, tags: ['currypaste'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] }
     ]
   },
   {
@@ -8487,10 +8487,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['grill'],
     ingredients: [
-      { name: 'Grillkäse', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 10.0, tags: ['grillkäse'] },
-      { name: 'Mehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.75, tags: ['mehl'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] },
-      { name: 'Sesam', amount: 100, unit: 'g', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['sesam'] }
+      { name: 'Grillkäse', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 9.6, tags: ['grillkäse'] },
+      { name: 'Mehl', amount: 5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['mehl'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] },
+      { name: 'Sesam', amount: 100, unit: 'g', aisle: 'Gewürze & Öle', chf: 2.2, tags: ['sesam'] }
     ]
   },
   {
@@ -8505,13 +8505,13 @@ export const CATALOG = [
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Cherrytomaten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.25, tags: ['cherrytomaten'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['peperoncino'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Peperoncino', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['peperoncino'] },
       { name: 'Feta', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['feta'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Zucker', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 1.35, tags: ['zucker'] },
-      { name: 'Basilikum', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['basilikum'] }
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Zucker', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Basilikum', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['basilikum'] }
     ]
   },
   {
@@ -8525,10 +8525,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
+      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['gelbe', 'peperoni'] },
       { name: 'Cherrytomaten', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['cherrytomaten'] },
-      { name: 'Eisbergsalat', amount: 0.2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['eisbergsalat'] },
-      { name: 'Holzspiesschen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['holzspiesschen'] }
+      { name: 'Eisbergsalat', amount: 0.2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['eisbergsalat'] },
+      { name: 'Holzspiesschen', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.2, tags: ['holzspiesschen'] }
     ]
   },
   {
@@ -8542,14 +8542,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['kürbis'] },
-      { name: 'Thymian', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['thymian'] },
-      { name: 'Risottoreis', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['risottoreis'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Kürbiskerne', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['kürbiskerne'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Kürbis', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['kürbis'] },
+      { name: 'Thymian', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['thymian'] },
+      { name: 'Risottoreis', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['risottoreis'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Kürbiskerne', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['kürbiskerne'] }
     ]
   },
   {
@@ -8563,10 +8563,10 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Kartoffelstock', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['kartoffelstock'] },
-      { name: 'Käse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.5, tags: ['käse'] },
-      { name: 'Speckwürfelchen', amount: 140, unit: 'g', aisle: 'Fleisch & Fisch', chf: 4.05, tags: ['speckwürfelchen'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] }
+      { name: 'Kartoffelstock', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['kartoffelstock'] },
+      { name: 'Käse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['käse'] },
+      { name: 'Speckwürfelchen', amount: 140, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.85, tags: ['speckwürfelchen'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] }
     ]
   },
   {
@@ -8580,14 +8580,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Quinoa', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.65, tags: ['quinoa'] },
-      { name: 'tiefgekühlte', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1.6, tags: ['tiefgekühlte'] },
-      { name: 'Soja-Salatsauce', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['soja', 'salatsauce'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['frühlingszwiebel'] },
-      { name: 'getrocknete Cranberrys', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['getrocknete', 'cranberrys'] },
+      { name: 'Quinoa', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['quinoa'] },
+      { name: 'tiefgekühlte', amount: 100, unit: 'g', aisle: 'Sonstiges', chf: 1, tags: ['tiefgekühlte'] },
+      { name: 'Soja-Salatsauce', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 1, tags: ['soja', 'salatsauce'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['frühlingszwiebel'] },
+      { name: 'getrocknete Cranberrys', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['getrocknete', 'cranberrys'] },
       { name: 'Cashewnüsse', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['cashewnüsse'] },
-      { name: 'vorbereiteter Quinoa', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereiteter', 'quinoa'] }
+      { name: 'vorbereiteter Quinoa', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['vorbereiteter', 'quinoa'] }
     ]
   },
   {
@@ -8601,10 +8601,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Baguette à ca. 400 g', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['baguette'] },
-      { name: 'weiche Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.4, tags: ['weiche', 'butter'] },
-      { name: 'Curry', amount: 2, unit: 'Msp.', aisle: 'Gewürze & Öle', chf: 1.2, tags: ['curry'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] }
+      { name: 'Baguette à ca. 400 g', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.4, tags: ['baguette'] },
+      { name: 'weiche Butter', amount: 60, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['weiche', 'butter'] },
+      { name: 'Curry', amount: 2, unit: 'Msp.', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['curry'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] }
     ]
   },
   {
@@ -8618,14 +8618,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Tomaten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.9, tags: ['tomaten'] },
-      { name: 'Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['peperoni'] },
-      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Cayennepfeffer', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 2.7, tags: ['cayennepfeffer'] },
-      { name: 'gemahlener Kreuzkümmel', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 2.7, tags: ['gemahlener', 'kreuzkümmel'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Tomaten', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.6, tags: ['tomaten'] },
+      { name: 'Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['peperoni'] },
+      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Cayennepfeffer', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 0.1, tags: ['cayennepfeffer'] },
+      { name: 'gemahlener Kreuzkümmel', amount: 2, unit: 'Msp.', aisle: 'Sonstiges', chf: 0.1, tags: ['gemahlener', 'kreuzkümmel'] }
     ]
   },
   {
@@ -8639,10 +8639,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Milch', amount: 6, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['reibkäse'] }
+      { name: 'Milch', amount: 6, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['milch'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['reibkäse'] }
     ]
   },
   {
@@ -8656,14 +8656,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Stück', amount: 12, unit: 'Stk.', aisle: 'Sonstiges', chf: 16.3, tags: ['stück'] },
-      { name: 'Zucchetti', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['zucchetti'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Kräuterfrischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['kräuterfrischkäse'] },
-      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] },
-      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['reibkäse'] },
-      { name: 'Pinienkerne', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 2.1, tags: ['pinienkerne'] },
-      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['eier'] }
+      { name: 'Stück', amount: 12, unit: 'Stk.', aisle: 'Sonstiges', chf: 18, tags: ['stück'] },
+      { name: 'Zucchetti', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['zucchetti'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Kräuterfrischkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['kräuterfrischkäse'] },
+      { name: 'Paniermehl', amount: 80, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.2, tags: ['paniermehl'] },
+      { name: 'Reibkäse', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.9, tags: ['reibkäse'] },
+      { name: 'Pinienkerne', amount: 60, unit: 'g', aisle: 'Sonstiges', chf: 3.9, tags: ['pinienkerne'] },
+      { name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['eier'] }
     ]
   },
   {
@@ -8677,9 +8677,9 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Salatsauce', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['salatsauce'] },
-      { name: 'Blattsalat', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.0, tags: ['blattsalat'] },
-      { name: 'Gemüse', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 3.2, tags: ['gemüse'] }
+      { name: 'Salatsauce', amount: 1, unit: 'Portion', aisle: 'Gemüse & Obst', chf: 1, tags: ['salatsauce'] },
+      { name: 'Blattsalat', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['blattsalat'] },
+      { name: 'Gemüse', amount: 200, unit: 'g', aisle: 'Sonstiges', chf: 2, tags: ['gemüse'] }
     ]
   },
   {
@@ -8693,13 +8693,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zucchetti', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['zucchetti'] },
-      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
+      { name: 'Zucchetti', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['zucchetti'] },
+      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['gelbe', 'peperoni'] },
       { name: 'Cherrytomaten', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.4, tags: ['cherrytomaten'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'Rucola', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['rucola'] }
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Aceto balsamico bianco', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'Rucola', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['rucola'] }
     ]
   },
   {
@@ -8713,14 +8713,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Tomaten', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.8, tags: ['tomaten'] },
-      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['tomatenpüree'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Zucker', amount: 1, unit: 'Prise', aisle: 'Sonstiges', chf: 1.35, tags: ['zucker'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Tomaten', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['tomaten'] },
+      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['tomatenpüree'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Zucker', amount: 1, unit: 'Prise', aisle: 'Sonstiges', chf: 0.1, tags: ['zucker'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] }
     ]
   },
   {
@@ -8734,13 +8734,13 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Saisongemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 9.6, tags: ['saisongemüse'] },
-      { name: 'Schweinsbraten', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 20.0, tags: ['schweinsbraten'] },
-      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['senf'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitetes', 'gemüse'] },
-      { name: 'Rosmarin', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['rosmarin'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] }
+      { name: 'Saisongemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 6, tags: ['saisongemüse'] },
+      { name: 'Schweinsbraten', amount: 800, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.6, tags: ['schweinsbraten'] },
+      { name: 'Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['senf'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitetes', 'gemüse'] },
+      { name: 'Rosmarin', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['rosmarin'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] }
     ]
   },
   {
@@ -8754,14 +8754,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'grosse Gschwellti', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['gschwellti'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['lauch'] },
-      { name: 'Schinken', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 3.0, tags: ['schinken'] },
-      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['schnittlauch'] },
-      { name: 'Reibkäse', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['reibkäse'] },
-      { name: 'saurer Halbrahm', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['saurer', 'halbrahm'] }
+      { name: 'grosse Gschwellti', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['gschwellti'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Lauch', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['lauch'] },
+      { name: 'Schinken', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.8, tags: ['schinken'] },
+      { name: 'Schnittlauch', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['schnittlauch'] },
+      { name: 'Reibkäse', amount: 6, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['reibkäse'] },
+      { name: 'saurer Halbrahm', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.6, tags: ['saurer', 'halbrahm'] }
     ]
   },
   {
@@ -8775,12 +8775,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['bohnen'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] },
-      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['essig'] },
-      { name: 'Senf', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['senf'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'vorbereitete Bohnen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'bohnen'] }
+      { name: 'Bohnen', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.75, tags: ['bohnen'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] },
+      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['essig'] },
+      { name: 'Senf', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'vorbereitete Bohnen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['vorbereitete', 'bohnen'] }
     ]
   },
   {
@@ -8794,14 +8794,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bohnen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['bohnen'] },
-      { name: 'Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['kartoffeln'] },
-      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'hart gekochte Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['hart', 'gekochte', 'eier'] },
-      { name: 'Olivenöl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['olivenöl'] },
-      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['essig'] },
-      { name: 'Senf', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['senf'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] }
+      { name: 'Bohnen', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['bohnen'] },
+      { name: 'Kartoffeln', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1, tags: ['kartoffeln'] },
+      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'hart gekochte Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['hart', 'gekochte', 'eier'] },
+      { name: 'Olivenöl', amount: 6, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['olivenöl'] },
+      { name: 'Essig', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['essig'] },
+      { name: 'Senf', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['senf'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] }
     ]
   },
   {
@@ -8815,14 +8815,14 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['milch'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'feiner Maisgriess', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['feiner', 'maisgriess'] },
-      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['fra', 'che'] },
-      { name: 'Reibkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['reibkäse'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Milch', amount: 5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['milch'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'feiner Maisgriess', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.1, tags: ['feiner', 'maisgriess'] },
+      { name: 'Crème fraîche', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['fra', 'che'] },
+      { name: 'Reibkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.6, tags: ['reibkäse'] }
     ]
   },
   {
@@ -8836,14 +8836,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'kleiner Lauch', amount: 1, unit: 'Stange', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'lauch'] },
-      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['champignons'] },
-      { name: 'Crème fraîche', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['fra', 'che'] },
-      { name: 'Fischfilets ohne Haut', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['fischfilets', 'ohne', 'haut'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Dill', amount: 0.2, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['dill'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'kleiner Lauch', amount: 1, unit: 'Stange', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['kleiner', 'lauch'] },
+      { name: 'Champignons', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['champignons'] },
+      { name: 'Crème fraîche', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['fra', 'che'] },
+      { name: 'Fischfilets ohne Haut', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['fischfilets', 'ohne', 'haut'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Dill', amount: 0.2, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['dill'] }
     ]
   },
   {
@@ -8857,14 +8857,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'braune Linsen', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['braune', 'linsen'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] },
-      { name: 'Aceto balsamico', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['aceto', 'balsamico'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] },
-      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['zwiebel'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['peperoni'] },
-      { name: 'Stangensellerie', amount: 2, unit: 'Stängel', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['stangensellerie'] }
+      { name: 'braune Linsen', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['braune', 'linsen'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] },
+      { name: 'Aceto balsamico', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.45, tags: ['aceto', 'balsamico'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] },
+      { name: 'kleine Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Peperoni', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['peperoni'] },
+      { name: 'Stangensellerie', amount: 2, unit: 'Stängel', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['stangensellerie'] }
     ]
   },
   {
@@ -8878,12 +8878,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['sojasauce'] },
-      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limettensaft'] },
-      { name: 'Rohzucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 2.7, tags: ['rohzucker'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Tofu', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 7.5, tags: ['tofu'] }
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['limettensaft'] },
+      { name: 'Rohzucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['rohzucker'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Tofu', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 6.75, tags: ['tofu'] }
     ]
   },
   {
@@ -8897,14 +8897,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Teigwaren', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.6, tags: ['teigwaren'] },
-      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['halbrahm'] },
-      { name: 'Mascarpone', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.8, tags: ['mascarpone'] },
-      { name: 'Reibkäse', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['reibkäse'] },
-      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitrone'] },
-      { name: 'vorbereitete Teigwaren', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'teigwaren'] },
-      { name: 'Dill', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['dill'] },
-      { name: 'geräucherter Lachs', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 6.6, tags: ['geräucherter', 'lachs'] }
+      { name: 'Teigwaren', amount: 400, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.5, tags: ['teigwaren'] },
+      { name: 'Halbrahm', amount: 2.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 2.25, tags: ['halbrahm'] },
+      { name: 'Mascarpone', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['mascarpone'] },
+      { name: 'Reibkäse', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['reibkäse'] },
+      { name: 'Zitrone', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['zitrone'] },
+      { name: 'vorbereitete Teigwaren', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2, tags: ['vorbereitete', 'teigwaren'] },
+      { name: 'Dill', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['dill'] },
+      { name: 'geräucherter Lachs', amount: 150, unit: 'g', aisle: 'Fleisch & Fisch', chf: 7.8, tags: ['geräucherter', 'lachs'] }
     ]
   },
   {
@@ -8918,12 +8918,12 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kürbis'] },
-      { name: 'Fischfilets ohne Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 12.9, tags: ['fischfilets', 'ohne', 'haut'] },
-      { name: 'Kürbiskerne', amount: 6, unit: 'EL', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['kürbiskerne'] },
-      { name: 'Schnittlauch', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['schnittlauch'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['zitronensaft'] }
+      { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['kürbis'] },
+      { name: 'Fischfilets ohne Haut', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 24, tags: ['fischfilets', 'ohne', 'haut'] },
+      { name: 'Kürbiskerne', amount: 6, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['kürbiskerne'] },
+      { name: 'Schnittlauch', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['schnittlauch'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Zitronensaft', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zitronensaft'] }
     ]
   },
   {
@@ -8937,14 +8937,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'rote Linsen', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['rote', 'linsen'] },
-      { name: 'feiner Bulgur', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.0, tags: ['feiner', 'bulgur'] },
-      { name: 'Ajvar', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['ajvar'] },
-      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['tomatenpüree'] },
-      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['glattblättrige', 'petersilie'] },
-      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['frühlingszwiebeln'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'rote Linsen', amount: 100, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['rote', 'linsen'] },
+      { name: 'feiner Bulgur', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['feiner', 'bulgur'] },
+      { name: 'Ajvar', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.5, tags: ['ajvar'] },
+      { name: 'Tomatenpüree', amount: 1, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['tomatenpüree'] },
+      { name: 'glattblättrige Petersilie', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['glattblättrige', 'petersilie'] },
+      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['frühlingszwiebeln'] }
     ]
   },
   {
@@ -8958,13 +8958,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'tiefgekühlter Blattspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['tiefgekühlter', 'blattspinat'] },
-      { name: 'Hüttenkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['hüttenkäse'] },
-      { name: 'Pinienkerne', amount: 5, unit: 'EL', aisle: 'Sonstiges', chf: 1.75, tags: ['pinienkerne'] },
-      { name: 'getrocknete Cranberries', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['getrocknete', 'cranberries'] },
-      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['mehl'] },
-      { name: 'rechteckig ausgewallte Kuchenteige', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.0, tags: ['rechteckig', 'ausgewallte', 'kuchenteige'] },
-      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['ei'] }
+      { name: 'tiefgekühlter Blattspinat', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.9, tags: ['tiefgekühlter', 'blattspinat'] },
+      { name: 'Hüttenkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['hüttenkäse'] },
+      { name: 'Pinienkerne', amount: 5, unit: 'EL', aisle: 'Sonstiges', chf: 4.5, tags: ['pinienkerne'] },
+      { name: 'getrocknete Cranberries', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 0.75, tags: ['getrocknete', 'cranberries'] },
+      { name: 'Mehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['mehl'] },
+      { name: 'rechteckig ausgewallte Kuchenteige', amount: 2, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 15, tags: ['rechteckig', 'ausgewallte', 'kuchenteige'] },
+      { name: 'Ei', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.75, tags: ['ei'] }
     ]
   },
   {
@@ -8978,14 +8978,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kefen', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['kefen'] },
-      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
-      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['limettensaft'] },
-      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['sojasauce'] },
-      { name: 'grobkörniger Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['grobkörniger', 'senf'] },
-      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['frühlingszwiebel'] },
-      { name: 'Melone', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.7, tags: ['melone'] },
-      { name: 'Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['spinat'] }
+      { name: 'Kefen', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 2.55, tags: ['kefen'] },
+      { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.8, tags: ['olivenöl'] },
+      { name: 'Limettensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['limettensaft'] },
+      { name: 'Sojasauce', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sojasauce'] },
+      { name: 'grobkörniger Senf', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['grobkörniger', 'senf'] },
+      { name: 'Frühlingszwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['frühlingszwiebel'] },
+      { name: 'Melone', amount: 0.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.75, tags: ['melone'] },
+      { name: 'Spinat', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['spinat'] }
     ]
   },
   {
@@ -8999,12 +8999,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hüttenkäse', amount: 750, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 10.5, tags: ['hüttenkäse'] },
-      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['eier'] },
-      { name: 'Kräuterfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['kräuterfrischkäse'] },
-      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.05, tags: ['avocado'] },
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] },
-      { name: 'Rucola', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rucola'] }
+      { name: 'Hüttenkäse', amount: 750, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 8.6, tags: ['hüttenkäse'] },
+      { name: 'Eier', amount: 4, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 3, tags: ['eier'] },
+      { name: 'Kräuterfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['kräuterfrischkäse'] },
+      { name: 'Avocado', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['avocado'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Rucola', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rucola'] }
     ]
   },
   {
@@ -9018,14 +9018,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
-      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
-      { name: 'Lauch', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['lauch'] },
-      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.9, tags: ['bouillon'] },
-      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['äpfel'] },
-      { name: 'Thymian', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['thymian'] },
-      { name: 'Apfelsaft', amount: 1, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['apfelsaft'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zitronensaft'] },
-      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['halbrahm'] }
+      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['butter'] },
+      { name: 'Lauch', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Bouillon', amount: 2, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Äpfel', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['äpfel'] },
+      { name: 'Thymian', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['thymian'] },
+      { name: 'Apfelsaft', amount: 1, unit: 'dl', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['apfelsaft'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronensaft'] },
+      { name: 'Halbrahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.9, tags: ['halbrahm'] }
     ]
   },
   {
@@ -9039,14 +9039,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Tomaten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.25, tags: ['tomaten'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['kräuter'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'rote Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['rote', 'linsen'] }
+      { name: 'Tomaten', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.75, tags: ['tomaten'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kräuter', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kräuter'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Sellerie', amount: 0.2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.35, tags: ['sellerie'] },
+      { name: 'rote Linsen', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.5, tags: ['rote', 'linsen'] }
     ]
   },
   {
@@ -9060,13 +9060,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Brot', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 4.8, tags: ['brot'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Fonduemischung', amount: 800, unit: 'g', aisle: 'Gewürze & Öle', chf: 4.8, tags: ['fonduemischung'] },
-      { name: 'alkoholfreier Weisswein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.15, tags: ['alkoholfreier', 'weisswein'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['zitronensaft'] },
-      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['maisstärke'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] }
+      { name: 'Brot', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 4.5, tags: ['brot'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Fonduemischung', amount: 800, unit: 'g', aisle: 'Gewürze & Öle', chf: 21.2, tags: ['fonduemischung'] },
+      { name: 'alkoholfreier Weisswein', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 3.9, tags: ['alkoholfreier', 'weisswein'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['zitronensaft'] },
+      { name: 'Maisstärke', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['maisstärke'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] }
     ]
   },
   {
@@ -9080,11 +9080,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kernen-Nuss-Mischung', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.9, tags: ['kernen', 'nuss', 'mischung'] },
-      { name: 'Mehl', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['mehl'] },
-      { name: 'geriebener Sbrinz', amount: 70, unit: 'g', aisle: 'Sonstiges', chf: 1.1, tags: ['geriebener', 'sbrinz'] },
-      { name: 'kalte Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.45, tags: ['kalte', 'butter'] },
-      { name: 'Essig', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['essig'] }
+      { name: 'Kernen-Nuss-Mischung', amount: 40, unit: 'g', aisle: 'Sonstiges', chf: 0.4, tags: ['kernen', 'nuss', 'mischung'] },
+      { name: 'Mehl', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] },
+      { name: 'geriebener Sbrinz', amount: 70, unit: 'g', aisle: 'Sonstiges', chf: 2.15, tags: ['geriebener', 'sbrinz'] },
+      { name: 'kalte Butter', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['kalte', 'butter'] },
+      { name: 'Essig', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['essig'] }
     ]
   },
   {
@@ -9098,14 +9098,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
-      { name: 'Paniermehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['paniermehl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Majoran', amount: 4, unit: 'Zweige', aisle: 'Sonstiges', chf: 1.4, tags: ['majoran'] },
-      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 9.6, tags: ['gemüse'] },
-      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['milch'] },
-      { name: 'Kräuterfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['kräuterfrischkäse'] }
+      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
+      { name: 'Paniermehl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.15, tags: ['paniermehl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Majoran', amount: 4, unit: 'Zweige', aisle: 'Sonstiges', chf: 1.2, tags: ['majoran'] },
+      { name: 'Gemüse', amount: 600, unit: 'g', aisle: 'Sonstiges', chf: 6, tags: ['gemüse'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Kräuterfrischkäse', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.7, tags: ['kräuterfrischkäse'] }
     ]
   },
   {
@@ -9119,14 +9119,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
-      { name: 'Paniermehl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['paniermehl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Spinat', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.6, tags: ['spinat'] },
-      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.9, tags: ['speckwürfelchen'] },
-      { name: 'vorbereitete Zwiebel und Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'zwiebel', 'knoblauch'] },
-      { name: 'vorbereiteter Spinat', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereiteter', 'spinat'] }
+      { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 7.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
+      { name: 'Paniermehl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.3, tags: ['paniermehl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Spinat', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 7.6, tags: ['spinat'] },
+      { name: 'Speckwürfelchen', amount: 100, unit: 'g', aisle: 'Fleisch & Fisch', chf: 2.75, tags: ['speckwürfelchen'] },
+      { name: 'vorbereitete Zwiebel und Knoblauch', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.35, tags: ['vorbereitete', 'zwiebel', 'knoblauch'] },
+      { name: 'vorbereiteter Spinat', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.8, tags: ['vorbereiteter', 'spinat'] }
     ]
   },
   {
@@ -9140,14 +9140,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['nelken'] },
-      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['rahm'] },
-      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['mehl'] },
-      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['paprika'] },
-      { name: 'vorbereitete besteckte Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'besteckte', 'zwiebel'] },
-      { name: 'Brätkügeli', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['brätkügeli'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['nelken'] },
+      { name: 'Rahm', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.95, tags: ['rahm'] },
+      { name: 'Mehl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] },
+      { name: 'Paprika', amount: 2, unit: 'Msp.', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'vorbereitete besteckte Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['vorbereitete', 'besteckte', 'zwiebel'] },
+      { name: 'Brätkügeli', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['brätkügeli'] }
     ]
   },
   {
@@ -9161,14 +9161,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] },
-      { name: 'Knochen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['knochen'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['nelken'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['voressen'] }
+      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Rüebli', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rüebli'] },
+      { name: 'Knochen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['knochen'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['nelken'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['voressen'] }
     ]
   },
   {
@@ -9182,14 +9182,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Lorbeerblätter', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['lorbeerblätter'] },
-      { name: 'Nelken', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 10.9, tags: ['nelken'] },
-      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rüebli'] },
-      { name: 'Sellerie', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['sellerie'] },
-      { name: 'Markbeine', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 1.1, tags: ['markbeine'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Lorbeerblätter', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.6, tags: ['lorbeerblätter'] },
+      { name: 'Nelken', amount: 8, unit: 'Stk.', aisle: 'Sonstiges', chf: 12, tags: ['nelken'] },
+      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Rüebli', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Sellerie', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['sellerie'] },
+      { name: 'Markbeine', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 4.4, tags: ['markbeine'] }
     ]
   },
   {
@@ -9203,11 +9203,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Baguette à ca. 400 g', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['baguette'] },
-      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['tomaten'] },
-      { name: 'Mozzarella', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.8, tags: ['mozzarella'] },
-      { name: 'getrockneter Oregano', amount: 0.2, unit: 'KL', aisle: 'Sonstiges', chf: 0.35, tags: ['getrockneter', 'oregano'] },
-      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.4, tags: ['reibkäse'] }
+      { name: 'Baguette à ca. 400 g', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.4, tags: ['baguette'] },
+      { name: 'Tomaten', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['tomaten'] },
+      { name: 'Mozzarella', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 4.05, tags: ['mozzarella'] },
+      { name: 'getrockneter Oregano', amount: 0.2, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['getrockneter', 'oregano'] },
+      { name: 'Reibkäse', amount: 4, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1, tags: ['reibkäse'] }
     ]
   },
   {
@@ -9221,10 +9221,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] }
+      { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 2, tags: ['kartoffeln'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] }
     ]
   },
   {
@@ -9238,11 +9238,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.05, tags: ['öl'] },
-      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['zitronensaft'] },
-      { name: 'Orangensaft', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['orangensaft'] },
-      { name: 'flüssiger Honig', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 1.35, tags: ['flüssiger', 'honig'] },
-      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['rüebli'] }
+      { name: 'Öl', amount: 3, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.3, tags: ['öl'] },
+      { name: 'Zitronensaft', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zitronensaft'] },
+      { name: 'Orangensaft', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['orangensaft'] },
+      { name: 'flüssiger Honig', amount: 1, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['flüssiger', 'honig'] },
+      { name: 'Rüebli', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rüebli'] }
     ]
   },
   {
@@ -9256,14 +9256,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['lorbeerblätter'] },
-      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['nelken'] },
-      { name: 'Knochen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 2.7, tags: ['knochen'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 6.4, tags: ['voressen'] },
-      { name: 'vorbereitete Knochen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitete', 'knochen'] },
-      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['mehl'] }
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Lorbeerblätter', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 0.3, tags: ['lorbeerblätter'] },
+      { name: 'Nelken', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 6, tags: ['nelken'] },
+      { name: 'Knochen', amount: 2, unit: 'Stk.', aisle: 'Sonstiges', chf: 3, tags: ['knochen'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'Voressen', amount: 400, unit: 'g', aisle: 'Sonstiges', chf: 4, tags: ['voressen'] },
+      { name: 'vorbereitete Knochen', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitete', 'knochen'] },
+      { name: 'Mehl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.1, tags: ['mehl'] }
     ]
   },
   {
@@ -9277,14 +9277,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['rote', 'peperoni'] },
-      { name: 'Essiggurken', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 4.4, tags: ['essiggurken'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Rindfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['rindfleisch'] },
-      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['öl'] },
-      { name: 'vorbereitetes Fleisch', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitetes', 'fleisch'] },
-      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['vorbereitetes', 'gemüse'] },
-      { name: 'Paprika', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['paprika'] }
+      { name: 'rote Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['rote', 'peperoni'] },
+      { name: 'Essiggurken', amount: 4, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 15.2, tags: ['essiggurken'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Rindfleisch', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['rindfleisch'] },
+      { name: 'Öl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['öl'] },
+      { name: 'vorbereitetes Fleisch', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitetes', 'fleisch'] },
+      { name: 'vorbereitetes Gemüse', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['vorbereitetes', 'gemüse'] },
+      { name: 'Paprika', amount: 2, unit: 'EL', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['paprika'] }
     ]
   },
   {
@@ -9298,14 +9298,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Maisstärke', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['maisstärke'] },
-      { name: 'Aceto balsamico bianco', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.35, tags: ['aceto', 'balsamico', 'bianco'] },
-      { name: 'Rohzucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 2.7, tags: ['rohzucker'] },
-      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['paprika'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Tofu', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 7.5, tags: ['tofu'] },
-      { name: 'Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['peperoni'] },
-      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['frühlingszwiebeln'] }
+      { name: 'Maisstärke', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.25, tags: ['maisstärke'] },
+      { name: 'Aceto balsamico bianco', amount: 1, unit: 'EL', aisle: 'Sonstiges', chf: 0.15, tags: ['aceto', 'balsamico', 'bianco'] },
+      { name: 'Rohzucker', amount: 2, unit: 'KL', aisle: 'Sonstiges', chf: 0.1, tags: ['rohzucker'] },
+      { name: 'Paprika', amount: 1, unit: 'KL', aisle: 'Gemüse & Obst', chf: 0.1, tags: ['paprika'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Tofu', amount: 500, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 6.75, tags: ['tofu'] },
+      { name: 'Peperoni', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.3, tags: ['peperoni'] },
+      { name: 'Frühlingszwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['frühlingszwiebeln'] }
     ]
   },
   {
@@ -9319,11 +9319,11 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Rührgebratenes Gemüse', amount: 1, unit: 'Portion', aisle: 'Sonstiges', chf: 1.35, tags: ['rührgebratenes', 'gemüse'] },
-      { name: 'Tortillas', amount: 8, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 14.95, tags: ['tortillas'] },
-      { name: 'Frischkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.2, tags: ['frischkäse'] },
-      { name: 'getrocknete Tomaten', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 5.8, tags: ['getrocknete', 'tomaten'] },
-      { name: 'Rucola', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['rucola'] }
+      { name: 'Rührgebratenes Gemüse', amount: 1, unit: 'Portion', aisle: 'Sonstiges', chf: 1, tags: ['rührgebratenes', 'gemüse'] },
+      { name: 'Tortillas', amount: 8, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 19.2, tags: ['tortillas'] },
+      { name: 'Frischkäse', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.3, tags: ['frischkäse'] },
+      { name: 'getrocknete Tomaten', amount: 8, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.4, tags: ['getrocknete', 'tomaten'] },
+      { name: 'Rucola', amount: 40, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['rucola'] }
     ]
   },
   {
@@ -9337,13 +9337,13 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Rohzucker', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 1.4, tags: ['rohzucker'] },
+      { name: 'Rohzucker', amount: 4, unit: 'EL', aisle: 'Sonstiges', chf: 0.3, tags: ['rohzucker'] },
       { name: 'Sesam', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['sesam'] },
-      { name: 'Sojasauce', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 2.1, tags: ['sojasauce'] },
-      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.4, tags: ['öl'] },
-      { name: 'Ingwer', amount: 2, unit: 'cm', aisle: 'Gemüse & Obst', chf: 1.55, tags: ['ingwer'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Broccoli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 5.7, tags: ['broccoli'] }
+      { name: 'Sojasauce', amount: 6, unit: 'EL', aisle: 'Gewürze & Öle', chf: 1.5, tags: ['sojasauce'] },
+      { name: 'Öl', amount: 4, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['öl'] },
+      { name: 'Ingwer', amount: 2, unit: 'cm', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['ingwer'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Broccoli', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['broccoli'] }
     ]
   },
   {
@@ -9357,14 +9357,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'proteinreich'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Mehl', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['mehl'] },
-      { name: 'Hefe', amount: 0.5, unit: 'Würfel', aisle: 'Sonstiges', chf: 0.7, tags: ['hefe'] },
-      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
-      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 3.5, tags: ['ricotta'] },
-      { name: 'Reibkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['reibkäse'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Pinienkerne', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 1.75, tags: ['pinienkerne'] },
-      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rosmarin'] }
+      { name: 'Mehl', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.1, tags: ['mehl'] },
+      { name: 'Hefe', amount: 0.5, unit: 'Würfel', aisle: 'Sonstiges', chf: 0.3, tags: ['hefe'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.4, tags: ['olivenöl'] },
+      { name: 'Ricotta', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.9, tags: ['ricotta'] },
+      { name: 'Reibkäse', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 2.4, tags: ['reibkäse'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Pinienkerne', amount: 50, unit: 'g', aisle: 'Sonstiges', chf: 3.25, tags: ['pinienkerne'] },
+      { name: 'Rosmarin', amount: 2, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['rosmarin'] }
     ]
   },
   {
@@ -9378,10 +9378,10 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Gemüsereste', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 16.0, tags: ['gemüsereste'] },
-      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
-      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.3, tags: ['knoblauchzehen'] },
-      { name: 'Kräuterreste', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['kräuterreste'] }
+      { name: 'Gemüsereste', amount: 1, unit: 'kg', aisle: 'Sonstiges', chf: 10, tags: ['gemüsereste'] },
+      { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.6, tags: ['zwiebeln'] },
+      { name: 'Knoblauchzehen', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 2.7, tags: ['knoblauchzehen'] },
+      { name: 'Kräuterreste', amount: 1, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 1.85, tags: ['kräuterreste'] }
     ]
   },
   {
@@ -9395,12 +9395,12 @@ export const CATALOG = [
     categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Spinat', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 6.0, tags: ['spinat'] },
-      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 1.35, tags: ['muskat'] },
-      { name: 'Rahm', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['rahm'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Spinat', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.75, tags: ['spinat'] },
+      { name: 'Muskat', amount: 1, unit: 'wenig', aisle: 'Sonstiges', chf: 0.15, tags: ['muskat'] },
+      { name: 'Rahm', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['rahm'] }
     ]
   },
   {
@@ -9414,14 +9414,14 @@ export const CATALOG = [
     categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Hartweizengriess', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['hartweizengriess'] },
-      { name: 'feine Haferflocken', amount: 130, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.85, tags: ['feine', 'haferflocken'] },
-      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['bouillon'] },
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['lauch'] },
-      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['rüebli'] },
-      { name: 'kleiner Zucchetto', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['kleiner', 'zucchetto'] },
-      { name: 'Reibkäse', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.3, tags: ['reibkäse'] }
+      { name: 'Hartweizengriess', amount: 80, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['hartweizengriess'] },
+      { name: 'feine Haferflocken', amount: 130, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['feine', 'haferflocken'] },
+      { name: 'Bouillon', amount: 1, unit: 'KL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] },
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Lauch', amount: 1, unit: 'Stange', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['lauch'] },
+      { name: 'Rüebli', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'kleiner Zucchetto', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.2, tags: ['kleiner', 'zucchetto'] },
+      { name: 'Reibkäse', amount: 50, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.2, tags: ['reibkäse'] }
     ]
   },
   {
@@ -9435,8 +9435,8 @@ export const CATALOG = [
     categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
-      { name: 'Bratbutter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['bratbutter'] },
-      { name: 'Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['kartoffeln'] }
+      { name: 'Bratbutter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.5, tags: ['bratbutter'] },
+      { name: 'Kartoffeln', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 2.5, tags: ['kartoffeln'] }
     ]
   },
   {
@@ -9450,14 +9450,14 @@ export const CATALOG = [
     categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
-      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
-      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
-      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.65, tags: ['knoblauchzehe'] },
-      { name: 'Thymian', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.4, tags: ['thymian'] },
-      { name: 'Zucchetto', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['zucchetto'] },
-      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
-      { name: 'Aubergine', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['aubergine'] },
-      { name: 'Fischfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 15.2, tags: ['fischfilets'] }
+      { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['öl'] },
+      { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.3, tags: ['zwiebel'] },
+      { name: 'Knoblauchzehe', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.35, tags: ['knoblauchzehe'] },
+      { name: 'Thymian', amount: 4, unit: 'Zweige', aisle: 'Gemüse & Obst', chf: 1.2, tags: ['thymian'] },
+      { name: 'Zucchetto', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.5, tags: ['zucchetto'] },
+      { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['gelbe', 'peperoni'] },
+      { name: 'Aubergine', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['aubergine'] },
+      { name: 'Fischfilets', amount: 400, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['fischfilets'] }
     ]
   }
 ];

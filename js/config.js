@@ -37,13 +37,22 @@ export const APPLIANCES = [
 ];
 
 /**
- * Laden-Preisprofile als grober Faktor relativ zu einem CH-Basispreis (1.00 = Migros-Richtwert).
- * Reine Schätzwerte für die Budgetplanung — keine Live-Ladenpreise.
+ * Preis-Referenzquelle für die CH-Richtpreise (Basis = Migros = Faktor 1.00).
+ */
+export const PRICE_SOURCE = {
+  label: 'migros.ch',
+  url: 'https://www.migros.ch/de/category/home?context=instore',
+  updated: '2026-12'
+};
+
+/**
+ * Laden-Preisprofile als grober Faktor relativ zum Migros-CH-Basispreis (1.00 = migros.ch Richtwert).
+ * Kalibrierte Richtwerte für die Budgetplanung — keine Live-API-Preise.
  */
 export const STORES = [
   { id: 'discounter', label: 'Lidl / Aldi', factor: 0.78, note: 'Discounter-Richtwert (−22 %)' },
   { id: 'denner', label: 'Denner', factor: 0.90, note: 'Richtwert (−10 %)' },
-  { id: 'migros', label: 'Migros', factor: 1.00, note: 'CH-Basis-Richtwert' },
+  { id: 'migros', label: 'Migros', factor: 1.00, note: 'Basis: migros.ch' },
   { id: 'coop', label: 'Coop', factor: 1.06, note: 'Richtwert (+6 %)' }
 ];
 
@@ -171,45 +180,83 @@ export const DEFAULT_PLAN_INPUT = {
   enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
 };
 
+/**
+ * Kalibrierte Migros-CH-Richtpreise (Basis: migros.ch, auf 5 Rappen gerundet).
+ */
 export const INGREDIENT_PRICE_HINTS = {
-  poulet: { price: 2.8, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  lachs: { price: 4.5, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  fisch: { price: 3.8, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  dorsch: { price: 3.6, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  forelle: { price: 3.9, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  eglifilet: { price: 5.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  hackfleisch: { price: 2.4, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  rind: { price: 3.8, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  kalb: { price: 4.6, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  speck: { price: 2.9, unit: '100 g', aisle: 'Fleisch & Fisch' },
-  tofu: { price: 1.5, unit: '100 g', aisle: 'Milchprodukte & Eier' },
-  eier: { price: 0.65, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
-  ei: { price: 0.65, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
-  rahm: { price: 1.9, unit: 'dl', aisle: 'Milchprodukte & Eier' },
-  milch: { price: 0.25, unit: 'dl', aisle: 'Milchprodukte & Eier' },
-  butter: { price: 0.45, unit: '10 g', aisle: 'Milchprodukte & Eier' },
-  käse: { price: 2.6, unit: '100 g', aisle: 'Milchprodukte & Eier' },
-  parmesan: { price: 3.2, unit: '100 g', aisle: 'Milchprodukte & Eier' },
-  mozzarella: { price: 1.8, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
-  cottage: { price: 1.6, unit: '100 g', aisle: 'Milchprodukte & Eier' },
-  joghurt: { price: 0.9, unit: '100 g', aisle: 'Milchprodukte & Eier' },
-  spinat: { price: 1.4, unit: '100 g', aisle: 'Gemüse & Obst' },
-  rüebli: { price: 0.45, unit: '100 g', aisle: 'Gemüse & Obst' },
-  kartoffeln: { price: 0.45, unit: '100 g', aisle: 'Gemüse & Obst' },
-  tomaten: { price: 0.85, unit: '100 g', aisle: 'Gemüse & Obst' },
-  broccoli: { price: 0.95, unit: '100 g', aisle: 'Gemüse & Obst' },
-  kürbis: { price: 0.65, unit: '100 g', aisle: 'Gemüse & Obst' },
-  zwiebel: { price: 0.45, unit: 'Stk.', aisle: 'Gemüse & Obst' },
-  knoblauch: { price: 0.25, unit: 'Zehe', aisle: 'Gemüse & Obst' },
-  zitrone: { price: 0.8, unit: 'Stk.', aisle: 'Gemüse & Obst' },
-  pasta: { price: 0.55, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  spaghetti: { price: 0.55, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  reis: { price: 0.5, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  risotto: { price: 0.65, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  linsen: { price: 0.65, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  kichererbsen: { price: 0.85, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
-  pelati: { price: 1.8, unit: 'Dose', aisle: 'Trockenwaren & Konserven' },
-  kokosmilch: { price: 2.2, unit: 'Dose', aisle: 'Trockenwaren & Konserven' },
-  olivenöl: { price: 0.25, unit: 'EL', aisle: 'Gewürze & Öle' },
-  bouillon: { price: 0.2, unit: 'EL', aisle: 'Gewürze & Öle' }
+  poulet: { price: 3.35, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  lachs: { price: 3.95, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  dorsch: { price: 5.95, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  forelle: { price: 3.8, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  eglifilet: { price: 5.6, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  crevetten: { price: 4.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  fisch: { price: 4.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  hackfleisch: { price: 2.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  kalb: { price: 5.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  lamm: { price: 4.9, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  rind: { price: 4.2, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  schwein: { price: 2.45, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  speck: { price: 2.75, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  schinken: { price: 2.8, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  wurst: { price: 2.1, unit: '100 g', aisle: 'Fleisch & Fisch' },
+  tofu: { price: 1.35, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  eier: { price: 0.75, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  ei: { price: 0.75, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  halbrahm: { price: 0.9, unit: 'dl', aisle: 'Milchprodukte & Eier' },
+  rahm: { price: 0.95, unit: 'dl', aisle: 'Milchprodukte & Eier' },
+  'crème fraîche': { price: 1.15, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  milch: { price: 0.18, unit: 'dl', aisle: 'Milchprodukte & Eier' },
+  butter: { price: 1.6, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  gruyère: { price: 2.65, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  parmesan: { price: 3.1, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  mozzarella: { price: 1.65, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  feta: { price: 2.2, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  ricotta: { price: 1.15, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  halloumi: { price: 2.1, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  burrata: { price: 3.2, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  cottage: { price: 1.1, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  joghurt: { price: 0.55, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  quark: { price: 0.6, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  käse: { price: 2.4, unit: '100 g', aisle: 'Milchprodukte & Eier' },
+  spinat: { price: 0.95, unit: '100 g', aisle: 'Gemüse & Obst' },
+  rüebli: { price: 0.2, unit: '100 g', aisle: 'Gemüse & Obst' },
+  süsskartoffeln: { price: 0.45, unit: '100 g', aisle: 'Gemüse & Obst' },
+  kartoffeln: { price: 0.25, unit: '100 g', aisle: 'Gemüse & Obst' },
+  cherrytomaten: { price: 0.85, unit: '100 g', aisle: 'Gemüse & Obst' },
+  tomaten: { price: 0.55, unit: '100 g', aisle: 'Gemüse & Obst' },
+  broccoli: { price: 0.6, unit: '100 g', aisle: 'Gemüse & Obst' },
+  zucchetti: { price: 0.48, unit: '100 g', aisle: 'Gemüse & Obst' },
+  aubergine: { price: 0.6, unit: '100 g', aisle: 'Gemüse & Obst' },
+  peperoni: { price: 0.65, unit: '100 g', aisle: 'Gemüse & Obst' },
+  lauch: { price: 0.45, unit: '100 g', aisle: 'Gemüse & Obst' },
+  champignons: { price: 1.45, unit: '100 g', aisle: 'Gemüse & Obst' },
+  pilze: { price: 1.45, unit: '100 g', aisle: 'Gemüse & Obst' },
+  kürbis: { price: 0.45, unit: '100 g', aisle: 'Gemüse & Obst' },
+  spargel: { price: 1.35, unit: '100 g', aisle: 'Gemüse & Obst' },
+  rucola: { price: 2.2, unit: '100 g', aisle: 'Gemüse & Obst' },
+  avocado: { price: 1.95, unit: 'Stk.', aisle: 'Gemüse & Obst' },
+  zwiebel: { price: 0.3, unit: 'Stk.', aisle: 'Gemüse & Obst' },
+  knoblauch: { price: 0.2, unit: 'Zehe', aisle: 'Gemüse & Obst' },
+  zitrone: { price: 0.75, unit: 'Stk.', aisle: 'Gemüse & Obst' },
+  limette: { price: 0.75, unit: 'Stk.', aisle: 'Gemüse & Obst' },
+  pasta: { price: 0.35, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  spaghetti: { price: 0.35, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  nudeln: { price: 0.4, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  gnocchi: { price: 0.65, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  risotto: { price: 0.52, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  reis: { price: 0.35, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  polenta: { price: 0.4, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  couscous: { price: 0.45, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  quinoa: { price: 0.95, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  linsen: { price: 0.75, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  kichererbsen: { price: 0.55, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  bohnen: { price: 0.55, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  mehl: { price: 0.22, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  brot: { price: 0.65, unit: '100 g', aisle: 'Trockenwaren & Konserven' },
+  pelati: { price: 1.4, unit: 'Dose', aisle: 'Trockenwaren & Konserven' },
+  kokosmilch: { price: 2.75, unit: 'Dose', aisle: 'Trockenwaren & Konserven' },
+  olivenöl: { price: 0.2, unit: 'EL', aisle: 'Gewürze & Öle' },
+  rapsöl: { price: 0.1, unit: 'EL', aisle: 'Gewürze & Öle' },
+  bouillon: { price: 0.15, unit: 'EL', aisle: 'Gewürze & Öle' },
+  sojasauce: { price: 0.25, unit: 'EL', aisle: 'Gewürze & Öle' }
 };

@@ -1102,17 +1102,27 @@ export function parseIngredientLines(text) {
     for (const [hintKey, info] of Object.entries(INGREDIENT_PRICE_HINTS)) {
       if (norm.includes(normalizeText(hintKey))) {
         aisle = info.aisle;
-        // Grobe Schätzung je nach Einheit
-        if (unit.toLowerCase() === 'g') {
-          chf = (amount / 100) * info.price;
-        } else if (unit.toLowerCase() === 'kg') {
-          chf = amount * 10 * info.price;
-        } else if (unit.toLowerCase() === 'dl') {
-          chf = Math.max(0.4, amount * 0.8);
-        } else if (unit.toLowerCase() === 'el' || unit.toLowerCase() === 'tl') {
-          chf = Math.max(0.3, amount * 0.35);
+        const u = unit.toLowerCase();
+        const hintUnit = String(info.unit || '').toLowerCase();
+        if (u === 'g') {
+          if (hintUnit === '100 g') chf = (amount / 100) * info.price;
+          else if (hintUnit === 'dose') chf = (amount / 400) * info.price;
+          else if (hintUnit === 'stk.') chf = (amount / 150) * info.price;
+          else chf = (amount / 100) * info.price;
+        } else if (u === 'kg') {
+          chf = amount * 10 * (hintUnit === '100 g' ? info.price : info.price * 0.6);
+        } else if (u === 'dl') {
+          chf = hintUnit === 'dl' ? amount * info.price : hintUnit === 'dose' ? (amount / 4) * info.price : amount * info.price;
+        } else if (u === 'ml') {
+          chf = hintUnit === 'dl' ? (amount / 100) * info.price : hintUnit === 'dose' ? (amount / 400) * info.price : (amount / 100) * info.price;
+        } else if (u === 'l') {
+          chf = hintUnit === 'dl' ? amount * 10 * info.price : amount * 10 * info.price;
+        } else if (u === 'el') {
+          chf = hintUnit === 'el' ? amount * info.price : Math.max(0.2, (amount * 15 / 100) * info.price);
+        } else if (u === 'tl' || u === 'kl') {
+          chf = hintUnit === 'el' ? (amount / 3) * info.price : Math.max(0.15, (amount * 5 / 100) * info.price);
         } else {
-          chf = Math.max(0.6, amount * info.price);
+          chf = Math.max(0.35, amount * info.price);
         }
         break;
       }

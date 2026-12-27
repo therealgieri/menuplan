@@ -3,6 +3,7 @@ import {
   CATEGORIES,
   APPLIANCES,
   STORES,
+  PRICE_SOURCE,
   SOURCES,
   AISLES,
   PANTRY_SUGGESTIONS,
@@ -60,6 +61,10 @@ function getSource(id) {
 
 function getStore(id) {
   return STORES.find((s) => s.id === id) || STORES[2];
+}
+
+function renderPriceSourceLink() {
+  return `<a href="${escapeHtml(PRICE_SOURCE.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">${escapeHtml(PRICE_SOURCE.label)} ↗</a>`;
 }
 
 function getWeekdayLabel(id) {
@@ -1021,7 +1026,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div class="card">
         <span class="kicker kicker-teal">Schritt 2</span>
         <h2 class="card-title">Wochenbudget (nur Zukäufe)</h2>
-        <p class="card-sub">Schätzung in CHF exklusive bereits vorhandener Vorräte.</p>
+        <p class="card-sub">Schätzung in CHF exklusive bereits vorhandener Vorräte · Preisbasis: ${renderPriceSourceLink()}.</p>
         <div class="grid-2">
           <div class="field">
             <label for="budget-input">Budget in CHF</label>
@@ -1188,7 +1193,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     return `
       <div class="page-intro">
         <h1>Dein Menüplan</h1>
-        <p>Saison: ${escapeHtml(season.label)} · ${escapeHtml(store.label)}-Richtpreise · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
+        <p>Saison: ${escapeHtml(season.label)} · ${escapeHtml(store.label)}-Richtpreise (Basis: ${renderPriceSourceLink()}) · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
       </div>
 
       <div class="card">
@@ -1447,7 +1452,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     return `
       <div class="page-intro">
         <h1>Einkaufsliste</h1>
-        <p>${openItems.length} Artikel zu kaufen · ${doneItems.length} erledigt / vorrätig · Richtwert ${escapeHtml(store.label)}.</p>
+        <p>${openItems.length} Artikel zu kaufen · ${doneItems.length} erledigt / vorrätig · Richtwert ${escapeHtml(store.label)} (Basis: ${renderPriceSourceLink()}).</p>
       </div>
 
       <div class="card export-card">
