@@ -70,7 +70,7 @@ function assert(cond, msg) {
 }
 
 // Katalog-Integrität prüfen
-assert(Array.isArray(CATALOG) && CATALOG.length >= 400, 'Katalog hat >= 400 Rezepte (ist ' + CATALOG.length + ')');
+assert(Array.isArray(CATALOG) && CATALOG.length >= 1400, 'Katalog hat >= 1400 Rezepte (ist ' + CATALOG.length + ')');
 const ids = new Set();
 const sourceIds = new Set(SOURCES.map(s => s.id));
 const catIds = new Set(CATEGORIES.map(c => c.id));
@@ -90,7 +90,7 @@ for (const r of CATALOG) {
   for (const a of r.appliances) assert(appIds.has(a), 'Unbekanntes Gerät ' + a + ' in ' + r.id);
 }
 
-for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin']) {
+for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi']) {
   assert(usedSources.has(needed), 'Quelle fehlt im Katalog: ' + needed);
 }
 
@@ -359,6 +359,7 @@ assert(detectSourceFromUrl('https://fooby.ch/de/rezepte/14870/kuerbis-spinat-las
 assert(detectSourceFromUrl('https://meintiptopf.ch/rezepte/317') === 'meintiptopf', 'Erkennt meintiptopf');
 assert(detectSourceFromUrl('https://www.gaultmillau.ch/rezepte/hackbraten-mit-stock-122677') === 'gaultmillau', 'Erkennt gaultmillau');
 assert(detectSourceFromUrl('https://guide.michelin.com/de/de/article/dining-in/rezept-dinkelrisotto-baerlauch-confiertes-eigelb') === 'michelin', 'Erkennt michelin');
+assert(detectSourceFromUrl('https://www.bettybossi.ch/de/rezepte/rezept/zwiebel-im-pouletmantel-10002343/') === 'bettybossi', 'Erkennt bettybossi');
 
 const parsed = parseIngredientLines('400 g Spaghetti\n2 Stk. Eier\n2 dl Rahm');
 assert(parsed.length === 3 && parsed[0].amount === 400 && parsed[0].unit === 'g', 'Zutaten-Parser funktioniert');
@@ -449,7 +450,8 @@ const sidePlan = {
   entries: [{ entryId: 's1', recipeId: 'gm-lachsragout', day: 'mo', eatDays: ['mo'], workDays: ['di'], portions: 4, sideId: 'side-reis' }]
 };
 const sideShopping = buildShoppingList(CATALOG, sidePlan, [], []);
-assert(sideShopping.some(i => i.name === 'Basmatireis' && i.amount === 320), 'Basic-Beilage (320 g Basmatireis für 4 Port.) landet korrekt auf der Einkaufsliste');
+assert(sideShopping.some(i => i.name === 'Basmatireis' && i.amount === 300), 'Beilage (300 g Basmatireis für 4 Port.) landet korrekt auf der Einkaufsliste');
+assert(BASIC_SIDES.every(s => s.source === 'meintiptopf' && typeof s.url === 'string' && s.url.startsWith('https://meintiptopf.ch/rezepte/')), 'Alle Beilagen verweisen auf verifizierte Mein-Tiptopf-Rezepte');
 const sidePdf = buildMenuPlanPdfHtml({ plan: sidePlan, allRecipes: CATALOG, pantryTags: [], storeLabel: 'Migros', seasonLabel: 'Winter' });
 assert(sidePdf.includes('Basmatireis') && sidePdf.includes('Beilage'), 'PDF-Export zeigt die Basic-Beilage im Wochenplan und in den Zutaten');
 

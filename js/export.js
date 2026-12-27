@@ -295,7 +295,7 @@ export function buildMenuPlanPdfHtml({
           <ul class="pdf-ing-grid">
             ${ingItemsHtml || '<li class="pdf-empty">Keine Zutaten hinterlegt</li>'}
           </ul>
-          ${recipe.url ? `<div class="pdf-recipe-url">Rezept-Link: ${escapePdfHtml(recipe.url)}</div>` : ''}
+          ${recipe.url ? `<div class="pdf-recipe-url">Rezept-Link: ${escapePdfHtml(recipe.url)}${side && side.url ? ` · Beilage (Mein Tiptopf): ${escapePdfHtml(side.url)}` : ''}</div>` : ''}
         </article>
       `;
     })

@@ -99,6 +99,14 @@ export function loadState() {
         savedVal !== undefined ? Math.max(0, Number(savedVal) || 0) : base.planInput.targets[cat.id] || 0;
     }
 
+    let enabledSources = Array.isArray(parsedInput.enabledSources) && parsedInput.enabledSources.length > 0
+      ? [...parsedInput.enabledSources]
+      : [...base.planInput.enabledSources];
+    // Neue Quelle Betty Bossi automatisch aktivieren, sofern alte Standardquellen aktiv waren
+    if (!enabledSources.includes('bettybossi') && enabledSources.length >= 4) {
+      enabledSources.push('bettybossi');
+    }
+
     return {
       ...base,
       ...parsed,
@@ -110,7 +118,8 @@ export function loadState() {
         days: cookDays.length > 0 ? cookDays : base.planInput.days,
         portionsPerMeal,
         workPortionsPerDay,
-        targets: mergedTargets
+        targets: mergedTargets,
+        enabledSources
       },
       checkedItems: parsed.checkedItems || {},
       customShoppingItems: Array.isArray(parsed.customShoppingItems)

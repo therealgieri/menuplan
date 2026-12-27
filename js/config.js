@@ -93,6 +93,13 @@ export const SOURCES = [
     color: '#a3242b'
   },
   {
+    id: 'bettybossi',
+    label: 'Betty Bossi',
+    domain: 'bettybossi.ch',
+    homeUrl: 'https://www.bettybossi.ch/de/rezepte/',
+    color: '#b91c1c'
+  },
+  {
     id: 'custom',
     label: 'Eigenes Rezept',
     domain: 'lokal',
@@ -137,36 +144,42 @@ export const PANTRY_SUGGESTIONS = [
 export const DEFAULT_SHORTCUT_NAME = 'Einkaufsliste Erinnerungen';
 
 /**
- * Basic-Beilagen (Migros-CH-Richtpreise für 2 Portionen) zur automatischen
- * Ergänzung von Gerichten ohne eigene Stärkebeilage (z. B. Fisch an Sauce, Braten).
+ * Beilagen (hauptsächlich von Mein Tiptopf, mit Migros-CH-Richtpreisen für 2 Portionen)
+ * zur automatischen Ergänzung von Gerichten ohne eigene Stärkebeilage (z. B. Fisch an Sauce, Braten).
  */
 export const BASIC_SIDES = [
   {
     id: 'side-reis',
     label: 'Basmatireis',
     short: 'Reis',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/289',
     prepMinutes: 15,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Basmatireis', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['reis'] }
+      { name: 'Basmatireis', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['reis'] }
     ]
   },
   {
     id: 'side-pasta',
     label: 'Pasta',
     short: 'Pasta',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/307',
     prepMinutes: 12,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Pasta', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['pasta'] }
+      { name: 'Pasta', amount: 180, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['pasta'] }
     ]
   },
   {
     id: 'side-polenta',
     label: 'Cremige Polenta',
     short: 'Polenta',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/521',
     prepMinutes: 15,
     basePortions: 2,
     categories: ['vegetarisch'],
@@ -180,22 +193,26 @@ export const BASIC_SIDES = [
     id: 'side-kartoffeln',
     label: 'Salzkartoffeln',
     short: 'Kartoffeln',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/265',
     prepMinutes: 20,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln'] }
+      { name: 'Kartoffeln festkochend', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['kartoffeln'] }
     ]
   },
   {
     id: 'side-bratkartoffeln',
     label: 'Bratkartoffeln',
     short: 'Bratkartoffeln',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/272',
     prepMinutes: 25,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln'] },
+      { name: 'Kartoffeln festkochend', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['kartoffeln'] },
       { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] }
     ]
   },
@@ -203,6 +220,8 @@ export const BASIC_SIDES = [
     id: 'side-roesti',
     label: 'Rösti',
     short: 'Rösti',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/270',
     prepMinutes: 20,
     basePortions: 2,
     categories: ['vegetarisch'],
@@ -212,20 +231,40 @@ export const BASIC_SIDES = [
     ]
   },
   {
+    id: 'side-kartoffelstock',
+    label: 'Kartoffelstock',
+    short: 'Kartoffelstock',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/267',
+    prepMinutes: 25,
+    basePortions: 2,
+    categories: ['vegetarisch'],
+    ingredients: [
+      { name: 'Kartoffeln mehligkochend', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kartoffeln'] },
+      { name: 'Milch', amount: 1, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.2, tags: ['milch'] },
+      { name: 'Butter', amount: 15, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] }
+    ]
+  },
+  {
     id: 'side-pommes',
     label: 'Pommes',
     short: 'Pommes',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/274',
     prepMinutes: 25,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Pommes frites (TK)', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['pommes', 'kartoffeln'] }
+      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['pommes', 'kartoffeln'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] }
     ]
   },
   {
     id: 'side-quinoa',
     label: 'Quinoa',
     short: 'Quinoa',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/630',
     prepMinutes: 15,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
@@ -237,18 +276,22 @@ export const BASIC_SIDES = [
     id: 'side-couscous',
     label: 'Couscous',
     short: 'Couscous',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/300',
     prepMinutes: 8,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
-      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['couscous'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+      { name: 'Couscous', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['couscous'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'TL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['bouillon'] }
     ]
   },
   {
     id: 'side-baguette',
     label: 'Knuspriges Baguette / Brot',
     short: 'Brot / Baguette',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/701',
     prepMinutes: 5,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan'],
@@ -260,6 +303,8 @@ export const BASIC_SIDES = [
     id: 'side-salat',
     label: 'Grüner Blattsalat',
     short: 'Grüner Salat',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/440',
     prepMinutes: 5,
     basePortions: 2,
     categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
@@ -312,7 +357,7 @@ export const DEFAULT_PLAN_INPUT = {
     lowcarb: 0,
     gourmet: 0
   },
-  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
+  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
 };
 
 /**

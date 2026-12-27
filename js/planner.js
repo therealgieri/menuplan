@@ -681,9 +681,9 @@ export function pickBestSideDishForRecipe(recipe, existingSideIds = [], options 
   } else if (/(forelle|dorsch|lachs|fisch|zander|saibling|egli|seeteufel|bearnaise|dill)/.test(hay)) {
     preferredOrder = ['side-kartoffeln', 'side-reis', 'side-pasta', 'side-bratkartoffeln', 'side-quinoa'];
   } else if (/(bratwurst|zwiebelsauce|geschnetzeltes)/.test(hay)) {
-    preferredOrder = ['side-roesti', 'side-bratkartoffeln', 'side-pasta', 'side-reis', 'side-polenta'];
+    preferredOrder = ['side-roesti', 'side-kartoffelstock', 'side-bratkartoffeln', 'side-pasta', 'side-reis', 'side-polenta'];
   } else if (/(kalbshaxe|schweinshaxe|ragout|voressen|gulasch|wild|hirsch|reh|schmor|pilz|steinpilz|morchel)/.test(hay)) {
-    preferredOrder = ['side-polenta', 'side-roesti', 'side-kartoffeln', 'side-pasta', 'side-reis'];
+    preferredOrder = ['side-polenta', 'side-kartoffelstock', 'side-roesti', 'side-kartoffeln', 'side-pasta', 'side-reis'];
   } else if (/(schnitzel|steak|entrecote|kotelett|grill)/.test(hay)) {
     preferredOrder = ['side-pommes', 'side-bratkartoffeln', 'side-roesti', 'side-kartoffeln'];
   } else if (/(feta|halloumi|aubergine|zucchetti|mediterran|oliven|crevette|scampi|orient|harissa|kuerbis)/.test(hay)) {
@@ -1086,7 +1086,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
   );
 
   // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte und ohne reine Dips/Saucen/Apéros)
@@ -1399,7 +1399,7 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
   );
 
   const others = plan.entries
@@ -1843,5 +1843,6 @@ export function detectSourceFromUrl(url) {
   if (lower.includes('meintiptopf.ch') || lower.includes('derkleinetiptopf.ch')) return 'meintiptopf';
   if (lower.includes('gaultmillau.ch')) return 'gaultmillau';
   if (lower.includes('guide.michelin.com') || lower.includes('michelin.com')) return 'michelin';
+  if (lower.includes('bettybossi.ch')) return 'bettybossi';
   return 'custom';
 }

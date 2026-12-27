@@ -265,7 +265,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       kicker: 'Schritt 2 von 5',
       iconName: 'cook',
       title: 'Budget, Vorräte & Saisonalität',
-      body: 'Wähle deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi), dein Wochenbudget und vorhandene Vorräte. Der Planer bevorzugt automatisch saisonale Gerichte aus 460 verifizierten Rezept-Links.'
+      body: 'Wähle deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi), dein Wochenbudget und vorhandene Vorräte. Der Planer bevorzugt automatisch saisonale Gerichte aus über 1\'400 verifizierten Rezept-Links (inkl. Betty Bossi & Mein Tiptopf).'
     },
     {
       kicker: 'Schritt 3 von 5',
@@ -1337,7 +1337,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       <span class="side-dish-label">
                         ${
                           side
-                            ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong> <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
+                            ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong>${side.url ? ` <a href="${escapeHtml(side.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">Mein Tiptopf ↗</a>` : ''} <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
                             : `${icon('plus', 13)} <span>Beilage (optional)</span>`
                         }
                       </span>
