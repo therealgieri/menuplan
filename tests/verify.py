@@ -303,8 +303,30 @@ assert(getStoreFactor('coop') > getStoreFactor('migros'), 'Coop teurer als Migro
 // Test: Einkaufsliste Aggregation & Export
 const shopping = buildShoppingList(CATALOG, plan, DEFAULT_PLAN_INPUT.pantry, []);
 assert(shopping.length >= 5, 'Einkaufsliste hat Artikel');
+assert(shopping.every(i => i.inPantry === false), 'Ohne angegebene Vorräte ist kein Artikel fälschlicherweise abgehakt/vorrätig');
 const text = formatShoppingListText(shopping.map(i => ({ ...i, done: i.inPantry })), { includePrices: true });
 assert(text.length > 10 && text.includes('CHF'), 'Exporttext enthält CHF');
+
+// Test: Strenge Vorrats-Erkennung (keine Fehl-Treffer bei ähnlichen Namen!)
+assert(isIngredientInPantry({ name: 'Knoblauchzehen' }, ['Knoblauch']) === true, 'Knoblauch matcht Knoblauchzehen');
+assert(isIngredientInPantry({ name: 'Lauch' }, ['Knoblauch']) === false, 'Knoblauch matcht NICHT Lauch');
+assert(isIngredientInPantry({ name: 'Olivenöl extra vergine' }, ['Olivenöl']) === true, 'Olivenöl matcht natives Olivenöl');
+assert(isIngredientInPantry({ name: 'Oliven schwarz' }, ['Olivenöl']) === false, 'Olivenöl matcht NICHT Oliven');
+assert(isIngredientInPantry({ name: 'Rapsöl' }, ['Olivenöl']) === false, 'Olivenöl matcht NICHT Rapsöl');
+assert(isIngredientInPantry({ name: 'Eier' }, ['Reis']) === false, 'Reis matcht NICHT Eier');
+assert(isIngredientInPantry({ name: 'Reisnudeln' }, ['Reis']) === false, 'Reis matcht NICHT Reisnudeln');
+assert(isIngredientInPantry({ name: 'Basmatireis' }, ['Reis']) === true, 'Reis matcht Basmatireis');
+assert(isIngredientInPantry({ name: 'Kokosmilch' }, ['Milch']) === false, 'Milch matcht NICHT Kokosmilch');
+assert(isIngredientInPantry({ name: 'Vollmilch' }, ['Milch']) === true, 'Milch matcht Vollmilch');
+assert(isIngredientInPantry({ name: 'Paniermehl' }, ['Mehl']) === false, 'Mehl matcht NICHT Paniermehl');
+assert(isIngredientInPantry({ name: 'mehligkochende Kartoffeln' }, ['Mehl']) === false, 'Mehl matcht NICHT mehligkochende Kartoffeln');
+assert(isIngredientInPantry({ name: 'Weissmehl' }, ['Mehl']) === true, 'Mehl matcht Weissmehl');
+assert(isIngredientInPantry({ name: 'Süsskartoffeln' }, ['Kartoffeln']) === false, 'Kartoffeln matcht NICHT Süsskartoffeln');
+assert(isIngredientInPantry({ name: 'Kartoffeln festkochend' }, ['Kartoffeln']) === true, 'Kartoffeln matcht festkochende Kartoffeln');
+assert(isIngredientInPantry({ name: 'Butternut-Kürbis' }, ['Butter']) === false, 'Butter matcht NICHT Butternut-Kürbis');
+assert(isIngredientInPantry({ name: 'Frühlingszwiebeln' }, ['Zwiebeln']) === false, 'Zwiebeln matcht NICHT Frühlingszwiebeln');
+assert(isIngredientInPantry({ name: 'rote Zwiebel' }, ['Zwiebeln']) === true, 'Zwiebeln matcht rote Zwiebel');
+assert(isIngredientInPantry({ name: 'Salzwasser' }, []) === false, 'Salzwasser nicht vorrätig');
 const shortcutUrl = buildAppleShortcutUrl(text, 'Einkaufsliste Erinnerungen');
 assert(shortcutUrl.startsWith('shortcuts://run-shortcut?name='), 'Kurzbefehl-URL korrekt');
 

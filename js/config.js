@@ -121,7 +121,8 @@ export const PANTRY_SUGGESTIONS = [
   'Butter',
   'Parmesan',
   'Olivenöl',
-  'Pelati / Tomaten',
+  'Pelati',
+  'Tomaten',
   'Bouillon',
   'Linsen',
   'Tofu',
@@ -166,7 +167,7 @@ export const DEFAULT_PLAN_INPUT = {
   budgetChf: 75,
   store: 'migros',
   pantryMode: false,
-  pantry: ['Zwiebeln', 'Knoblauch', 'Olivenöl', 'Bouillon'],
+  pantry: [],
   targets: {
     fischfleisch: 1,
     vegetarisch: 1,

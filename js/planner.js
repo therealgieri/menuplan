@@ -5,6 +5,7 @@ import { STORES, CATEGORIES, AISLES, WEEKDAYS, INGREDIENT_PRICE_HINTS } from './
  */
 export function normalizeText(str) {
   return String(str || '')
+    .normalize('NFC')
     .toLowerCase()
     .trim()
     .replace(/ä/g, 'ae')
@@ -182,22 +183,175 @@ export function isRecipeCompatibleWithAppliances(recipe, appliances) {
 }
 
 /**
- * Prüft, ob eine Zutat durch einen Eintrag in den Vorräten abgedeckt wird.
+ * Strenge Vorrats-Erkennung: prüft ausschliesslich anhand des Zutatennamens (ohne
+ * fehleranfällige Teilstring-Umkehrungen), ob eine Zutat wirklich den angegebenen
+ * Vorräten entspricht (z. B. «Knoblauch» matcht NICHT «Lauch», «Olivenöl» matcht
+ * NICHT «Oliven» oder «Rapsöl», «Reis» matcht NICHT «Eier» oder «Reisnudeln»,
+ * «Milch» matcht NICHT «Kokosmilch», «Mehl» matcht NICHT «Paniermehl» oder
+ * «mehligkochende Kartoffeln», «Kartoffeln» matcht NICHT «Süsskartoffeln»).
  */
+const PANTRY_EQUIVALENTS = {
+  zwiebel: ['zwiebel', 'zwiebeln'],
+  zwiebeln: ['zwiebel', 'zwiebeln'],
+  knoblauch: ['knoblauch', 'knoblauchzehe', 'knoblauchzehen'],
+  knoblauchzehe: ['knoblauch', 'knoblauchzehe', 'knoblauchzehen'],
+  knoblauchzehen: ['knoblauch', 'knoblauchzehe', 'knoblauchzehen'],
+  ei: ['ei', 'eier', 'eigelb', 'eiweiss'],
+  eier: ['ei', 'eier', 'eigelb', 'eiweiss'],
+  ruebli: ['ruebli', 'rueebli', 'karotte', 'karotten', 'moehre', 'moehren'],
+  rueebli: ['ruebli', 'rueebli', 'karotte', 'karotten', 'moehre', 'moehren'],
+  karotte: ['ruebli', 'rueebli', 'karotte', 'karotten', 'moehre', 'moehren'],
+  karotten: ['ruebli', 'rueebli', 'karotte', 'karotten', 'moehre', 'moehren'],
+  kartoffel: ['kartoffel', 'kartoffeln', 'fruehkartoffeln', 'baby-kartoffeln', 'raclettekartoffeln'],
+  kartoffeln: ['kartoffel', 'kartoffeln', 'fruehkartoffeln', 'baby-kartoffeln', 'raclettekartoffeln'],
+  milch: ['milch', 'vollmilch', 'drinkmilch', 'halbfettmilch'],
+  vollmilch: ['milch', 'vollmilch'],
+  rahm: ['rahm', 'halbrahm', 'vollrahm', 'schlagrahm', 'sahne'],
+  halbrahm: ['halbrahm', 'rahm'],
+  vollrahm: ['vollrahm', 'rahm'],
+  butter: ['butter', 'kochbutter', 'tafelbutter', 'butterflocken', 'butterstuecke'],
+  mehl: ['mehl', 'weissmehl', 'weizenmehl', 'halbweissmehl', 'ruchmehl', 'zopfmehl'],
+  weissmehl: ['mehl', 'weissmehl', 'weizenmehl'],
+  olivenoel: ['olivenoel'],
+  rapsoel: ['rapsoel'],
+  bouillon: ['bouillon', 'gemuesebouillon', 'fleischbouillon', 'huehnerbouillon', 'rindsbouillon', 'gefluegelbouillon', 'gemuesebouillonpaste', 'gemuesebouillongranulat'],
+  gemuesebouillon: ['gemuesebouillon', 'bouillon', 'gemuesebouillonpaste', 'gemuesebouillongranulat'],
+  pasta: ['pasta', 'spaghetti', 'penne', 'tagliatelle', 'fusilli', 'rigatoni', 'hoernli', 'magronen', 'maccheroni', 'teigwaren', 'orecchiette', 'linguine', 'pappardelle', 'farfalle'],
+  teigwaren: ['pasta', 'spaghetti', 'penne', 'tagliatelle', 'fusilli', 'rigatoni', 'hoernli', 'magronen', 'teigwaren'],
+  reis: ['reis', 'basmatireis', 'jasminreis', 'langkornreis', 'rundkornreis', 'naturreis', 'vollkornreis', 'sushi-reis'],
+  pelati: ['pelati', 'dosentomaten', 'passata'],
+  tomaten: ['tomate', 'tomaten', 'cherrytomate', 'cherrytomaten', 'strauchtomaten', 'datteltomaten', 'rispentomaten', 'fleischtomaten', 'cherry-tomaten'],
+  tomate: ['tomate', 'tomaten', 'cherrytomate', 'cherrytomaten', 'strauchtomaten', 'datteltomaten'],
+  spinat: ['spinat', 'blattspinat', 'babyspinat'],
+  linsen: ['linse', 'linsen', 'belugalinsen', 'berglinsen'],
+  kichererbsen: ['kichererbse', 'kichererbsen'],
+  poulet: ['poulet', 'pouletbrust', 'pouletbruestchen', 'pouletbrustfilet', 'pouletfilet', 'pouletgeschnetzeltes', 'pouletschenkel'],
+  parmesan: ['parmesan', 'parmigiano'],
+  tofu: ['tofu', 'raeuchertofu']
+};
+
+const ING_MODIFIER_WORDS = new Set([
+  'frisch', 'frische', 'frischer', 'frisches', 'klein', 'kleine', 'kleiner', 'kleines',
+  'gross', 'grosse', 'grosser', 'grosses', 'mittelgross', 'mittelgrosse', 'bio',
+  'reif', 'reife', 'gehackt', 'gehackte', 'grob', 'fein', 'feine', 'gerieben', 'geriebener',
+  'geriebene', 'geschnitten', 'gewuerfelt', 'kalt', 'kalte', 'kaltes', 'warm', 'warme',
+  'fluessig', 'fluessiger', 'vorbereitet', 'vorbereitete', 'festkochend', 'festkochende',
+  'mehligkochend', 'mehligkochende', 'mehlig', 'extra', 'nativ', 'natives', 'vergine',
+  'zum', 'zur', 'braten', 'daempfen', 'andaempfen', 'duensten', 'anduensten', 'verfeinern',
+  'bestaeuben', 'garnieren', 'nach', 'bedarf', 'evtl', 'wenig', 'etwas', 'rot', 'rote',
+  'roter', 'weiss', 'weisse', 'weisser', 'gelb', 'gelbe', 'gruen', 'gruene', 'schwarz',
+  'schwarze', 'braun', 'braune', 'nature', 'glattblaettrige', 'ungekocht', 'gekocht',
+  'gekochte', 'geschaelt', 'geschaelte', 'roh', 'rohe', 'ganz', 'ganze', 'halb', 'halbe'
+]);
+
+function stripLeadingPrep(normStr) {
+  return normStr
+    .replace(/\b(zum|zur)\s+[a-z-]+/g, ' ')
+    .replace(/\bnach\s+bedarf\b/g, ' ')
+    .replace(/\bfuer\s+die\s+garnitur\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getCoreTokens(normStr) {
+  return stripLeadingPrep(normStr)
+    .split(' ')
+    .filter((w) => w && !ING_MODIFIER_WORDS.has(w));
+}
+
+function sameGermanWord(a, b) {
+  if (a === b) return true;
+  if (a.length < 3 || b.length < 3) return false;
+  // Einfache Singular/Plural-Formen (z. B. tomate/tomaten, zwiebel/zwiebeln, karotte/karotten)
+  const stems = (w) => {
+    const out = new Set([w]);
+    if (w.endsWith('en') && w.length > 4) out.add(w.slice(0, -2));
+    if (w.endsWith('n') && w.length > 3) out.add(w.slice(0, -1));
+    if (w.endsWith('e') && w.length > 3) out.add(w.slice(0, -1));
+    if (w.endsWith('s') && w.length > 3) out.add(w.slice(0, -1));
+    return out;
+  };
+  const sa = stems(a);
+  for (const sb of stems(b)) {
+    if (sa.has(sb)) return true;
+  }
+  return false;
+}
+
 export function isIngredientInPantry(ingredient, pantryTags) {
-  if (!pantryTags || pantryTags.length === 0) return false;
-  const normalizedPantry = pantryTags.map(normalizeText).filter(Boolean);
-  if (normalizedPantry.length === 0) return false;
+  if (!ingredient || !ingredient.name || !pantryTags || pantryTags.length === 0) return false;
 
-  const candidates = [
-    ingredient.name,
-    ...(ingredient.tags || [])
-  ].map(normalizeText);
+  const ingNorm = normalizeText(ingredient.name);
+  if (!ingNorm) return false;
 
-  return normalizedPantry.some((p) => {
-    if (p.length < 2) return false;
-    return candidates.some((c) => c.includes(p) || p.includes(c));
-  });
+  // Zusammengesetzte «oder»-Alternativen getrennt betrachten (z. B. «Rapsöl / Olivenöl» oder «Butter oder Bratcrème»)
+  const ingParts = String(ingredient.name)
+    .split(/\s*(?:\/|\boder\b)\s*/i)
+    .map(normalizeText)
+    .filter(Boolean);
+
+  // Vorrats-Einträge (unterstützt Legacy-Einträge wie «Pelati / Tomaten»)
+  const pantryEntries = [];
+  for (const raw of pantryTags) {
+    for (const part of String(raw || '').split(/\s*\/\s*/)) {
+      const n = normalizeText(part);
+      if (n.length >= 2) pantryEntries.push(n);
+    }
+  }
+  if (pantryEntries.length === 0) return false;
+
+  const matchesSinglePart = (partNorm, pantryNorm) => {
+    if (partNorm === pantryNorm) return true;
+
+    const coreTokens = getCoreTokens(partNorm);
+    const pantryTokens = getCoreTokens(pantryNorm);
+    if (coreTokens.length === 0 || pantryTokens.length === 0) return false;
+
+    const coreJoined = coreTokens.join(' ');
+    const pantryJoined = pantryTokens.join(' ');
+    if (coreJoined === pantryJoined) return true;
+
+    // Spezialfall: «gehackte Tomaten» = Pelati (nur wenn «gehackte» vor «tomaten» stand)
+    if (pantryJoined === 'pelati' && /\bgehackte\s+tomaten\b/.test(partNorm)) {
+      return true;
+    }
+
+    // Spezialfall: «getrocknete Tomaten» ist NICHT frische Tomaten
+    if (/\b(getrocknet|doerr)/.test(partNorm) && !/\b(getrocknet|doerr)/.test(pantryNorm)) {
+      return false;
+    }
+
+    // Einzelwort-Vorrat: darf NUR matchen, wenn das Kern-Produkt genau 1 Hauptwort hat
+    // (verhindert z. B. dass «Mehl» auf «Kartoffeln mehlig», «Butter» auf «Butternut-Kürbis»
+    // oder «Zwiebeln» auf «Zwiebel und Kräuter» falsch matcht).
+    if (pantryTokens.length === 1) {
+      const pWord = pantryTokens[0];
+      const allowed = PANTRY_EQUIVALENTS[pWord];
+      if (coreTokens.length === 1) {
+        const cWord = coreTokens[0];
+        if (sameGermanWord(cWord, pWord)) return true;
+        if (allowed && allowed.includes(cWord)) return true;
+        return false;
+      }
+      // Bei 2-Wort-Bezeichnungen wie «tomaten cherry» oder «linsen rot»
+      if (allowed && coreTokens.every((cw) => allowed.includes(cw))) {
+        return true;
+      }
+      return false;
+    }
+
+    // Mehrwort-Vorrat (z. B. «rote linsen», «cottage cheese», «creme fraiche»):
+    // Alle Kernwörter des Vorrats müssen exakt als ganze Wörter in den Kernwörtern vorkommen
+    if (coreTokens.length === pantryTokens.length) {
+      return pantryTokens.every((pw) => coreTokens.some((cw) => sameGermanWord(cw, pw)));
+    }
+
+    return false;
+  };
+
+  return pantryEntries.some((pNorm) =>
+    ingParts.some((partNorm) => matchesSinglePart(partNorm, pNorm))
+  );
 }
 
 export function getNextDayId(dayId) {
@@ -1164,6 +1318,51 @@ export function pickRerollRecipeForEntry(allRecipes, plan, entryId, planInput, a
 /**
  * Fasst alle Zutaten des aktuellen Menüplans zu einer Einkaufsliste zusammen.
  */
+function isNonBuyableIngredient(name) {
+  const n = normalizeText(name);
+  if (!n) return true;
+  if (
+    n === 'salzwasser' ||
+    n === 'wasser' ||
+    n === 'kaltes wasser' ||
+    n === 'warmes wasser' ||
+    n === 'eiswasser' ||
+    n === 'leitungswasser' ||
+    n === 'liter salzwasser' ||
+    n === 'liter wasser' ||
+    n === 'zutaten'
+  ) {
+    return true;
+  }
+  if (/^(fuer|zutaten fuer)\s+/.test(n)) return true;
+  return false;
+}
+
+function canonicalShoppingKey(name, unit) {
+  let n = normalizeText(name);
+  // Häufige Singular/Plural-Paare sauber zusammenführen
+  const merges = {
+    zwiebeln: 'zwiebel',
+    knoblauchzehen: 'knoblauchzehe',
+    eier: 'ei',
+    tomaten: 'tomate',
+    cherrytomaten: 'cherrytomate',
+    schalotten: 'schalotte',
+    kartoffeln: 'kartoffel',
+    karotten: 'ruebli',
+    karotte: 'ruebli',
+    rueebli: 'ruebli',
+    lorbeerblaetter: 'lorbeerblatt'
+  };
+  if (merges[n]) n = merges[n];
+  let u = normalizeText(unit || '');
+  if (u === 'zehen') u = 'zehe';
+  if (u === 'dosen') u = 'dose';
+  if (u === 'stangen') u = 'stange';
+  if (u === 'zweige') u = 'zweig';
+  return `${n}|${u}`;
+}
+
 export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []) {
   const storeId = (plan && plan.store) || 'migros';
   const factor = getStoreFactor(storeId);
@@ -1176,7 +1375,8 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
 
     for (const ing of recipe.ingredients || []) {
       if (ing.isLeftoverBase) continue;
-      const key = `${normalizeText(ing.name)}|${normalizeText(ing.unit || '')}`;
+      if (isNonBuyableIngredient(ing.name)) continue;
+      const key = canonicalShoppingKey(ing.name, ing.unit || '');
       const inPantry = isIngredientInPantry(ing, pantryTags);
       const amount = (Number(ing.amount) || 0) * scale;
       const chf = (Number(ing.chf) || 0) * scale * factor;

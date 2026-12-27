@@ -843,19 +843,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                               : `<strong>${s.basePortions} Port.</strong>`
                           }
                         </span>
-                        ${
-                          sameDayEaten
-                            ? `<button
-                                type="button"
-                                class="chip chip-sm prep-toggle-btn ${s.explicitPrepAhead ? 'selected' : ''}"
-                                data-action="toggle-prep-ahead"
-                                data-day="${s.cookDay}"
-                                title="Am ${getWeekdayLabel(s.cookDay)} Abend für die Folgetage vorkochen"
-                              >
-                                ${s.explicitPrepAhead ? '✓ ' : ''}${icon('moon', 13)} Abends vorkochen
-                              </button>`
-                            : ''
-                        }
                       </div>
                     </div>
                   `;
@@ -1009,7 +996,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div class="card">
         <span class="kicker kicker-coral">Schritt 1</span>
         <h2 class="card-title">Wochentage: Kochen, Essen & Arbeit</h2>
-        <p class="card-sub">Markiere pro Wochentag, wann du kochst, isst und Reste zur Arbeit mitnimmst. Tipp: Kochst du z. B. am Di Abend für Mi & Do, markiere Di bei Kochen und Mi/Do bei Essen (oder tippe auf «Abends vorkochen»).</p>
+        <p class="card-sub">Markiere pro Wochentag, wann du abends kochst, zu Hause isst und am Folgetag Reste zur Arbeit mitnimmst. Tipp: Kochst du z. B. am Di Abend für Mi & Do vor, markiere Di bei Kochen und Mi/Do bei Essen.</p>
         ${renderWeekScheduleMatrix(state, { showPortionSteppers: true })}
 
         <label class="toggle-row leftover-toggle">
@@ -2176,7 +2163,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       planInput: {
         ...state.planInput,
         pantry: [...state.planInput.pantry, ...additions]
-      }
+      },
+      checkedItems: {}
     });
     render();
   }
@@ -2414,7 +2402,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         planInput: {
           ...state.planInput,
           pantry: state.planInput.pantry.filter((p) => p !== tag)
-        }
+        },
+        checkedItems: {}
       });
       render();
       return;
