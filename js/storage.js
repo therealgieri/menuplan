@@ -1,4 +1,4 @@
-import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS } from './config.js';
+import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS, CATEGORIES } from './config.js';
 
 const STORAGE_KEY = 'menuplan_ch_state_v1';
 
@@ -91,6 +91,13 @@ export function loadState() {
         ? Math.max(1, Math.min(4, Number(parsedInput.workPortionsPerDay) || 1))
         : 1;
 
+    const mergedTargets = {};
+    for (const cat of CATEGORIES) {
+      const savedVal = parsedInput.targets && parsedInput.targets[cat.id];
+      mergedTargets[cat.id] =
+        savedVal !== undefined ? Math.max(0, Number(savedVal) || 0) : base.planInput.targets[cat.id] || 0;
+    }
+
     return {
       ...base,
       ...parsed,
@@ -102,10 +109,7 @@ export function loadState() {
         days: cookDays.length > 0 ? cookDays : base.planInput.days,
         portionsPerMeal,
         workPortionsPerDay,
-        targets: {
-          ...base.planInput.targets,
-          ...(parsedInput.targets || {})
-        }
+        targets: mergedTargets
       },
       checkedItems: parsed.checkedItems || {},
       customShoppingItems: Array.isArray(parsed.customShoppingItems)

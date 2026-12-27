@@ -14,15 +14,14 @@ export const WEEKDAYS = [
 ];
 
 export const CATEGORIES = [
+  { id: 'fischfleisch', label: 'Fleisch / Fisch', short: 'Fleisch/Fisch', icon: 'utensils' },
   { id: 'vegetarisch', label: 'Vegetarisch', short: 'Vegi', icon: 'leaf' },
+  { id: 'gesund', label: 'Gesund', short: 'Gesund', icon: 'heart' },
+  { id: 'schnell', label: 'Schnell unter 30 Min.', short: 'Schnell', icon: 'clock' },
   { id: 'proteinreich', label: 'Proteinreich', short: 'Protein', icon: 'bolt' },
-  { id: 'gesund', label: 'Gesund / ausgewogen', short: 'Gesund', icon: 'heart' },
   { id: 'vegan', label: 'Vegan', short: 'Vegan', icon: 'sprout' },
-  { id: 'schnell', label: 'Schnell (< 30 Min.)', short: 'Schnell', icon: 'clock' },
   { id: 'lowcarb', label: 'Low-Carb', short: 'Low-Carb', icon: 'flame' },
-  { id: 'fischfleisch', label: 'Fisch / Fleisch', short: 'Fisch/Fleisch', icon: 'utensils' },
-  { id: 'gourmet', label: 'Gourmet / Spezial', short: 'Gourmet', icon: 'star' },
-  { id: 'familienfreundlich', label: 'Familienfreundlich', short: 'Familie', icon: 'users' }
+  { id: 'gourmet', label: 'Gourmet', short: 'Gourmet', icon: 'star' }
 ];
 
 export const APPLIANCES = [
@@ -159,15 +158,14 @@ export const DEFAULT_PLAN_INPUT = {
   pantryMode: false,
   pantry: ['Zwiebeln', 'Knoblauch', 'Olivenöl', 'Bouillon'],
   targets: {
-    vegetarisch: 1,
-    proteinreich: 1,
-    gesund: 1,
-    vegan: 0,
-    schnell: 1,
-    lowcarb: 0,
     fischfleisch: 1,
-    gourmet: 0,
-    familienfreundlich: 1
+    vegetarisch: 1,
+    gesund: 1,
+    schnell: 1,
+    proteinreich: 1,
+    vegan: 0,
+    lowcarb: 0,
+    gourmet: 0
   },
   enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
 };

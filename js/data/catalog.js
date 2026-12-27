@@ -15,7 +15,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 55,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Hokkaido-Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.9, tags: ['kürbis'] },
@@ -114,7 +114,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Süsskartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.8, tags: ['süsskartoffeln', 'kartoffeln'] },
@@ -134,7 +134,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Spinat', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['spinat'] },
@@ -229,7 +229,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Fondue-Käsemischung', amount: 800, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 19.5, tags: ['käse', 'fondue'] },
@@ -247,7 +247,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Rote Linsen', amount: 250, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.9, tags: ['linsen'] },
@@ -267,7 +267,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['backofen', 'kochherd'],
     ingredients: [
       { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['teig'] },
@@ -286,7 +286,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Kuchenteig ausgewallt', amount: 1, unit: 'Stk.', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['teig'] },
@@ -323,7 +323,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Kürbis (Butternut/Hokkaido)', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kürbis'] },
@@ -361,7 +361,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletgeschnetzeltes', amount: 450, unit: 'g', aisle: 'Fleisch & Fisch', chf: 11.9, tags: ['poulet'] },
@@ -382,7 +382,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Kartoffeln festkochend', amount: 1000, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kartoffeln'] },
@@ -398,7 +398,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 65,
     basePortions: 4,
-    categories: ['fischfleisch', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Rollgerste', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['gerste'] },
@@ -418,7 +418,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
@@ -455,7 +455,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd', 'grill'],
     ingredients: [
       { name: 'Rindshackfleisch', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 10.9, tags: ['hackfleisch', 'rind'] },
@@ -474,7 +474,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Penne / Pasta', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['pasta', 'penne'] },
@@ -492,7 +492,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.1, tags: ['pasta', 'spaghetti'] },
@@ -509,7 +509,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Suppennudeln / Pasta', amount: 120, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.2, tags: ['pasta', 'nudeln'] },
@@ -566,7 +566,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 70,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Hackfleisch gemischt', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 13.5, tags: ['hackfleisch'] },
@@ -585,7 +585,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['vegetarisch', 'gourmet', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Paccheri / Rigatoni', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 3.9, tags: ['pasta'] },
@@ -640,7 +640,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'gourmet', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gourmet'],
     appliances: ['kochherd', 'backofen', 'thermomix'],
     ingredients: [
       { name: 'Spaghettoni / Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.9, tags: ['pasta', 'spaghetti'] },
@@ -752,7 +752,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['thermomix', 'stabmixer', 'kochherd'],
     ingredients: [
       { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
@@ -787,7 +787,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 2,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['mikrowelle'],
     ingredients: [
       { name: 'Kartoffeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.2, tags: ['kartoffeln'] },
@@ -806,7 +806,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 2,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd', 'airfryer', 'backofen'],
     isLeftover: true,
     leftoverBaseLabel: 'Risotto',
@@ -849,7 +849,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 2,
-    categories: ['vegetarisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     isLeftover: true,
     leftoverBaseLabel: 'Pasta',
@@ -899,7 +899,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 2,
-    categories: ['vegetarisch', 'schnell', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell', 'gesund'],
     appliances: ['kochherd'],
     isLeftover: true,
     leftoverBaseLabel: 'Kartoffeln / Stock',
@@ -1035,7 +1035,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 2,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd', 'mikrowelle'],
     isLeftover: true,
     leftoverBaseLabel: 'Poulet',
@@ -1154,7 +1154,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 1.5, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.5, tags: ['olivenöl'] },
@@ -1175,7 +1175,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 10,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'rund ausgewallter Kuchenteig', amount: 1, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 3.5, tags: ['rund', 'ausgewallter', 'kuchenteig'] },
@@ -1196,7 +1196,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
@@ -1217,7 +1217,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
@@ -1238,7 +1238,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
@@ -1301,7 +1301,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Dörrbohnen', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['dörrbohnen'] },
@@ -1380,7 +1380,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
@@ -1422,7 +1422,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'backofen', 'stabmixer'],
     ingredients: [
       { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
@@ -1525,7 +1525,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Kürbis', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.6, tags: ['kürbis'] },
@@ -1643,7 +1643,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
@@ -1727,7 +1727,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Weissmehl', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['weissmehl'] },
@@ -1748,7 +1748,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich'],
     appliances: ['grill'],
     ingredients: [
       { name: 'Weissmehl', amount: 300, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.95, tags: ['weissmehl'] },
@@ -1811,7 +1811,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
@@ -1937,7 +1937,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
@@ -1958,7 +1958,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Bärlauch', amount: 50, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['bärlauch'] },
@@ -2123,7 +2123,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 6,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['öl'] },
@@ -2186,7 +2186,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Sesamöl', amount: 1.5, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.5, tags: ['sesamöl'] },
@@ -2228,7 +2228,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'festkochende Kartoffel', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 4.2, tags: ['festkochende', 'kartoffel'] },
@@ -2332,7 +2332,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 3, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.05, tags: ['olivenöl'] },
@@ -2353,7 +2353,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 2,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.35, tags: ['olivenöl'] },
@@ -2413,7 +2413,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 10,
     basePortions: 8,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Butter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
@@ -2430,7 +2430,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 2,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
@@ -2451,7 +2451,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Butter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['butter'] },
@@ -2530,7 +2530,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] },
@@ -2572,7 +2572,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
@@ -2593,7 +2593,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 2,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -2654,7 +2654,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Kartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['kartoffeln'] },
@@ -2696,7 +2696,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['grill'],
     ingredients: [
       { name: 'Halbweissbrot vom Vortag', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.65, tags: ['halbweissbrot', 'vom', 'vortag'] },
@@ -2759,7 +2759,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 15,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Olivenöl', amount: 4, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 1.4, tags: ['olivenöl'] },
@@ -2780,7 +2780,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Süsskartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['süsskartoffeln'] },
@@ -2945,7 +2945,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Liter Gemüsebouillon', amount: 1.5, unit: 'Stk.', aisle: 'Gewürze & Öle', chf: 0.7, tags: ['liter', 'gemüsebouillon'] },
@@ -3128,7 +3128,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['olivenöl'] },
@@ -3229,7 +3229,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Öl zum Braten', amount: 1, unit: 'Port.', aisle: 'Gewürze & Öle', chf: 0.45, tags: ['braten'] },
@@ -3292,7 +3292,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Mirin', amount: 3, unit: 'EL', aisle: 'Sonstiges', chf: 1.05, tags: ['mirin'] },
@@ -3313,7 +3313,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Weissmehl', amount: 5, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 1.75, tags: ['weissmehl'] },
@@ -3333,7 +3333,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'backofen', 'stabmixer'],
     ingredients: [
       { name: 'Olivenöl zum Braten', amount: 1, unit: 'Port.', aisle: 'Trockenwaren & Konserven', chf: 1.55, tags: ['olivenöl', 'braten'] },
@@ -3414,7 +3414,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Hackfleisch', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.4, tags: ['hackfleisch'] },
@@ -5216,7 +5216,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletgeschnetzeltes', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['pouletgeschnetzeltes'] },
@@ -5235,7 +5235,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Fenchel', amount: 400, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.2, tags: ['fenchel'] },
@@ -5256,7 +5256,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'mittelgrosse Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['mittelgrosse', 'kartoffeln'] },
@@ -5295,7 +5295,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
@@ -5316,7 +5316,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'saurer Halbrahm', amount: 150, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.65, tags: ['saurer', 'halbrahm'] },
@@ -5484,7 +5484,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletgeschnetzeltes', amount: 650, unit: 'g', aisle: 'Fleisch & Fisch', chf: 18.2, tags: ['pouletgeschnetzeltes'] },
@@ -5545,7 +5545,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 2,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Bohnen', amount: 250, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.25, tags: ['bohnen'] },
@@ -5565,7 +5565,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
@@ -5607,7 +5607,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 10,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Gurke', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['gurke'] },
@@ -5627,7 +5627,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Kartoffeln', amount: 700, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.95, tags: ['kartoffeln'] },
@@ -5648,7 +5648,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Blumenkohl oder Romanesco', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.75, tags: ['blumenkohl', 'romanesco'] },
@@ -5690,7 +5690,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 2,
-    categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Milch', amount: 3, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 0.45, tags: ['milch'] },
@@ -5851,7 +5851,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'weisse Spargeln', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.6, tags: ['weisse', 'spargeln'] },
@@ -5913,7 +5913,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Blumenkohl', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 7.5, tags: ['blumenkohl'] },
@@ -5934,7 +5934,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 2,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Basilikumblätter', amount: 25, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['basilikumblätter'] },
@@ -5955,7 +5955,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletbrüstchen à ca. 150 g', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
@@ -6038,7 +6038,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Frühkartoffeln', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.25, tags: ['frühkartoffeln'] },
@@ -6059,7 +6059,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'grüne Spargeln', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 10.8, tags: ['grüne', 'spargeln'] },
@@ -6224,7 +6224,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Butter', amount: 40, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['butter'] },
@@ -6245,7 +6245,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Kartoffeln', amount: 800, unit: 'g', aisle: 'Gemüse & Obst', chf: 3.35, tags: ['kartoffeln'] },
@@ -6308,7 +6308,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 10,
     basePortions: 1,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'gelbe Peperoni', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['gelbe', 'peperoni'] },
@@ -6328,7 +6328,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletbrüstchen', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 14.0, tags: ['pouletbrüstchen'] },
@@ -6349,7 +6349,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Tomaten', amount: 1, unit: 'kg', aisle: 'Gemüse & Obst', chf: 8.5, tags: ['tomaten'] },
@@ -6489,7 +6489,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'grüne Spargeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst', chf: 9.0, tags: ['grüne', 'spargeln'] },
@@ -6531,7 +6531,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Bratcrème oder Bratbutter', amount: 1, unit: 'Port.', aisle: 'Milchprodukte & Eier', chf: 1.55, tags: ['bratcr', 'bratbutter'] },
@@ -6573,7 +6573,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebel', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['zwiebel'] },
@@ -6657,7 +6657,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Joghurt nature', amount: 100, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.8, tags: ['joghurt', 'nature'] },
@@ -6678,7 +6678,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 8,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'kleine Sellerieknolle', amount: 1, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 0.55, tags: ['sellerieknolle'] },
@@ -6720,7 +6720,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletbrüstchen', amount: 4, unit: 'Stk.', aisle: 'Fleisch & Fisch', chf: 9.5, tags: ['pouletbrüstchen'] },
@@ -6846,7 +6846,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 35,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'rote Zwiebeln', amount: 1.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rote', 'zwiebeln'] },
@@ -6886,7 +6886,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'schnell'],
     appliances: ['steamer'],
     ingredients: [
       { name: 'Schalotte', amount: 1, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.45, tags: ['schalotte'] },
@@ -6925,7 +6925,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 20,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Vollkornspaghetti', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.75, tags: ['vollkornspaghetti'] },
@@ -6945,7 +6945,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 6,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Spaghetti', amount: 400, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 2.2, tags: ['spaghetti'] },
@@ -7027,7 +7027,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Zwiebeln', amount: 2, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['zwiebeln'] },
@@ -7150,7 +7150,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Langkornreis', amount: 200, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 1.3, tags: ['langkornreis'] },
@@ -7212,7 +7212,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Pouletbrüstchen', amount: 600, unit: 'g', aisle: 'Fleisch & Fisch', chf: 16.8, tags: ['pouletbrüstchen'] },
@@ -7233,7 +7233,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Kohlrabi', amount: 600, unit: 'g', aisle: 'Gemüse & Obst', chf: 4.5, tags: ['kohlrabi'] },
@@ -7254,7 +7254,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Rindshuft', amount: 500, unit: 'g', aisle: 'Fleisch & Fisch', chf: 19.0, tags: ['rindshuft'] },
@@ -7441,7 +7441,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 2,
-    categories: ['fischfleisch', 'proteinreich', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Gschwellti', amount: 2.5, unit: 'Stk.', aisle: 'Sonstiges', chf: 3.4, tags: ['gschwellti'] },
@@ -7481,7 +7481,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'lowcarb'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Orangen', amount: 4, unit: 'Stk.', aisle: 'Sonstiges', chf: 5.45, tags: ['orangen'] },
@@ -7502,7 +7502,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['fischfleisch', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Gemüsebouillon', amount: 1, unit: 'l', aisle: 'Gewürze & Öle', chf: 1.0, tags: ['gemüsebouillon'] },
@@ -7523,7 +7523,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'gesund', 'schnell', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Kefen', amount: 350, unit: 'g', aisle: 'Sonstiges', chf: 5.6, tags: ['kefen'] },
@@ -7703,7 +7703,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 40,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Bratbutter', amount: 1, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['bratbutter'] },
@@ -7756,7 +7756,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -8324,7 +8324,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'schnell'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -8366,7 +8366,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'backofen'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -8463,7 +8463,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -8539,7 +8539,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 30,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'gesund', 'schnell'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -8710,7 +8710,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund', 'lowcarb'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Öl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.35, tags: ['öl'] },
@@ -9015,7 +9015,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'gesund', 'familienfreundlich'],
+    categories: ['vegetarisch', 'gesund'],
     appliances: ['kochherd', 'stabmixer'],
     ingredients: [
       { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] },
@@ -9200,7 +9200,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 25,
     basePortions: 4,
-    categories: ['vegetarisch', 'proteinreich', 'schnell', 'familienfreundlich'],
+    categories: ['vegetarisch', 'proteinreich', 'schnell'],
     appliances: ['backofen'],
     ingredients: [
       { name: 'Baguette à ca. 400 g', amount: 1, unit: 'Stk.', aisle: 'Sonstiges', chf: 1.35, tags: ['baguette'] },
@@ -9295,7 +9295,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 45,
     basePortions: 4,
-    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb', 'familienfreundlich'],
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund', 'lowcarb'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Maisstärke', amount: 2, unit: 'EL', aisle: 'Sonstiges', chf: 0.7, tags: ['maisstärke'] },
@@ -9432,7 +9432,7 @@ export const CATALOG = [
     linkType: 'direct',
     prepMinutes: 50,
     basePortions: 4,
-    categories: ['vegetarisch', 'familienfreundlich'],
+    categories: ['vegetarisch'],
     appliances: ['kochherd'],
     ingredients: [
       { name: 'Bratbutter', amount: 2, unit: 'EL', aisle: 'Milchprodukte & Eier', chf: 0.7, tags: ['bratbutter'] },
