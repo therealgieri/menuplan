@@ -1112,22 +1112,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             `;
           }).join('')}
         </div>
-      </div>
-
-      <div class="card">
-        <span class="kicker kicker-red">Schritt 5</span>
-        <h2 class="card-title">Rezept-Quellen</h2>
-        <p class="card-sub">Alle 5 Schweizer Plattformen + deine eigenen Rezepte.</p>
-        <div class="chip-row">
-          ${SOURCES.map((s) => {
-            const active = planInput.enabledSources.includes(s.id);
-            return `
-              <button type="button" class="chip ${active ? 'selected' : ''}" data-action="toggle-source" data-id="${s.id}">
-                ${active ? '✓ ' : ''}${escapeHtml(s.label)}
-              </button>
-            `;
-          }).join('')}
-        </div>
 
         <div class="sticky-cta">
           <button type="button" class="btn btn-primary btn-block" data-action="generate-plan">

@@ -473,6 +473,21 @@ const cheapestRes = findRecipesByPantry(
 );
 assert(cheapestRes.items[0].costInfo.buyCost <= cheapestRes.items[cheapestRes.items.length - 1].costInfo.buyCost, 'Sortierung nach günstigstem Zukauf funktioniert');
 
+// Test: Fleisch & Fisch getrennt + ausgewogene Winter-Saisonalität (nicht nur Kürbis!)
+assert(CATEGORIES.some(c => c.id === 'fleisch') && CATEGORIES.some(c => c.id === 'fisch') && !CATEGORIES.some(c => c.id === 'fischfleisch'), 'Fleisch und Fisch sind getrennt ausgewiesen');
+const meatFishPlan = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  weekSchedule: fourDaySchedule,
+  includeLeftovers: false,
+  budgetChf: 150,
+  targets: { fleisch: 1, fisch: 1, vegetarisch: 1, gesund: 0, schnell: 0, proteinreich: 0, vegan: 0, lowcarb: 0, gourmet: 0 }
+}, ['kochherd', 'backofen', 'stabmixer'], { seasonId: 'winter' });
+const mfRecipes = meatFishPlan.entries.map(e => CATALOG.find(r => r.id === e.recipeId));
+assert(mfRecipes.some(r => r.categories.includes('fleisch')), 'Plan erfüllt separates Ziel Fleisch');
+assert(mfRecipes.some(r => r.categories.includes('fisch')), 'Plan erfüllt separates Ziel Fisch');
+const pumpkinCount = mfRecipes.filter(r => /kuerbis|hokkaido|butternut/.test(normalizeText(r.title))).length;
+assert(pumpkinCount <= 1, 'Im Winter enthält eine 4-Tage-Woche höchstens 1 Kürbisgericht (gefunden: ' + pumpkinCount + ')');
+
 // Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
 assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
 assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');

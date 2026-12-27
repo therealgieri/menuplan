@@ -98,6 +98,23 @@ export function loadState() {
       mergedTargets[cat.id] =
         savedVal !== undefined ? Math.max(0, Number(savedVal) || 0) : base.planInput.targets[cat.id] || 0;
     }
+    // Migration von altem Kombizähler «fischfleisch» auf «fleisch»
+    if (
+      parsedInput.targets &&
+      parsedInput.targets.fischfleisch !== undefined &&
+      parsedInput.targets.fleisch === undefined &&
+      parsedInput.targets.fisch === undefined
+    ) {
+      mergedTargets.fleisch = Math.max(0, Number(parsedInput.targets.fischfleisch) || 0);
+    }
+
+    const migratedCustomRecipes = (Array.isArray(parsed.customRecipes) ? parsed.customRecipes : []).map((r) => {
+      if (!r || !Array.isArray(r.categories) || !r.categories.includes('fischfleisch')) return r;
+      const hay = `${r.title || ''} ${(r.ingredients || []).map((i) => i.name || '').join(' ')}`.toLowerCase();
+      const isFish = /(lachs|dorsch|forelle|fisch|thunfisch|crevette|garnele|zander|saibling|egli|muschel)/.test(hay);
+      const nextCats = r.categories.map((c) => (c === 'fischfleisch' ? (isFish ? 'fisch' : 'fleisch') : c));
+      return { ...r, categories: Array.from(new Set(nextCats)) };
+    });
 
     let enabledSources = Array.isArray(parsedInput.enabledSources) && parsedInput.enabledSources.length > 0
       ? [...parsedInput.enabledSources]
@@ -125,9 +142,7 @@ export function loadState() {
       customShoppingItems: Array.isArray(parsed.customShoppingItems)
         ? parsed.customShoppingItems
         : [],
-      customRecipes: Array.isArray(parsed.customRecipes)
-        ? parsed.customRecipes
-        : [],
+      customRecipes: migratedCustomRecipes,
       recipeSteps: parsed.recipeSteps && typeof parsed.recipeSteps === 'object'
         ? parsed.recipeSteps
         : {},

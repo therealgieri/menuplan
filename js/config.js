@@ -14,7 +14,8 @@ export const WEEKDAYS = [
 ];
 
 export const CATEGORIES = [
-  { id: 'fischfleisch', label: 'Fleisch / Fisch', short: 'Fleisch/Fisch', icon: 'utensils' },
+  { id: 'fleisch', label: 'Fleisch', short: 'Fleisch', icon: 'utensils' },
+  { id: 'fisch', label: 'Fisch', short: 'Fisch', icon: 'utensils' },
   { id: 'vegetarisch', label: 'Vegetarisch', short: 'Vegi', icon: 'leaf' },
   { id: 'gesund', label: 'Gesund', short: 'Gesund', icon: 'heart' },
   { id: 'schnell', label: 'Schnell unter 30 Min.', short: 'Schnell', icon: 'clock' },
@@ -348,7 +349,8 @@ export const DEFAULT_PLAN_INPUT = {
   pantryMode: false,
   pantry: [],
   targets: {
-    fischfleisch: 1,
+    fleisch: 1,
+    fisch: 0,
     vegetarisch: 1,
     gesund: 1,
     schnell: 1,

@@ -286,12 +286,14 @@ function extractPrepMinutes(text) {
 
 function inferMetadataFromOcr(title, ingredientLines, steps, prepMinutes) {
   const hay = `${title} ${ingredientLines.join(' ')} ${steps.join(' ')}`.toLowerCase();
-  const meatFish = /\b(poulet|huhn|hähnchen|rind|kalb|schwein|lamm|hackfleisch|speck|schinken|wurst|lachs|dorsch|forelle|fisch|thunfisch|crevetten|garnelen|fleisch|ente|wild)\b/i.test(hay);
+  const hasMeat = /\b(poulet|huhn|hähnchen|rind|kalb|schwein|lamm|hackfleisch|speck|schinken|wurst|fleisch|ente|wild|geschnetzeltes|schnitzel|bratwurst)\b/i.test(hay);
+  const hasFish = /\b(lachs|dorsch|forelle|fisch|thunfisch|crevetten|garnelen|zander|saibling|egli|kabeljau|scampi|muschel)\b/i.test(hay);
   const dairyEgg = /\b(ei|eier|milch|rahm|sahne|butter|käse|parmesan|gruyère|mozzarella|feta|ricotta|quark|joghurt|crème fraîche|mascarpone)\b/i.test(hay);
   const categories = [];
 
-  if (meatFish) {
-    categories.push('fischfleisch');
+  if (hasMeat || hasFish) {
+    if (hasMeat) categories.push('fleisch');
+    if (hasFish) categories.push('fisch');
     categories.push('proteinreich');
   } else {
     categories.push('vegetarisch');
@@ -600,7 +602,7 @@ export async function recognizeRecipeWithGemini(photos, apiKey, onProgress) {
         '  "categories": ["vegetarisch", "schnell"],\n' +
         '  "appliances": ["kochherd", "backofen"]\n' +
         '}\n' +
-        'Erlaubte categories: fischfleisch, vegetarisch, gesund, schnell, proteinreich, vegan, lowcarb, gourmet. ' +
+        'Erlaubte categories: fleisch, fisch, vegetarisch, gesund, schnell, proteinreich, vegan, lowcarb, gourmet. ' +
         'Erlaubte appliances: kochherd, backofen, steamer, airfryer, thermomix, stabmixer, reiskocher, mikrowelle, grill. ' +
         'Normalisiere Brüche wie 1/2 auf 0.5 und trenne jede Zutat mit Menge und Einheit als eigene Zeile.'
     }
@@ -661,7 +663,7 @@ export async function recognizeRecipeWithGemini(photos, apiKey, onProgress) {
       const prepMinutes = Math.max(5, Math.min(300, Math.round(Number(parsed.prepMinutes) || 30)));
       const fallbackMeta = inferMetadataFromOcr(title, ingredientLines, steps, prepMinutes);
 
-      const validCats = new Set(['fischfleisch', 'vegetarisch', 'gesund', 'schnell', 'proteinreich', 'vegan', 'lowcarb', 'gourmet']);
+      const validCats = new Set(['fleisch', 'fisch', 'vegetarisch', 'gesund', 'schnell', 'proteinreich', 'vegan', 'lowcarb', 'gourmet']);
       const validApps = new Set(['kochherd', 'backofen', 'steamer', 'airfryer', 'thermomix', 'stabmixer', 'reiskocher', 'mikrowelle', 'grill']);
       const categories = (Array.isArray(parsed.categories) ? parsed.categories : []).filter((c) => validCats.has(c));
       const appliances = (Array.isArray(parsed.appliances) ? parsed.appliances : []).filter((a) => validApps.has(a));

@@ -88,7 +88,7 @@ const SEASONAL_MARKERS = [
   { key: 'hirsch', seasons: ['herbst', 'winter'] },
   { key: 'reh', seasons: ['herbst', 'winter'] },
   { key: 'traube', seasons: ['herbst'] },
-  // Herbst & Winter
+  // Herbst & Winter (breite Schweizer Winterküche — nicht nur Kürbis!)
   { key: 'kuerbis', seasons: ['herbst', 'winter'] },
   { key: 'hokkaido', seasons: ['herbst', 'winter'] },
   { key: 'butternut', seasons: ['herbst', 'winter'] },
@@ -96,7 +96,9 @@ const SEASONAL_MARKERS = [
   { key: 'gruenkohl', seasons: ['herbst', 'winter'] },
   { key: 'rosenkohl', seasons: ['herbst', 'winter'] },
   { key: 'wirz', seasons: ['herbst', 'winter'] },
+  { key: 'wirsing', seasons: ['herbst', 'winter'] },
   { key: 'kabis', seasons: ['herbst', 'winter'] },
+  { key: 'rotkraut', seasons: ['herbst', 'winter'] },
   { key: 'sauerkraut', seasons: ['herbst', 'winter'] },
   { key: 'schwarzwurzel', seasons: ['winter', 'herbst'] },
   { key: 'pastinake', seasons: ['winter', 'herbst'] },
@@ -106,16 +108,29 @@ const SEASONAL_MARKERS = [
   { key: 'rote bete', seasons: ['herbst', 'winter'] },
   { key: 'lauch', seasons: ['herbst', 'winter', 'fruehling'] },
   { key: 'sellerie', seasons: ['herbst', 'winter'] },
+  { key: 'blumenkohl', seasons: ['herbst', 'winter'] },
+  { key: 'fenchel', seasons: ['herbst', 'winter'] },
+  { key: 'champignon', seasons: ['herbst', 'winter'] },
+  { key: 'pilz', seasons: ['herbst', 'winter'] },
   { key: 'fondue', seasons: ['winter', 'herbst'] },
   { key: 'raclette', seasons: ['winter', 'herbst'] },
   { key: 'gerstensuppe', seasons: ['winter', 'herbst'] },
   { key: 'kalbshaxe', seasons: ['winter', 'herbst'] },
-  { key: 'gratin', seasons: ['winter', 'herbst'] }
+  { key: 'gratin', seasons: ['winter', 'herbst'] },
+  { key: 'aelplermagronen', seasons: ['winter', 'herbst'] },
+  { key: 'roesti', seasons: ['winter', 'herbst'] },
+  { key: 'polenta', seasons: ['winter', 'herbst'] },
+  { key: 'eintopf', seasons: ['winter', 'herbst'] },
+  { key: 'gulasch', seasons: ['winter', 'herbst'] },
+  { key: 'voressen', seasons: ['winter', 'herbst'] },
+  { key: 'linsen', seasons: ['winter', 'herbst'] }
 ];
 
 /**
  * Bewertet die Saisonalität eines Rezepts anhand des Schweizer Saisonkalenders.
- * Starke Priorisierung saisonaler Rezepte, klare Abwertung typischer Off-Season-Zutaten.
+ * Klare Abwertung echter Off-Season-Zutaten (z. B. Spargel/Erdbeeren im Winter),
+ * aber ausgewogener Saisonbonus, damit Ganzjahres-Klassiker und vielfältige
+ * Wintergerichte nicht von einzelnen Zutaten (wie Kürbis) dominiert werden.
  */
 export function evaluateSeasonality(recipe, seasonId = getCurrentSeason().id) {
   if (!recipe) {
@@ -151,13 +166,14 @@ export function evaluateSeasonality(recipe, seasonId = getCurrentSeason().id) {
     scoreDelta = -Math.min(78, 42 + (offSeasonMatches.length - 1) * 18);
   } else if (offSeasonMatches.length > 0 && inSeasonMatches.length > 0) {
     status = 'yearround';
-    scoreDelta = inSeasonMatches.length * 10 - offSeasonMatches.length * 24;
+    scoreDelta = Math.min(12, inSeasonMatches.length * 6) - offSeasonMatches.length * 24;
   } else if (inSeasonMatches.length > 0) {
     status = 'seasonal';
-    scoreDelta = Math.min(34, 20 + (inSeasonMatches.length - 1) * 7);
+    // Ausgewogener Bonus (+12..+16 statt +20..+34), damit Kürbis nicht dominiert
+    scoreDelta = Math.min(16, 12 + Math.min(2, inSeasonMatches.length - 1) * 2);
   } else {
     status = 'yearround';
-    scoreDelta = 6;
+    scoreDelta = 10;
   }
 
   return {
@@ -896,7 +912,7 @@ export function evaluateVariety(recipe, currentSelected = [], recentRecipeIds = 
   scoreDelta -= sameStyle * 34;
   scoreDelta -= sameProtein * 26;
   scoreDelta -= sameCarb * 24;
-  scoreDelta -= sameVegStar * 16;
+  scoreDelta -= sameVegStar * 46;
 
   // Bonus, wenn das Gericht eine wirklich frische Kombination in die Woche bringt
   if (currentSelected.length > 0 && sameStyle === 0 && sameProtein === 0 && sameCarb === 0) {
