@@ -6,7 +6,7 @@ import {
   getNextDayId,
   getBasicSideById
 } from './planner.js';
-import { DEFAULT_SHORTCUT_NAME, WEEKDAYS, SOURCES, PRICE_SOURCE } from './config.js';
+import { DEFAULT_SHORTCUT_NAME, WEEKDAYS, SOURCES, PRICE_SOURCE, AISLES } from './config.js';
 
 function escapePdfHtml(value) {
   return String(value ?? '')
@@ -361,6 +361,126 @@ export function buildMenuPlanPdfHtml({
           ${recipeCardsHtml}
         </div>
       </section>
+    </div>
+  `;
+}
+
+/**
+ * Erstellt ein druckfertiges A4-PDF-Dokument für die Einkaufsliste —
+ * geordnet nach Supermarkt-Abteilungen mit Abhak-Kästchen, intelligenten Mengen,
+ * CHF-Richtpreisen (Migros-Basis) und kompaktem Abschnitt für vorhandene Vorräte.
+ */
+export function buildShoppingListPdfHtml({
+  items = [],
+  storeLabel = 'Migros',
+  includePrices = true,
+  dishTitles = [],
+  generatedDate = new Date()
+}) {
+  const openItems = items.filter((i) => !i.done);
+  const doneItems = items.filter((i) => i.done);
+  const openTotal = openItems.reduce((sum, i) => sum + (Number(i.chf) || 0), 0);
+  const doneTotal = doneItems.reduce((sum, i) => sum + (Number(i.chf) || 0), 0);
+
+  const dateStr = new Intl.DateTimeFormat('de-CH', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(generatedDate);
+
+  const aisleGroupsHtml = AISLES.map((aisle) => {
+    const group = openItems.filter((i) => i.aisle === aisle);
+    if (group.length === 0) return '';
+    const rows = group
+      .map(
+        (item) => `
+          <li class="pdf-shop-row">
+            <span class="pdf-shop-box" aria-hidden="true"></span>
+            <div class="pdf-shop-main">
+              <div class="pdf-shop-name">
+                ${item.amountLabel ? `<strong>${escapePdfHtml(item.amountLabel)}</strong> ` : ''}${escapePdfHtml(item.name)}
+              </div>
+              ${item.sources && item.sources.length > 0 ? `<div class="pdf-shop-src">${escapePdfHtml(item.sources.join(', '))}</div>` : ''}
+            </div>
+            ${includePrices && item.chf > 0 ? `<span class="pdf-shop-price">${formatChf(item.chf)}</span>` : ''}
+          </li>
+        `
+      )
+      .join('');
+
+    return `
+      <div class="pdf-aisle-card">
+        <h3>${escapePdfHtml(aisle)} <span class="pdf-aisle-count">(${group.length})</span></h3>
+        <ul class="pdf-shop-list">${rows}</ul>
+      </div>
+    `;
+  })
+    .filter(Boolean)
+    .join('');
+
+  const doneHtml =
+    doneItems.length > 0
+      ? `
+        <section class="pdf-section pdf-shop-done-section">
+          <h2>Bereits vorrätig / abgehakt (${doneItems.length})</h2>
+          <div class="pdf-shop-done-list">
+            ${doneItems
+              .map(
+                (i) =>
+                  `<span class="pdf-shop-done-pill">${i.amountLabel ? `${escapePdfHtml(i.amountLabel)} ` : ''}${escapePdfHtml(i.name)}</span>`
+              )
+              .join('')}
+          </div>
+        </section>
+      `
+      : '';
+
+  return `
+    <div class="pdf-doc">
+      <header class="pdf-header">
+        <div>
+          <div class="pdf-kicker">Menüplan Schweiz · Stand ${escapePdfHtml(dateStr)}</div>
+          <h1>Einkaufsliste</h1>
+        </div>
+        <div class="pdf-summary-pills">
+          <div class="pdf-stat">
+            <small>Noch offen</small>
+            <strong>${openItems.length} Artikel</strong>
+          </div>
+          ${
+            includePrices
+              ? `<div class="pdf-stat">
+                  <small>Richtwert (${escapePdfHtml(storeLabel)})</small>
+                  <strong>${formatChf(openTotal)}</strong>
+                </div>`
+              : ''
+          }
+          ${
+            doneItems.length > 0
+              ? `<div class="pdf-stat">
+                  <small>Vorrätig / erledigt</small>
+                  <strong>${doneItems.length}${includePrices && doneTotal > 0 ? ` (${formatChf(doneTotal)})` : ''}</strong>
+                </div>`
+              : ''
+          }
+        </div>
+      </header>
+
+      <div class="pdf-meta-bar">
+        <span>Laden: ${escapePdfHtml(storeLabel)}</span>
+        <span>Preisbasis: ${escapePdfHtml(PRICE_SOURCE.label)}</span>
+        ${dishTitles.length > 0 ? `<span>Gerichte: ${escapePdfHtml(dishTitles.join(' · '))}</span>` : ''}
+      </div>
+
+      <section class="pdf-section">
+        ${
+          openItems.length > 0
+            ? `<div class="pdf-aisle-grid">${aisleGroupsHtml}</div>`
+            : `<p class="pdf-empty">Alle Artikel sind bereits abgehakt oder vorrätig.</p>`
+        }
+      </section>
+
+      ${doneHtml}
     </div>
   `;
 }

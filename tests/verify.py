@@ -359,6 +359,18 @@ assert(pdfHtml.includes('vorgekocht am Di'), 'PDF zeigt an den Folgetagen, wann 
 assert(pdfHtml.includes('Zutatenliste pro Gericht'), 'PDF enthält Zutatenliste pro Gericht');
 assert(pdfHtml.includes('migros.ch'), 'PDF nennt Migros als Preisbasis');
 
+// Test: Einkaufsliste PDF-Export (buildShoppingListPdfHtml)
+const shopPdfHtml = buildShoppingListPdfHtml({
+  items: shopping.map((i, idx) => ({ ...i, done: idx === 0 })),
+  storeLabel: 'Migros',
+  includePrices: true,
+  dishTitles: ['Testgericht']
+});
+assert(shopPdfHtml.includes('<h1>Einkaufsliste</h1>'), 'Einkaufsliste-PDF enthält Titel');
+assert(shopPdfHtml.includes('pdf-shop-box'), 'Einkaufsliste-PDF enthält Abhak-Kästchen');
+assert(shopPdfHtml.includes('Bereits vorrätig / abgehakt (1)'), 'Einkaufsliste-PDF trennt abgehakte/vorrätige Artikel sauber');
+assert(shopPdfHtml.includes('migros.ch'), 'Einkaufsliste-PDF nennt Preisbasis migros.ch');
+
 // Test: URL Quellenerkennung & Zutaten-Parser
 assert(detectSourceFromUrl('https://www.swissmilk.ch/de/rezepte-kochideen/') === 'swissmilk', 'Erkennt swissmilk');
 assert(detectSourceFromUrl('https://fooby.ch/de/rezepte/14870/kuerbis-spinat-lasagne') === 'fooby', 'Erkennt fooby');

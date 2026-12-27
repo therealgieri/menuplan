@@ -39,7 +39,8 @@ import {
   buildAppleShortcutUrl,
   copyToClipboard,
   shareShoppingList,
-  buildMenuPlanPdfHtml
+  buildMenuPlanPdfHtml,
+  buildShoppingListPdfHtml
 } from './export.js';
 import { createCookModeController, parseStepLines } from './cookmode.js';
 import { icon } from './icons.js';
@@ -1492,6 +1493,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           <button type="button" class="btn btn-primary" data-action="export-reminders">
             ✓ In Erinnerungen öffnen
           </button>
+          <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
           <button type="button" class="btn" data-action="copy-list">Liste kopieren</button>
           ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="share-list">Teilen</button>` : ''}
         </div>
@@ -3018,6 +3020,53 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const origTitle = document.title;
       const stamp = now.toISOString().slice(0, 10);
       document.title = `Menuplan-Schweiz-${stamp}`;
+      const restoreTitle = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+      showToast('PDF-Ansicht bereit — im Dialog «Als PDF sichern» wählen');
+      window.print();
+      setTimeout(restoreTitle, 3000);
+      return;
+    }
+
+    if (action === 'export-shopping-pdf') {
+      const allRecipes = getAllRecipes();
+      const plan = state.currentPlan;
+      const rawItems = buildShoppingList(
+        allRecipes,
+        plan,
+        state.planInput.pantry,
+        state.customShoppingItems
+      );
+      if (rawItems.length === 0) {
+        showToast('Einkaufsliste ist leer');
+        return;
+      }
+      const items = rawItems.map((item) => {
+        const override = state.checkedItems[item.key];
+        const done = override !== undefined ? Boolean(override) : item.inPantry;
+        return { ...item, done };
+      });
+      const printRoot = document.getElementById('pdf-print-root');
+      if (!printRoot) return;
+      const store = getStore((plan && plan.store) || state.planInput.store);
+      const dishTitles = ((plan && plan.entries) || [])
+        .map((e) => allRecipes.find((r) => r.id === e.recipeId)?.title)
+        .filter(Boolean);
+      const now = new Date();
+      printRoot.innerHTML = buildShoppingListPdfHtml({
+        items,
+        storeLabel: store.label,
+        includePrices: state.setup.includePricesInExport !== false,
+        dishTitles,
+        generatedDate: now
+      });
+
+      const origTitle = document.title;
+      const stamp = now.toISOString().slice(0, 10);
+      document.title = `Einkaufsliste-${stamp}`;
       const restoreTitle = () => {
         document.title = origTitle;
         window.removeEventListener('afterprint', restoreTitle);

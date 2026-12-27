@@ -2935,4 +2935,108 @@ body.cook-mode-open {
     color: #86868b;
     word-break: break-all;
   }
+
+  /* Einkaufsliste A4 PDF */
+  .pdf-aisle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .pdf-aisle-card {
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pdf-aisle-card h3 {
+    margin: 0 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e8e8ed;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0066cc;
+  }
+
+  .pdf-aisle-count {
+    color: #86868b;
+    font-weight: 500;
+  }
+
+  .pdf-shop-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pdf-shop-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .pdf-shop-box {
+    width: 12px;
+    height: 12px;
+    margin-top: 1px;
+    border: 1.25px solid #86868b;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .pdf-shop-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pdf-shop-name {
+    color: #1d1d1f;
+  }
+
+  .pdf-shop-src {
+    font-size: 8.5px;
+    color: #86868b;
+  }
+
+  .pdf-shop-price {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #6e6e73;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pdf-shop-done-section {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #e8e8ed;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pdf-shop-done-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pdf-shop-done-pill {
+    font-size: 9px;
+    color: #6e6e73;
+    background: #f5f5f7;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-decoration: line-through;
+  }
 }
