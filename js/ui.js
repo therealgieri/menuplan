@@ -16,6 +16,8 @@ import {
   generateMenuPlan,
   getSwapAlternatives,
   getLeftoverSuggestionsForRecipe,
+  findNextCookEntry,
+  applyLeftoverToNextCookDay,
   getNextDayId,
   resolveWeekSchedule,
   computeCookingSessions,
@@ -582,7 +584,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <label class="toggle-row leftover-toggle">
           <div>
             <strong>♻️ Left-Over-Rezepte mitplanen</strong>
-            <small>z. B. Risotto → Arancini am Folgetag (Grundzutat wird nicht doppelt gekauft)</small>
+            <small>z. B. Risotto → Arancini am Folgekochtag (max. 3 Tage später, Grundzutat wird nicht doppelt gekauft)</small>
           </div>
           <span class="switch">
             <input type="checkbox" data-action="toggle-leftovers" ${planInput.includeLeftovers !== false ? 'checked' : ''} />
@@ -821,7 +823,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       ${orderedDayIds
         .map((dayId) => {
           const items = resolvedEntries.filter((x) => x.entry.day === dayId);
-          const allPrepAhead = items.length > 0 && items.every((x) => x.entry.prepForNextDays && !x.recipe.isLeftover);
+          const allPrepAhead = items.length > 0 && items.every((x) => x.entry.prepForNextDays);
           return `
             <h2 class="day-group-title">${getWeekdayLabel(dayId)}${allPrepAhead ? ' · Abends vorkochen' : ''}</h2>
             ${items
@@ -839,11 +841,17 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 const parentEntry = entry.leftoverOfEntryId
                   ? resolvedEntries.find((x) => x.entry.entryId === entry.leftoverOfEntryId)
                   : null;
-                const leftoverSuggestions = !recipe.isLeftover
-                  ? getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).filter(
-                      (lo) => !resolvedEntries.some((x) => x.recipe.id === lo.id)
-                    )
-                  : [];
+                const nextCookEntry = !recipe.isLeftover
+                  ? findNextCookEntry(plan.entries, entry.entryId, 3)
+                  : null;
+                const leftoverSuggestions =
+                  !recipe.isLeftover &&
+                  nextCookEntry &&
+                  nextCookEntry.leftoverOfEntryId !== entry.entryId
+                    ? getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).filter(
+                        (lo) => !resolvedEntries.some((x) => x.recipe.id === lo.id)
+                      )
+                    : [];
 
                 return `
                   <article class="meal-card ${recipe.isLeftover ? 'meal-card-leftover' : ''}">
@@ -851,30 +859,30 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       <div>
                         <div class="meal-schedule-badges">
                           ${
-                            entry.prepForNextDays && !recipe.isLeftover
+                            recipe.isLeftover
+                              ? `<div class="leftover-chip">♻️ Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
+                              : ''
+                          }
+                          ${
+                            entry.prepForNextDays
                               ? `<div class="prep-ahead-chip">🌙 Vorgekocht am ${getWeekdayLabel(entry.day)} Abend</div>`
                               : ''
                           }
                           ${
-                            Array.isArray(entry.eatDays) && entry.eatDays.length > 0 && !recipe.isLeftover
+                            Array.isArray(entry.eatDays) && entry.eatDays.length > 0
                               ? `<div class="eat-days-chip">🍽️ Essen: ${entry.eatDays.map(getWeekdayShort).join(', ')}${entry.homePortions > 0 ? ` (${entry.homePortions} Port.)` : ''}</div>`
                               : ''
                           }
                           ${
-                            entry.workLunchPortions > 0 && !recipe.isLeftover
+                            entry.workLunchPortions > 0
                               ? Array.isArray(entry.workDays) && entry.workDays.length > 0
                                 ? `<div class="work-lunch-chip">💼 Arbeit Reste: ${entry.workDays.map(getWeekdayShort).join(', ')} (${entry.workLunchPortions} Port.)</div>`
                                 : `<div class="work-lunch-chip">💼 ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
                               : ''
                           }
                           ${
-                            entry.extraPortions > 0 && !recipe.isLeftover
+                            entry.extraPortions > 0
                               ? `<div class="extra-portions-chip">➕ +${entry.extraPortions} Extra (Gäste/Vorrat)</div>`
-                              : ''
-                          }
-                          ${
-                            recipe.isLeftover
-                              ? `<div class="leftover-chip">♻️ Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
                               : ''
                           }
                         </div>
@@ -894,11 +902,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     </div>
 
                     ${
-                      leftoverSuggestions.length > 0
+                      leftoverSuggestions.length > 0 && nextCookEntry
                         ? `<div class="leftover-suggest">
-                            <span>♻️ Reste-Idee:</span>
-                            <button type="button" class="btn btn-sm btn-link" data-action="add-leftover" data-parent="${entry.entryId}" data-recipe="${leftoverSuggestions[0].id}">
-                              + ${escapeHtml(leftoverSuggestions[0].title)} (${getWeekdayLabel(getNextDayId(entry.day))})
+                            <span>♻️ Reste-Idee für ${getWeekdayLabel(nextCookEntry.day)}:</span>
+                            <button type="button" class="btn btn-sm btn-link" data-action="add-leftover" data-parent="${entry.entryId}" data-target="${nextCookEntry.entryId}" data-recipe="${leftoverSuggestions[0].id}">
+                              «${escapeHtml(leftoverSuggestions[0].title)}» anwenden
                             </button>
                           </div>`
                         : ''
@@ -1924,9 +1932,21 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'confirm-swap') {
       const { entry, recipe } = actionEl.dataset;
-      const entries = state.currentPlan.entries.map((item) =>
-        item.entryId === entry ? { ...item, recipeId: recipe } : item
-      );
+      const newRecipe = getAllRecipes().find((r) => r.id === recipe);
+      const isNewLeftover = Boolean(newRecipe && newRecipe.isLeftover);
+      const entries = state.currentPlan.entries.map((item) => {
+        if (item.entryId === entry) {
+          return {
+            ...item,
+            recipeId: recipe,
+            leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
+          };
+        }
+        if (item.leftoverOfEntryId === entry) {
+          return { ...item, leftoverOfEntryId: null };
+        }
+        return item;
+      });
       setState({ currentPlan: { ...state.currentPlan, entries, notices: [] }, checkedItems: {} });
       closeModal();
       showToast('Gericht getauscht & Einkaufsliste aktualisiert');
@@ -1951,11 +1971,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const delta = Number(actionEl.dataset.delta);
       const entries = state.currentPlan.entries.map((item) => {
         if (item.entryId !== entryId) return item;
-        const nextPortions = Math.max(1, Math.min(20, item.portions + delta));
+        const nextPortions = Math.max(1, Math.min(24, item.portions + delta));
         const prevWork = Number(item.workLunchPortions || 0);
-        const keepWork = !item.leftoverOfEntryId
-          ? Math.min(prevWork, Math.max(0, nextPortions - 1))
-          : 0;
+        const keepWork = Math.min(prevWork, Math.max(0, nextPortions - 1));
         const nextHome = Math.max(0, nextPortions - keepWork);
         return {
           ...item,
@@ -1984,26 +2002,30 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'add-leftover') {
       const parentId = actionEl.dataset.parent;
+      const targetId = actionEl.dataset.target;
       const loRecipeId = actionEl.dataset.recipe;
-      const parentEntry = state.currentPlan.entries.find((e) => e.entryId === parentId);
-      if (!parentEntry) return;
-      const nextDay = getNextDayId(parentEntry.day);
-      const loPortions = Math.max(1, Math.min(4, Math.floor(parentEntry.portions / 2) || 2));
-      const newEntry = {
-        entryId: `leftover-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        recipeId: loRecipeId,
-        day: nextDay,
-        portions: loPortions,
-        note: '',
-        leftoverOfEntryId: parentId
-      };
+      const targetEntry = targetId
+        ? state.currentPlan.entries.find((e) => e.entryId === targetId)
+        : findNextCookEntry(state.currentPlan.entries, parentId, 3);
+      if (!targetEntry) {
+        showToast('Kein passender Folgekochtag (max. 3 Tage später) vorhanden');
+        return;
+      }
+      const nextEntries = applyLeftoverToNextCookDay(
+        state.currentPlan.entries,
+        parentId,
+        targetEntry.entryId,
+        loRecipeId
+      );
       setState({
         currentPlan: {
           ...state.currentPlan,
-          entries: [...state.currentPlan.entries, newEntry]
-        }
+          entries: nextEntries,
+          notices: []
+        },
+        checkedItems: {}
       });
-      showToast(`Left-Over für ${getWeekdayLabel(nextDay)} eingeplant!`);
+      showToast(`Reste-Idee am ${getWeekdayLabel(targetEntry.day)} angewendet!`);
       render();
       return;
     }

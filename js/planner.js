@@ -242,6 +242,54 @@ export function getLeftoverSuggestionsForRecipe(allRecipes, recipeId) {
 }
 
 /**
+ * Findet den nächsten markierten Kochtag (Folgekochtag) innerhalb von maxDaysGap Tagen (Standard: 3).
+ * Berücksichtigt nur Haupt-Einträge innerhalb derselben Woche (keinen Wochenumbruch auf einen
+ * ungeplanten Tag und kein Überschreiben beim letzten Kochtag der Woche).
+ */
+export function findNextCookEntry(entries, sourceEntryId, maxDaysGap = 3) {
+  if (!Array.isArray(entries) || entries.length === 0) return null;
+  const order = WEEKDAYS.map((w) => w.id);
+  const source = entries.find((e) => e.entryId === sourceEntryId);
+  if (!source) return null;
+  const sourceIdx = order.indexOf(source.day);
+  if (sourceIdx === -1) return null;
+
+  let best = null;
+  let bestDist = Infinity;
+  for (const cand of entries) {
+    if (cand.entryId === sourceEntryId) continue;
+    const candIdx = order.indexOf(cand.day);
+    if (candIdx <= sourceIdx) continue;
+    const dist = candIdx - sourceIdx;
+    if (dist >= 1 && dist <= maxDaysGap && dist < bestDist) {
+      best = cand;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+/**
+ * Wendet eine Reste-Idee auf den Folgekochtag an:
+ * Ersetzt das Gericht am Folgekochtag und übernimmt dessen geplante Portionen, Essens- & Arbeitstage.
+ */
+export function applyLeftoverToNextCookDay(entries, parentEntryId, targetEntryId, leftoverRecipeId) {
+  return (entries || []).map((item) => {
+    if (item.entryId === targetEntryId) {
+      return {
+        ...item,
+        recipeId: leftoverRecipeId,
+        leftoverOfEntryId: parentEntryId
+      };
+    }
+    if (item.leftoverOfEntryId === targetEntryId) {
+      return { ...item, leftoverOfEntryId: null };
+    }
+    return item;
+  });
+}
+
+/**
  * Berechnet Kosten (Zukäufe, Vorratsersparnis, Gesamt) für ein Rezept bei gegebener Portionenzahl.
  */
 export function evaluateRecipeCost(recipe, portions, storeId, pantryTags) {
@@ -457,24 +505,81 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
     );
   }
 
-  const chosen = [];
+  // 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Tagen
+  // Bei aktivem Left-Over-Modus: Wenn ein Gericht eine passende Reste-Idee hat und der
+  // Folgekochtag max. 3 Tage später liegt, ersetzt die Reste-Idee das Gericht am Folgekochtag
+  // (übernimmt dabei dessen Portionen, Essens-, Arbeits- und Extra-Portionen).
+  const chosenEntries = [];
+  const chosenRecipes = [];
   const chosenIds = new Set();
   const sourceCounts = {};
   let spentSoFar = 0;
 
-  // Greedy-Auswahl mit mehrdimensionalem Scoring (skaliert pro Kochsession-Portionenzahl)
   const maxSlots = Math.min(count, pool.length);
   for (let slot = 0; slot < maxSlots; slot++) {
-    const slotPortions = sessions[slot].totalPortions;
+    const session = sessions[slot];
+    const slotPortions = session.totalPortions;
     const remainingBudget = budget - spentSoFar;
     const remainingSlots = maxSlots - slot;
-    let best = null;
 
+    // Prüfen, ob der vorherige Kochtag (max. 3 Tage zurück) eine Reste-Idee für diesen Folgekochtag liefert
+    let assignedLeftover = null;
+    if (includeLeftovers && slot > 0) {
+      const prevEntry = chosenEntries[slot - 1];
+      const prevSession = sessions[slot - 1];
+      const gapDays = session.cookDayIndex - prevSession.cookDayIndex;
+      if (prevEntry && !prevEntry.leftoverOfEntryId && gapDays >= 1 && gapDays <= 3) {
+        const suggestions = getLeftoverSuggestionsForRecipe(allRecipes, prevEntry.recipeId).filter(
+          (lo) => !chosenIds.has(lo.id) && enabledSources.has(lo.source)
+        );
+        const compatSuggestions = suggestions.filter((lo) =>
+          isRecipeCompatibleWithAppliances(lo, appliances)
+        );
+        const pickedLo = compatSuggestions[0] || suggestions[0] || null;
+        if (pickedLo) {
+          assignedLeftover = {
+            recipe: pickedLo,
+            parentEntryId: prevEntry.entryId,
+            costInfo: evaluateRecipeCost(pickedLo, slotPortions, storeId, pantryTags)
+          };
+        }
+      }
+    }
+
+    if (assignedLeftover) {
+      const loEntry = {
+        entryId: `leftover-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
+        recipeId: assignedLeftover.recipe.id,
+        day: session.cookDay,
+        prepForNextDays: session.isPrepAhead,
+        eatDays: [...session.eatDays],
+        workDays: [...session.workDays],
+        homePortions: session.homePortions,
+        basePortions: session.basePortions,
+        extraPortions: session.extraPortions,
+        portions: session.totalPortions,
+        workLunchPortions: session.workPortions,
+        note: '',
+        leftoverOfEntryId: assignedLeftover.parentEntryId
+      };
+      chosenEntries.push(loEntry);
+      chosenRecipes.push(assignedLeftover.recipe);
+      chosenIds.add(assignedLeftover.recipe.id);
+      spentSoFar += assignedLeftover.costInfo.buyCost;
+      sourceCounts[assignedLeftover.recipe.source] =
+        (sourceCounts[assignedLeftover.recipe.source] || 0) + 1;
+      continue;
+    }
+
+    const hasNearbyNextCookDay =
+      slot + 1 < maxSlots && sessions[slot + 1].cookDayIndex - session.cookDayIndex <= 3;
+
+    let best = null;
     for (const recipe of pool) {
       if (chosenIds.has(recipe.id)) continue;
       let { score, costInfo } = scoreCandidate({
         recipe,
-        currentSelected: chosen,
+        currentSelected: chosenRecipes,
         targets,
         remainingBudget,
         remainingSlots,
@@ -484,9 +589,15 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         portionsPerRecipe: slotPortions,
         sourceCounts
       });
-      // Bonus für Hauptgerichte mit passendem Left-Over-Rezept
-      if (includeLeftovers && getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).length > 0) {
-        score += 14;
+      // Bonus für Hauptgerichte mit passender Reste-Idee, wenn ein Folgekochtag innerhalb von 3 Tagen folgt
+      if (
+        includeLeftovers &&
+        hasNearbyNextCookDay &&
+        getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).some(
+          (lo) => !chosenIds.has(lo.id) && enabledSources.has(lo.source)
+        )
+      ) {
+        score += 18;
       }
       if (!best || score > best.score) {
         best = { recipe, score, costInfo };
@@ -494,17 +605,39 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
     }
 
     if (!best) break;
-    chosen.push(best.recipe);
+    const entry = {
+      entryId: `entry-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
+      recipeId: best.recipe.id,
+      day: session.cookDay,
+      prepForNextDays: session.isPrepAhead,
+      eatDays: [...session.eatDays],
+      workDays: [...session.workDays],
+      homePortions: session.homePortions,
+      basePortions: session.basePortions,
+      extraPortions: session.extraPortions,
+      portions: session.totalPortions,
+      workLunchPortions: session.workPortions,
+      note: '',
+      leftoverOfEntryId: null
+    };
+    chosenEntries.push(entry);
+    chosenRecipes.push(best.recipe);
     chosenIds.add(best.recipe.id);
     spentSoFar += best.costInfo.buyCost;
     sourceCounts[best.recipe.source] = (sourceCounts[best.recipe.source] || 0) + 1;
   }
 
-  // 2. Durchgang: Wenn über Budget, versuche teures Gericht gegen günstigeres zu tauschen
+  // 2. Durchgang: Wenn über Budget, versuche teures Hauptgericht gegen günstigeres zu tauschen
+  // (nur Einträge, die weder Left-Over sind noch selbst ein Left-Over am Folgekochtag speisen)
   if (budget > 0 && spentSoFar > budget) {
-    for (let i = 0; i < chosen.length && spentSoFar > budget; i++) {
-      const slotPortions = sessions[i].totalPortions;
-      const current = chosen[i];
+    const parentIdsWithLeftover = new Set(
+      chosenEntries.map((e) => e.leftoverOfEntryId).filter(Boolean)
+    );
+    for (let i = 0; i < chosenEntries.length && spentSoFar > budget; i++) {
+      const entry = chosenEntries[i];
+      if (entry.leftoverOfEntryId || parentIdsWithLeftover.has(entry.entryId)) continue;
+      const slotPortions = entry.portions;
+      const current = chosenRecipes[i];
       const currentCost = evaluateRecipeCost(current, slotPortions, storeId, pantryTags).buyCost;
       let betterSwap = null;
 
@@ -513,10 +646,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         const candCost = evaluateRecipeCost(candidate, slotPortions, storeId, pantryTags).buyCost;
         if (candCost >= currentCost - 0.5) continue;
 
-        const beforeMet = evaluateTargets(chosen, targets).filter(
+        const beforeMet = evaluateTargets(chosenRecipes, targets).filter(
           (t) => t.desired > 0 && t.met
         ).length;
-        const trial = [...chosen];
+        const trial = [...chosenRecipes];
         trial[i] = candidate;
         const afterMet = evaluateTargets(trial, targets).filter(
           (t) => t.desired > 0 && t.met
@@ -532,76 +665,14 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
       if (betterSwap) {
         chosenIds.delete(current.id);
         chosenIds.add(betterSwap.recipe.id);
-        chosen[i] = betterSwap.recipe;
+        chosenRecipes[i] = betterSwap.recipe;
+        chosenEntries[i] = { ...entry, recipeId: betterSwap.recipe.id };
         spentSoFar = spentSoFar - currentCost + betterSwap.cost;
       }
     }
   }
 
-  // 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Tagen
-  const entries = chosen.map((recipe, index) => {
-    const session = sessions[index];
-    return {
-      entryId: `entry-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
-      recipeId: recipe.id,
-      day: session.cookDay,
-      prepForNextDays: session.isPrepAhead,
-      eatDays: [...session.eatDays],
-      workDays: [...session.workDays],
-      homePortions: session.homePortions,
-      basePortions: session.basePortions,
-      extraPortions: session.extraPortions,
-      portions: session.totalPortions,
-      workLunchPortions: session.workPortions,
-      note: '',
-      leftoverOfEntryId: null
-    };
-  });
-
-  // Optional: Passende Left-Over-Rezepte automatisch für den Folgetag einplanen
-  if (includeLeftovers) {
-    const usedLeftoverIds = new Set();
-    const occupiedDays = new Set(entries.map((e) => e.day));
-    const leftoverEntries = [];
-
-    for (const mainEntry of entries) {
-      const suggestions = getLeftoverSuggestionsForRecipe(allRecipes, mainEntry.recipeId).filter(
-        (lo) => !usedLeftoverIds.has(lo.id) && enabledSources.has(lo.source)
-      );
-      if (suggestions.length === 0) continue;
-
-      const loRecipe = suggestions[0];
-      const baseDay =
-        mainEntry.prepForNextDays && mainEntry.eatDays && mainEntry.eatDays.length > 0
-          ? mainEntry.eatDays[mainEntry.eatDays.length - 1]
-          : mainEntry.day;
-      const nextDay = getNextDayId(baseDay);
-      if (occupiedDays.has(nextDay)) continue;
-
-      const availableForLeftover = mainEntry.portions - (mainEntry.workLunchPortions || 0);
-      if (availableForLeftover < 2) continue;
-
-      const loPortions = Math.max(1, Math.min(4, Math.floor(availableForLeftover / 2) || 1));
-      usedLeftoverIds.add(loRecipe.id);
-      occupiedDays.add(nextDay);
-      leftoverEntries.push({
-        entryId: `leftover-${Date.now()}-${leftoverEntries.length}-${Math.random().toString(36).slice(2, 6)}`,
-        recipeId: loRecipe.id,
-        day: nextDay,
-        prepForNextDays: false,
-        eatDays: [nextDay],
-        workDays: [],
-        homePortions: loPortions,
-        portions: loPortions,
-        workLunchPortions: 0,
-        note: '',
-        leftoverOfEntryId: mainEntry.entryId
-      });
-      spentSoFar += evaluateRecipeCost(loRecipe, loPortions, storeId, pantryTags).buyCost;
-    }
-
-    entries.push(...leftoverEntries);
-  }
+  const entries = chosenEntries;
 
   const allChosenRecipes = entries
     .map((e) => allRecipes.find((r) => r.id === e.recipeId))

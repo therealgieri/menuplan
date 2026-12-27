@@ -198,15 +198,60 @@ assert(legacySingle.entries.every(e => e.workLunchPortions === 0), 'Legacy: Bei 
 const legacyNoWork = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 4, workLunch: false }, ['kochherd', 'backofen', 'stabmixer']);
 assert(legacyNoWork.entries.every(e => e.workLunchPortions === 0 && e.portions === 4), 'Legacy: Ohne Work-Lunch-Toggle sind 0 Portionen reserviert');
 
-// Test: Left-Over-Verknüpfung (Risotto -> Arancini) & keine doppelten Basis-Zutaten
+// Test: Left-Over-Verknüpfung (Risotto -> Arancini) & Anwendung direkt am Folgekochtag (max. 3 Tage)
 const risotto = CATALOG.find(r => r.id === 'michelin-dinkelrisotto-baerlauch');
 const aranciniSuggestions = getLeftoverSuggestionsForRecipe(CATALOG, risotto.id);
 assert(aranciniSuggestions.some(r => r.id === 'leftover-arancini'), 'Risotto schlägt Arancini als Left-Over vor');
 
-const leftoverPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: true, days: ['mo', 'do'] }, ['kochherd', 'backofen', 'stabmixer']);
-const mainEntries = leftoverPlan.entries.filter(e => !e.leftoverOfEntryId);
-assert(mainEntries.length === 2, '2 Hauptgerichte für Mo & Do');
-assert(leftoverPlan.entries.length >= 2, 'Left-Over-Rezepte wurden eingeplant');
+// Mo & Do (Abstand 3 Tage <= 3): Reste-Idee ersetzt Do direkt (kein ungeplanter Extra-Tag dazwischen!)
+const leftoverPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: true }, ['kochherd', 'backofen', 'stabmixer']);
+assert(leftoverPlan.entries.length === 2, 'Mo & Do mit Leftovers bleibt bei exakt 2 Kochtagen (kein ungeplanter Zwischentag)');
+assert(leftoverPlan.entries[0].day === 'mo' && !leftoverPlan.entries[0].leftoverOfEntryId, 'Montag ist Hauptgericht');
+assert(leftoverPlan.entries[1].day === 'do', 'Folgekochtag ist Donnerstag');
+if (leftoverPlan.entries[1].leftoverOfEntryId) {
+  assert(leftoverPlan.entries[1].leftoverOfEntryId === leftoverPlan.entries[0].entryId, 'Donnerstag ist Left-Over von Montag');
+  assert(leftoverPlan.entries[1].portions === 3 && leftoverPlan.entries[1].workLunchPortions === 1, 'Donnerstag behält geplante Portionen & Arbeit-Reste');
+}
+
+// Mo & Fr (Abstand 4 Tage > 3): KEIN Left-Over am Folgekochtag
+const farSchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  di: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  do: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  fr: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 }
+};
+const farPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, weekSchedule: farSchedule, includeLeftovers: true }, ['kochherd', 'backofen', 'stabmixer']);
+assert(farPlan.entries.length === 2 && farPlan.entries.every(e => !e.leftoverOfEntryId), 'Bei > 3 Tagen Abstand (Mo -> Fr) wird kein Left-Over angewendet');
+
+// Einzelner Kochtag (nur Mo): kein ungeplanter Dienstag hinzugefügt
+const singleDaySchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  di: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  do: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 }
+};
+const singleDayPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, weekSchedule: singleDaySchedule, includeLeftovers: true }, ['kochherd', 'backofen', 'stabmixer']);
+assert(singleDayPlan.entries.length === 1 && singleDayPlan.entries[0].day === 'mo', 'Beim letzten/einzigen Kochtag wird kein ungeplanter Folgetag erzeugt');
+
+// Manuelles Anwenden einer Reste-Idee via findNextCookEntry & applyLeftoverToNextCookDay
+const mockEntries = [
+  { entryId: 'e1', recipeId: 'michelin-dinkelrisotto-baerlauch', day: 'mo', portions: 4, eatDays: ['mo'], workDays: ['di'], workLunchPortions: 1, extraPortions: 1, leftoverOfEntryId: null },
+  { entryId: 'e2', recipeId: 'fooby-shakshuka', day: 'mi', portions: 5, eatDays: ['mi', 'do'], workDays: ['do'], workLunchPortions: 1, extraPortions: 2, leftoverOfEntryId: null },
+  { entryId: 'e3', recipeId: 'tiptopf-roesti', day: 'so', portions: 2, eatDays: ['so'], workDays: [], workLunchPortions: 0, extraPortions: 0, leftoverOfEntryId: null }
+];
+assert(findNextCookEntry(mockEntries, 'e1', 3)?.entryId === 'e2', 'Folgekochtag von Mo ist Mi (2 Tage)');
+assert(findNextCookEntry(mockEntries, 'e2', 3) === null, 'So ist 4 Tage nach Mi (> 3 Tage) => kein Folgekochtag');
+assert(findNextCookEntry(mockEntries, 'e3', 3) === null, 'Letzter Kochtag der Woche hat keinen Folgekochtag');
+const applied = applyLeftoverToNextCookDay(mockEntries, 'e1', 'e2', 'leftover-arancini');
+assert(applied.length === 3, 'Anzahl Kochtage bleibt unverändert');
+assert(applied[1].recipeId === 'leftover-arancini' && applied[1].leftoverOfEntryId === 'e1', 'Mi wurde durch Arancini ersetzt');
+assert(applied[1].portions === 5 && applied[1].extraPortions === 2 && applied[1].eatDays.join(',') === 'mi,do', 'Portionen & Essens-Tage von Mi blieben erhalten');
 
 const arancini = CATALOG.find(r => r.id === 'leftover-arancini');
 const aranciniCost = evaluateRecipeCost(arancini, 2, 'migros', []);
