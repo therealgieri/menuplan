@@ -136,6 +136,94 @@ export const PANTRY_SUGGESTIONS = [
 
 export const DEFAULT_SHORTCUT_NAME = 'Einkaufsliste Erinnerungen';
 
+/**
+ * Basic-Beilagen (Migros-CH-Richtpreise für 2 Portionen) zur automatischen
+ * Ergänzung von Gerichten ohne eigene Stärkebeilage (z. B. Fisch an Sauce, Braten).
+ */
+export const BASIC_SIDES = [
+  {
+    id: 'side-reis',
+    label: 'Basmatireis',
+    short: 'Reis',
+    prepMinutes: 15,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Basmatireis', amount: 160, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.55, tags: ['reis'] }
+    ]
+  },
+  {
+    id: 'side-pasta',
+    label: 'Pasta / Tagliatelle',
+    short: 'Pasta',
+    prepMinutes: 12,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Pasta', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.75, tags: ['pasta'] }
+    ]
+  },
+  {
+    id: 'side-polenta',
+    label: 'Cremige Polenta',
+    short: 'Polenta',
+    prepMinutes: 15,
+    basePortions: 2,
+    categories: ['vegetarisch'],
+    ingredients: [
+      { name: 'Polenta (Maisgriess)', amount: 140, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.6, tags: ['polenta'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['bouillon'] },
+      { name: 'Butter', amount: 15, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] }
+    ]
+  },
+  {
+    id: 'side-kartoffeln',
+    label: 'Salzkartoffeln',
+    short: 'Kartoffeln',
+    prepMinutes: 20,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln'] }
+    ]
+  },
+  {
+    id: 'side-couscous',
+    label: 'Couscous',
+    short: 'Couscous',
+    prepMinutes: 8,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Couscous', amount: 150, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 0.7, tags: ['couscous'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  },
+  {
+    id: 'side-baguette',
+    label: 'Knuspriges Baguette / Brot',
+    short: 'Brot / Baguette',
+    prepMinutes: 5,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Baguette / Rustico-Brot', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['brot', 'baguette'] }
+    ]
+  },
+  {
+    id: 'side-salat',
+    label: 'Grüner Blattsalat',
+    short: 'Grüner Salat',
+    prepMinutes: 5,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Grüner Blattsalat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['salat'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  }
+];
+
 export const DEFAULT_WEEK_SCHEDULE = {
   mo: { cook: true, eat: true, workLeftover: false, prepForNextDays: false, extraPortions: 0 },
   di: { cook: false, eat: false, workLeftover: true, prepForNextDays: false, extraPortions: 0 },

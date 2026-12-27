@@ -427,6 +427,32 @@ assert(diversePlan.entries.length === 4 && new Set(diversePlan.entries.map(e => 
 const diverseSources = new Set(diversePlan.entries.map(e => CATALOG.find(r => r.id === e.recipeId)?.source));
 assert(diverseSources.size >= 2, '4-Tage-Plan mischt mindestens 2 verschiedene Rezeptquellen');
 
+// Test: Ganze Mahlzeiten (keine reinen Dips/Saucen + automatische Basic-Beilagen)
+assert(isStandaloneMainMeal(CATALOG.find(r => r.id === 'tiptopf-745-zitronensauce')) === false, 'Reine Zitronensauce wird nicht als Hauptgericht vorgeschlagen');
+assert(isStandaloneMainMeal(CATALOG.find(r => r.id === 'gm-777608-currysauce-by-bernadette')) === false, 'Reine Currysauce wird nicht als Hauptgericht vorgeschlagen');
+assert(isStandaloneMainMeal(CATALOG.find(r => r.id === 'fooby-25865-kuerbis-feta-dip')) === false, 'Kürbis-Feta-Dip wird nicht als Hauptgericht vorgeschlagen');
+assert(isStandaloneMainMeal(CATALOG.find(r => r.id === 'gm-842023-kartoffelpueree-by-camin')) === false, 'Reines Kartoffelpüree wird nicht als Hauptgericht vorgeschlagen');
+assert(isStandaloneMainMeal(CATALOG.find(r => r.id === 'gm-841974-forelle-blau-sauce-bearn')) === true, 'Forelle blau mit Sauce Béarnaise bleibt als Hauptgericht verfügbar');
+
+const lachsRagout = CATALOG.find(r => r.id === 'gm-lachsragout');
+const kalbsHaxe = CATALOG.find(r => r.id === 'gm-kalbshaxe');
+const lowCarbPoulet = CATALOG.find(r => r.id === 'fooby-airfryer-poulet-gemuese');
+assert(pickBestSideDishForRecipe(lachsRagout, []) !== null, 'Lachsragout an Weissweinsauce erhält automatisch eine Basic-Beilage');
+assert(pickBestSideDishForRecipe(kalbsHaxe, []) === 'side-polenta', 'Kalbshaxe erhält automatisch Polenta als Beilage');
+assert(pickBestSideDishForRecipe(lasagne, []) === null, 'Komplette Lasagne braucht keine zusätzliche Stärkebeilage');
+assert(pickBestSideDishForRecipe(lowCarbPoulet, [], { keepLowCarb: true }) === null, 'Bei aktivem Low-Carb-Wunsch erhält ein Low-Carb-Gericht keine Stärkebeilage');
+assert(pickBestSideDishForRecipe(lowCarbPoulet, [], { keepLowCarb: false }) !== null, 'Ohne Low-Carb-Wunsch wird auch Poulet mit Gemüse zur ganzen Mahlzeit ergänzt');
+
+// Einkaufsliste & PDF übernehmen die Basic-Beilage inkl. Kosten
+const sidePlan = {
+  store: 'migros',
+  entries: [{ entryId: 's1', recipeId: 'gm-lachsragout', day: 'mo', eatDays: ['mo'], workDays: ['di'], portions: 4, sideId: 'side-reis' }]
+};
+const sideShopping = buildShoppingList(CATALOG, sidePlan, [], []);
+assert(sideShopping.some(i => i.name === 'Basmatireis' && i.amount === 320), 'Basic-Beilage (320 g Basmatireis für 4 Port.) landet korrekt auf der Einkaufsliste');
+const sidePdf = buildMenuPlanPdfHtml({ plan: sidePlan, allRecipes: CATALOG, pantryTags: [], storeLabel: 'Migros', seasonLabel: 'Winter' });
+assert(sidePdf.includes('Basmatireis') && sidePdf.includes('Beilage'), 'PDF-Export zeigt die Basic-Beilage im Wochenplan und in den Zutaten');
+
 // Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
 assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
 assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');

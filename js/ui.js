@@ -7,7 +7,8 @@ import {
   SOURCES,
   AISLES,
   PANTRY_SUGGESTIONS,
-  DEFAULT_SHORTCUT_NAME
+  DEFAULT_SHORTCUT_NAME,
+  BASIC_SIDES
 } from './config.js';
 import {
   formatChf,
@@ -27,7 +28,9 @@ import {
   computeCookingSessions,
   isRecipeCompatibleWithAppliances,
   parseIngredientLines,
-  detectSourceFromUrl
+  detectSourceFromUrl,
+  getBasicSideById,
+  pickBestSideDishForRecipe
 } from './planner.js';
 import {
   formatShoppingListText,
@@ -1156,7 +1159,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     const evaluatedMap = new Map();
     for (const { entry, recipe } of resolvedEntries) {
-      const info = evaluateRecipeCost(recipe, entry.portions, plan.store, state.planInput.pantry);
+      const info = evaluateRecipeCost(
+        recipe,
+        entry.portions,
+        plan.store,
+        state.planInput.pantry,
+        entry.sideId || null
+      );
       evaluatedMap.set(entry.entryId, info);
       totalBuy += info.buyCost;
       totalSaved += info.savedCost;
@@ -1249,6 +1258,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ${items
               .map(({ entry, recipe }) => {
                 const info = evaluatedMap.get(entry.entryId);
+                const side = getBasicSideById(entry.sideId);
                 const seasonInfo = evaluateSeasonality(recipe, plan.seasonId || season.id);
                 const src = getSource(recipe.source);
                 const hasDirect = recipe.linkType === 'direct' && recipe.url;
@@ -1307,7 +1317,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                               : ''
                           }
                         </div>
-                        <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
+                        <h3 class="meal-title">${escapeHtml(recipe.title)}${side ? ` <span class="meal-title-side">+ ${escapeHtml(side.short)}</span>` : ''}</h3>
                         <div class="meta-row">
                           <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
@@ -1321,6 +1331,22 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         <strong>${formatChf(info.buyCost)}</strong>
                         <small>${recipe.isLeftover ? 'Zusatz-Zukauf' : 'Zukauf'} · ${entry.portions} Port.</small>
                       </div>
+                    </div>
+
+                    <div class="side-dish-bar">
+                      <span class="side-dish-label">
+                        ${
+                          side
+                            ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong> <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
+                            : `${icon('plus', 13)} <span>Basic-Beilage (optional)</span>`
+                        }
+                      </span>
+                      <select class="select select-compact side-dish-select" data-action="change-entry-side" data-entry="${entry.entryId}" aria-label="Beilage für ${escapeHtml(recipe.title)} wählen">
+                        <option value="" ${!entry.sideId ? 'selected' : ''}>Keine Beilage</option>
+                        ${BASIC_SIDES.map(
+                          (s) => `<option value="${s.id}" ${entry.sideId === s.id ? 'selected' : ''}>+ ${escapeHtml(s.label)}</option>`
+                        ).join('')}
+                      </select>
                     </div>
 
                     ${
@@ -2129,6 +2155,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       1,
       Number(state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe || 2)
     );
+    const addedRecipe = getAllRecipes().find((r) => r.id === recipeId);
+    const existingSideIds = (plan.entries || []).map((e) => e.sideId).filter(Boolean);
+    const autoSideId = addedRecipe
+      ? pickBestSideDishForRecipe(addedRecipe, existingSideIds, {
+          keepLowCarb: Number(state.planInput.targets?.lowcarb || 0) > 0
+        })
+      : null;
     const nextEntries = [
       ...plan.entries,
       {
@@ -2142,10 +2175,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         portions: defaultPortions,
         workLunchPortions: 0,
         note: '',
+        sideId: autoSideId,
         leftoverOfEntryId: null
       }
     ];
-    setState({ currentPlan: { ...plan, entries: nextEntries } });
+    setState({ currentPlan: { ...plan, entries: nextEntries }, checkedItems: {} });
     showToast('Zum Menüplan hinzugefügt');
   }
 
@@ -2495,11 +2529,21 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       history.add(picked.id);
 
       const isNewLeftover = Boolean(picked.isLeftover);
+      const otherSideIds = plan.entries
+        .filter((i) => i.entryId !== entryId)
+        .map((i) => i.sideId)
+        .filter(Boolean);
+      const nextSideId = isNewLeftover
+        ? null
+        : pickBestSideDishForRecipe(picked, otherSideIds, {
+            keepLowCarb: Number(state.planInput.targets?.lowcarb || 0) > 0
+          });
       const entries = plan.entries.map((item) => {
         if (item.entryId === entryId) {
           return {
             ...item,
             recipeId: picked.id,
+            sideId: nextSideId,
             leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
           };
         }
@@ -2527,11 +2571,22 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const { entry, recipe } = actionEl.dataset;
       const newRecipe = getAllRecipes().find((r) => r.id === recipe);
       const isNewLeftover = Boolean(newRecipe && newRecipe.isLeftover);
+      const otherSideIds = state.currentPlan.entries
+        .filter((i) => i.entryId !== entry)
+        .map((i) => i.sideId)
+        .filter(Boolean);
+      const nextSideId =
+        newRecipe && !isNewLeftover
+          ? pickBestSideDishForRecipe(newRecipe, otherSideIds, {
+              keepLowCarb: Number(state.planInput.targets?.lowcarb || 0) > 0
+            })
+          : null;
       const entries = state.currentPlan.entries.map((item) => {
         if (item.entryId === entry) {
           return {
             ...item,
             recipeId: recipe,
+            sideId: nextSideId,
             leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
           };
         }
@@ -3087,6 +3142,19 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         item.entryId === entryId ? { ...item, day: el.value } : item
       );
       setState({ currentPlan: { ...state.currentPlan, entries } });
+      render();
+      return;
+    }
+
+    if (action === 'change-entry-side') {
+      const entryId = el.dataset.entry;
+      const nextSideId = el.value || null;
+      const entries = state.currentPlan.entries.map((item) =>
+        item.entryId === entryId ? { ...item, sideId: nextSideId } : item
+      );
+      const chosenSide = getBasicSideById(nextSideId);
+      setState({ currentPlan: { ...state.currentPlan, entries }, checkedItems: {} });
+      showToast(chosenSide ? `Beilage ergänzt: ${chosenSide.label}` : 'Beilage entfernt');
       render();
       return;
     }

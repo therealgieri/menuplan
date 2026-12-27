@@ -3,7 +3,8 @@ import {
   formatIngredientAmount,
   evaluateRecipeCost,
   isIngredientInPantry,
-  getNextDayId
+  getNextDayId,
+  getBasicSideById
 } from './planner.js';
 import { DEFAULT_SHORTCUT_NAME, WEEKDAYS, SOURCES, PRICE_SOURCE } from './config.js';
 
@@ -122,7 +123,7 @@ export function buildMenuPlanPdfHtml({
 
   const costByEntryId = new Map();
   for (const { entry, recipe } of sortedEntries) {
-    const cost = evaluateRecipeCost(recipe, entry.portions, storeId, pantryTags);
+    const cost = evaluateRecipeCost(recipe, entry.portions, storeId, pantryTags, entry.sideId || null);
     costByEntryId.set(entry.entryId, cost);
     totalBuy += cost.buyCost;
     totalSaved += cost.savedCost;
@@ -174,6 +175,11 @@ export function buildMenuPlanPdfHtml({
     const bucket = byDay[w.id];
     const hasAnything = bucket.cook.length > 0 || bucket.eat.length > 0 || bucket.work.length > 0;
 
+    const formatMealTitle = (entry, recipe) => {
+      const side = getBasicSideById(entry.sideId);
+      return side ? `${recipe.title} + ${side.short}` : recipe.title;
+    };
+
     const cookHtml =
       bucket.cook.length > 0
         ? bucket.cook
@@ -183,7 +189,7 @@ export function buildMenuPlanPdfHtml({
               if (entry.leftoverOfEntryId) badges.push('<span class="pdf-badge pdf-badge-muted">Left-Over</span>');
               return `
                 <div class="pdf-cell-item">
-                  <strong>${escapePdfHtml(recipe.title)}</strong>
+                  <strong>${escapePdfHtml(formatMealTitle(entry, recipe))}</strong>
                   <div class="pdf-cell-meta">${entry.portions} Port. · ca. ${recipe.prepMinutes} Min.${badges.length ? ' ' + badges.join(' ') : ''}</div>
                 </div>
               `;
@@ -198,7 +204,7 @@ export function buildMenuPlanPdfHtml({
               const fromPrev = entry.day !== w.id;
               return `
                 <div class="pdf-cell-item">
-                  <span>${escapePdfHtml(recipe.title)}</span>
+                  <span>${escapePdfHtml(formatMealTitle(entry, recipe))}</span>
                   ${fromPrev ? `<div class="pdf-cell-meta">vorgekocht am ${escapePdfHtml(weekdayShort(entry.day))}</div>` : ''}
                 </div>
               `;
@@ -210,9 +216,9 @@ export function buildMenuPlanPdfHtml({
       bucket.work.length > 0
         ? bucket.work
             .map(
-              ({ recipe, portions }) => `
+              ({ entry, recipe, portions }) => `
                 <div class="pdf-cell-item">
-                  <span>${escapePdfHtml(recipe.title)}</span>
+                  <span>${escapePdfHtml(formatMealTitle(entry, recipe))}</span>
                   <div class="pdf-cell-meta">${portions}× Portion mitnehmen</div>
                 </div>
               `
@@ -233,6 +239,7 @@ export function buildMenuPlanPdfHtml({
   const recipeCardsHtml = sortedEntries
     .map(({ entry, recipe }) => {
       const cost = costByEntryId.get(entry.entryId) || { buyCost: 0 };
+      const side = getBasicSideById(entry.sideId);
       const scale = (Number(entry.portions) || recipe.basePortions || 2) / (recipe.basePortions || 2);
       const eatDays = Array.isArray(entry.eatDays)
         ? entry.eatDays
@@ -249,28 +256,35 @@ export function buildMenuPlanPdfHtml({
         .filter(Boolean)
         .join(' · ');
 
-      const ingItemsHtml = (recipe.ingredients || [])
-        .map((ing) => {
-          const scaledAmt = (Number(ing.amount) || 0) * scale;
-          const qty = ing.isLeftoverBase
-            ? 'Reste'
-            : formatIngredientAmount(scaledAmt, ing.unit || '', ing.name);
-          const inPantry = !ing.isLeftoverBase && isIngredientInPantry(ing, pantryTags);
-          return `
-            <li class="${inPantry ? 'pdf-ing-pantry' : ''}">
-              <span class="pdf-ing-qty">${escapePdfHtml(qty)}</span>
-              <span class="pdf-ing-name">${escapePdfHtml(ing.name)}${inPantry ? ' <em>(Vorrätig)</em>' : ''}</span>
-            </li>
-          `;
-        })
-        .join('');
+      const renderIngLi = (ing, itemScale, tagSuffix = '') => {
+        const scaledAmt = (Number(ing.amount) || 0) * itemScale;
+        const qty = ing.isLeftoverBase
+          ? 'Reste'
+          : formatIngredientAmount(scaledAmt, ing.unit || '', ing.name);
+        const inPantry = !ing.isLeftoverBase && isIngredientInPantry(ing, pantryTags);
+        const notes = [tagSuffix, inPantry ? 'Vorrätig' : ''].filter(Boolean).join(', ');
+        return `
+          <li class="${inPantry ? 'pdf-ing-pantry' : ''}">
+            <span class="pdf-ing-qty">${escapePdfHtml(qty)}</span>
+            <span class="pdf-ing-name">${escapePdfHtml(ing.name)}${notes ? ` <em>(${escapePdfHtml(notes)})</em>` : ''}</span>
+          </li>
+        `;
+      };
+
+      const sideScale = side
+        ? (Number(entry.portions) || side.basePortions || 2) / (side.basePortions || 2)
+        : 1;
+      const ingItemsHtml = [
+        ...(recipe.ingredients || []).map((ing) => renderIngLi(ing, scale)),
+        ...(side ? (side.ingredients || []).map((ing) => renderIngLi(ing, sideScale, 'Beilage')) : [])
+      ].join('');
 
       return `
         <article class="pdf-recipe-card">
           <div class="pdf-recipe-head">
             <div>
               <div class="pdf-recipe-kicker">${escapePdfHtml(scheduleMeta)}</div>
-              <h3>${escapePdfHtml(recipe.title)}</h3>
+              <h3>${escapePdfHtml(recipe.title)}${side ? ` + ${escapePdfHtml(side.label)}` : ''}</h3>
             </div>
             <div class="pdf-recipe-right">
               <strong>${entry.portions} Portionen</strong>

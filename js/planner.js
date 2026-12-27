@@ -1,4 +1,4 @@
-import { STORES, CATEGORIES, AISLES, WEEKDAYS, INGREDIENT_PRICE_HINTS } from './config.js';
+import { STORES, CATEGORIES, AISLES, WEEKDAYS, INGREDIENT_PRICE_HINTS, BASIC_SIDES } from './config.js';
 
 /**
  * Normalisiert Text für den Vorrats- & Zutatenvergleich (CH-Deutsch, ohne Umlaut-Probleme).
@@ -581,9 +581,134 @@ export function applyLeftoverToNextCookDay(entries, parentEntryId, targetEntryId
 }
 
 /**
- * Berechnet Kosten (Zukäufe, Vorratsersparnis, Gesamt) für ein Rezept bei gegebener Portionenzahl.
+ * Liefert eine Basic-Beilage anhand ihrer ID (oder null).
  */
-export function evaluateRecipeCost(recipe, portions, storeId, pantryTags) {
+export function getBasicSideById(sideId) {
+  if (!sideId) return null;
+  return BASIC_SIDES.find((s) => s.id === sideId) || null;
+}
+
+/**
+ * Prüft, ob ein Katalog-Eintrag ein vollwertiges Hauptgericht (oder Hauptkomponente) ist —
+ * schliesst reine Dips, Saucen, Apéros, Carpaccio, Brot-Aufstriche und reine Beilagen
+ * aus dem automatischen Menüplan aus.
+ */
+export function isStandaloneMainMeal(recipe) {
+  if (!recipe || !recipe.title) return false;
+  if (recipe.source === 'custom') return true;
+  const t = normalizeText(recipe.title);
+
+  // Reine Saucen ohne Fleisch/Fisch/Pasta/Hauptkomponente (z. B. Zitronensauce, Käsesauce, Currysauce)
+  const hasMainWord =
+    /(pasta|spaghetti|penne|tagliatelle|lasagne|risotto|gnocchi|spaetzli|knoepfli|polenta|couscous|quinoa|reis|roesti|gratin|auflauf|waehe|quiche|pizza|flammkuchen|burger|wrap|taco|suppe|eintopf|ragout|gulasch|\bcurry\b|chili|fondue|raclette|shakshuka|omelette|frittata|poulet|huhn|kalb|rind|schwein|lamm|hackbraten|hackfleisch|bratwurst|\bwurst\b|filet|schnitzel|kotelett|haxe|lachs|dorsch|forelle|fisch|egli|zander|saibling|crevette|scampi|tofu|halloumi|voressen|geschnetzeltes|falafel|dumpling|ravioli|tortellini|bowl|salat)/.test(
+      t
+    );
+
+  // Explizite Nicht-Hauptgerichte (Dips, Canapés, Carpaccio, Rillettes, Pickles, reine Beilagen/Brote)
+  if (
+    /\b(canap|carpaccio|rillettes|apfelpickles|pickles|kartoffelpueree|kuerbis-frites|knoblauchbrot|kaesekuechlein)\b/.test(t) ||
+    (/\b(dip)\b/.test(t) && !/(wirzpaeckli|raclette-broetli|kalbsspiess|poulet|fisch|burger|wrap|taco|couscous)/.test(t)) ||
+    /^ofen-randen mit meerrettich$/.test(t) ||
+    /^buchweizen-dinkel-brot$/.test(t) ||
+    /^burrata mit aprikosen-salsa/.test(t)
+  ) {
+    return false;
+  }
+
+  if (!hasMainWord && /(sauce|pesto|dressing|butter|tapenade|chutney|salsa|konfituere|pueree|brot)$/.test(t)) {
+    return false;
+  }
+
+  // Reines «Sauce»-Rezept (z. B. «Feta-Tomaten-Sauce», «Currysauce by ...»)
+  if (!hasMainWord && /\b[a-z-]*sauce\b/.test(t)) {
+    return false;
+  }
+
+  return true;
+}
+
+const CARB_INGREDIENT_RE =
+  /(spaghetti|penne|tagliatelle|tagliolini|fusilli|rigatoni|orecchiette|linguine|pappardelle|farfalle|lasagne|ravioli|tortellini|magronen|hoernli|maccheroni|pasta|teigwaren|udon|reisnudeln|ramen|soba|nudeln|risotto|basmati|jasminreis|langkornreis|rundkornreis|naturreis|vollkornreis|\breis\b|arancini|kartoffel|roesti|gnocchi|schupfnudeln|polenta|maisgriess|couscous|bulgur|quinoa|ebly|dinkel|gerste|hirse|buchweizen|spaetzli|knoepfli|fregola|pizza|blaetterteig|kuchenteig|strudelteig|filoteig|flammkuchen|waehe|quiche|tarte|wrap|tortilla|taco|burger|\bbuns?\b|baguette|ciabatta|focaccia|fladenbrot|naan|pita|toast|broetli|cornbread|dumpling|linsen|kichererbsen|bohnen|[a-z]+brot\b|\bbrot\b)/;
+
+/**
+ * Prüft, ob ein Gericht bereits eine sättigende Beilage/Stärkekomponente in den Zutaten hat.
+ * Bei keepLowCarb=true (wenn der Nutzer explizit Low-Carb wünscht) wird keine Stärkebeilage erzwungen.
+ */
+export function needsBasicSideDish(recipe, { keepLowCarb = false } = {}) {
+  if (!recipe || recipe.isLeftover) return false;
+  if (keepLowCarb && Array.isArray(recipe.categories) && recipe.categories.includes('lowcarb')) {
+    return false;
+  }
+  const titleNorm = normalizeText(recipe.title || '');
+  // Komplettgerichte (inkl. deutscher Zusammensetzungen wie «Kürbissuppe», «Eblysalat», «Polenta mit Fisch», «Filet im Teig»)
+  // Ausnahme: «... zu Pasta» (z. B. Poulethacksauce zu Pasta) braucht Pasta, falls Pasta nicht in den Zutaten steht.
+  const isSauceForSide = /\bzu\s+(pasta|reis|polenta|kartoffeln)\b/.test(titleNorm);
+  if (
+    !isSauceForSide &&
+    /(suppe|sueppchen|gazpacho|fondue|raclette|shakshuka|omelette|frittata|bowl|salat|eintopf|chili|\bdal\b|\bdahl\b|pizza|flammkuchen|waehe|quiche|tarte|burger|fajita|wrap|taco|summer rolls|dumpling|lasagne|risotto|paella|ramen|pad thai|ravioli|tortellini|gnocchi|roesti|gratin|auflauf|kaeseschnitte|toast|sandwich|focaccia|strudel|polenta|im teig|\bfufu\b|\bpasta\b|spaghetti|tagliatelle|penne|rigatoni|fusilli|hoernli|magronen|spaetzli|knoepfli|couscous|quinoa|bulgur)/.test(
+      titleNorm
+    )
+  ) {
+    return false;
+  }
+
+  const ingNorm = normalizeText(
+    (recipe.ingredients || []).map((i) => i.name || '').join(' ')
+  );
+  if (CARB_INGREDIENT_RE.test(ingNorm)) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Wählt eine kulinarisch passende Basic-Beilage (z. B. Reis, Pasta, Polenta, Kartoffeln,
+ * Couscous oder Baguette) und achtet auf Vegan-Kompatibilität sowie Wochen-Abwechslung.
+ */
+export function pickBestSideDishForRecipe(recipe, existingSideIds = [], options = {}) {
+  if (!needsBasicSideDish(recipe, options)) return null;
+  const hay = normalizeText(
+    `${recipe.title || ''} ${(recipe.ingredients || []).map((i) => i.name || '').join(' ')}`
+  );
+  const isVegan = Array.isArray(recipe.categories) && recipe.categories.includes('vegan');
+
+  let preferredOrder;
+  if (/\b(pasta|bolognese|hacksauce)\b/.test(hay)) {
+    preferredOrder = ['side-pasta', 'side-polenta', 'side-reis'];
+  } else if (/(miso|kokos|curry|zitronengras|soja|ingwer|thai|satay|pak choi|asiat|sesam)/.test(hay)) {
+    preferredOrder = ['side-reis', 'side-couscous', 'side-pasta'];
+  } else if (/(forelle|dorsch|lachs|fisch|zander|saibling|egli|seeteufel|bearnaise|dill)/.test(hay)) {
+    preferredOrder = ['side-kartoffeln', 'side-reis', 'side-pasta', 'side-polenta'];
+  } else if (/(kalbshaxe|schweinshaxe|ragout|voressen|gulasch|wild|hirsch|reh|schmor|bratwurst|zwiebelsauce|pilz|steinpilz|morchel)/.test(hay)) {
+    preferredOrder = ['side-polenta', 'side-kartoffeln', 'side-pasta', 'side-reis'];
+  } else if (/(feta|halloumi|aubergine|zucchetti|mediterran|oliven|crevette|scampi|orient|harissa|kuerbis)/.test(hay)) {
+    preferredOrder = ['side-couscous', 'side-baguette', 'side-reis', 'side-polenta'];
+  } else if (/(poulet|huhn|geschnetzeltes|schnitzel|kalb|rind|schwein|lamm|filet)/.test(hay)) {
+    preferredOrder = ['side-reis', 'side-pasta', 'side-kartoffeln', 'side-polenta'];
+  } else {
+    preferredOrder = ['side-baguette', 'side-couscous', 'side-reis', 'side-kartoffeln'];
+  }
+
+  const eligible = preferredOrder.filter((id) => {
+    const s = getBasicSideById(id);
+    if (!s) return false;
+    if (isVegan && !s.categories.includes('vegan')) return false;
+    return true;
+  });
+
+  if (eligible.length === 0) return 'side-reis';
+
+  // Wenn die erste Wahl in dieser Woche schon verwendet wurde, weiche auf die nächste passende aus
+  const usedSet = new Set(existingSideIds.filter(Boolean));
+  const fresh = eligible.find((id) => !usedSet.has(id));
+  return fresh || eligible[0];
+}
+
+/**
+ * Berechnet Kosten (Zukäufe, Vorratsersparnis, Gesamt) für ein Rezept inkl. optionaler Basic-Beilage.
+ */
+export function evaluateRecipeCost(recipe, portions, storeId, pantryTags, sideId = null) {
   const factor = getStoreFactor(storeId);
   const scale = (portions || recipe.basePortions || 2) / (recipe.basePortions || 2);
 
@@ -593,18 +718,31 @@ export function evaluateRecipeCost(recipe, portions, storeId, pantryTags) {
   const matchedPantry = [];
   const missingIngredients = [];
 
-  for (const ing of recipe.ingredients || []) {
-    if (ing.isLeftoverBase) continue;
-    const scaledCost = (ing.chf || 0) * scale * factor;
-    totalCost += scaledCost;
-    if (isIngredientInPantry(ing, pantryTags)) {
-      savedCost += scaledCost;
-      matchedPantry.push(ing.name);
-    } else {
-      buyCost += scaledCost;
-      missingIngredients.push(ing.name);
+  const processList = (ingredients, itemScale) => {
+    for (const ing of ingredients || []) {
+      if (ing.isLeftoverBase) continue;
+      if (isNonBuyableIngredient(ing.name)) continue;
+      const scaledCost = (ing.chf || 0) * itemScale * factor;
+      totalCost += scaledCost;
+      if (isIngredientInPantry(ing, pantryTags)) {
+        savedCost += scaledCost;
+        matchedPantry.push(ing.name);
+      } else {
+        buyCost += scaledCost;
+        missingIngredients.push(ing.name);
+      }
     }
+  };
+
+  processList(recipe.ingredients, scale);
+
+  const side = getBasicSideById(sideId);
+  if (side) {
+    const sideScale = (portions || side.basePortions || 2) / (side.basePortions || 2);
+    processList(side.ingredients, sideScale);
   }
+
+  const totalIngCount = matchedPantry.length + missingIngredients.length;
 
   return {
     totalCost: roundChf(totalCost),
@@ -612,10 +750,7 @@ export function evaluateRecipeCost(recipe, portions, storeId, pantryTags) {
     savedCost: roundChf(savedCost),
     matchedPantry,
     missingIngredients,
-    pantryRatio:
-      (recipe.ingredients || []).length > 0
-        ? matchedPantry.length / recipe.ingredients.length
-        : 0
+    pantryRatio: totalIngCount > 0 ? matchedPantry.length / totalIngCount : 0
   };
 }
 
@@ -950,10 +1085,12 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'custom']
   );
 
-  // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte)
-  let pool = allRecipes.filter((r) => !r.isLeftover && enabledSources.has(r.source));
+  // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte und ohne reine Dips/Saucen/Apéros)
+  let pool = allRecipes.filter(
+    (r) => !r.isLeftover && isStandaloneMainMeal(r) && enabledSources.has(r.source)
+  );
   if (pool.length === 0) {
-    pool = allRecipes.filter((r) => !r.isLeftover);
+    pool = allRecipes.filter((r) => !r.isLeftover && isStandaloneMainMeal(r));
     notices.push('Keine Quelle aktiv — alle verfügbaren Hauptgerichte wurden berücksichtigt.');
   }
 
@@ -987,6 +1124,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const chosenEntries = [];
   const chosenRecipes = [];
   const chosenIds = new Set();
+  const chosenSideIds = [];
   const sourceCounts = {};
   let spentSoFar = 0;
 
@@ -1039,6 +1177,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
         portions: session.totalPortions,
         workLunchPortions: session.workPortions,
         note: '',
+        sideId: null,
         leftoverOfEntryId: assignedLeftover.parentEntryId
       };
       chosenEntries.push(loEntry);
@@ -1089,6 +1228,18 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       maxPool: isReroll ? 8 : 6
     });
     if (!best) break;
+    const lowCarbDesired = Math.max(0, Number(targets.lowcarb || 0));
+    const lowCarbSoFar = chosenRecipes.filter((r) => (r.categories || []).includes('lowcarb')).length;
+    const keepLowCarb =
+      lowCarbDesired > 0 &&
+      lowCarbSoFar < lowCarbDesired &&
+      (best.recipe.categories || []).includes('lowcarb');
+    const autoSideId = pickBestSideDishForRecipe(best.recipe, chosenSideIds, { keepLowCarb });
+    const totalCostWithSide = autoSideId
+      ? evaluateRecipeCost(best.recipe, slotPortions, storeId, pantryTags, autoSideId)
+      : best.costInfo;
+    if (autoSideId) chosenSideIds.push(autoSideId);
+
     const entry = {
       entryId: `entry-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
       recipeId: best.recipe.id,
@@ -1102,12 +1253,13 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       portions: session.totalPortions,
       workLunchPortions: session.workPortions,
       note: '',
+      sideId: autoSideId,
       leftoverOfEntryId: null
     };
     chosenEntries.push(entry);
     chosenRecipes.push(best.recipe);
     chosenIds.add(best.recipe.id);
-    spentSoFar += best.costInfo.buyCost;
+    spentSoFar += totalCostWithSide.buyCost;
     sourceCounts[best.recipe.source] = (sourceCounts[best.recipe.source] || 0) + 1;
   }
 
@@ -1147,11 +1299,24 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       }
 
       if (betterSwap) {
+        const keepLowCarbSwap =
+          Number(targets.lowcarb || 0) > 0 &&
+          (betterSwap.recipe.categories || []).includes('lowcarb');
+        const swappedSideId = pickBestSideDishForRecipe(betterSwap.recipe, chosenSideIds, {
+          keepLowCarb: keepLowCarbSwap
+        });
+        const swappedCost = evaluateRecipeCost(
+          betterSwap.recipe,
+          slotPortions,
+          storeId,
+          pantryTags,
+          swappedSideId
+        ).buyCost;
         chosenIds.delete(current.id);
         chosenIds.add(betterSwap.recipe.id);
         chosenRecipes[i] = betterSwap.recipe;
-        chosenEntries[i] = { ...entry, recipeId: betterSwap.recipe.id };
-        spentSoFar = spentSoFar - currentCost + betterSwap.cost;
+        chosenEntries[i] = { ...entry, recipeId: betterSwap.recipe.id, sideId: swappedSideId };
+        spentSoFar = spentSoFar - currentCost + swappedCost;
       }
     }
   }
@@ -1253,6 +1418,7 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
     .filter((r) => {
       if (usedIds.has(r.id) || !enabledSources.has(r.source)) return false;
       if (!swappingLeftover && !options.allowLeftover && r.isLeftover) return false;
+      if (!swappingLeftover && !isStandaloneMainMeal(r)) return false;
       return true;
     })
     .map((recipe) => {
@@ -1373,20 +1539,20 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
     if (!recipe) continue;
     const scale = (entry.portions || recipe.basePortions || 2) / (recipe.basePortions || 2);
 
-    for (const ing of recipe.ingredients || []) {
-      if (ing.isLeftoverBase) continue;
-      if (isNonBuyableIngredient(ing.name)) continue;
+    const appendIngredient = (ing, itemScale, sourceLabelText) => {
+      if (ing.isLeftoverBase) return;
+      if (isNonBuyableIngredient(ing.name)) return;
       const key = canonicalShoppingKey(ing.name, ing.unit || '');
       const inPantry = isIngredientInPantry(ing, pantryTags);
-      const amount = (Number(ing.amount) || 0) * scale;
-      const chf = (Number(ing.chf) || 0) * scale * factor;
+      const amount = (Number(ing.amount) || 0) * itemScale;
+      const chf = (Number(ing.chf) || 0) * itemScale * factor;
 
       if (map.has(key)) {
         const existing = map.get(key);
         existing.amount += amount;
         existing.chf += chf;
-        if (!existing.sources.includes(recipe.title)) {
-          existing.sources.push(recipe.title);
+        if (!existing.sources.includes(sourceLabelText)) {
+          existing.sources.push(sourceLabelText);
         }
         existing.inPantry = existing.inPantry && inPantry;
       } else {
@@ -1398,9 +1564,21 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
           aisle: AISLES.includes(ing.aisle) ? ing.aisle : 'Sonstiges',
           chf,
           inPantry,
-          sources: [recipe.title],
+          sources: [sourceLabelText],
           isCustom: false
         });
+      }
+    };
+
+    for (const ing of recipe.ingredients || []) {
+      appendIngredient(ing, scale, recipe.title);
+    }
+
+    const side = getBasicSideById(entry.sideId);
+    if (side) {
+      const sideScale = (entry.portions || side.basePortions || 2) / (side.basePortions || 2);
+      for (const ing of side.ingredients || []) {
+        appendIngredient(ing, sideScale, `${recipe.title} (Beilage: ${side.short})`);
       }
     }
   }

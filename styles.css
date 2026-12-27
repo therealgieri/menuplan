@@ -999,6 +999,45 @@ a:hover {
   color: var(--ink);
 }
 
+.meal-title-side {
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.side-dish-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+}
+
+.side-dish-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.side-dish-label small {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.side-dish-select {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  background: var(--surface);
+}
+
 .meal-price {
   text-align: right;
   flex-shrink: 0;
