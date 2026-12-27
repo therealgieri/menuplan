@@ -307,6 +307,35 @@ assert(parsed.length === 3 && parsed[0].amount === 400 && parsed[0].unit === 'g'
 const alts = getSwapAlternatives(CATALOG, plan, plan.entries[0].entryId, DEFAULT_PLAN_INPUT, ['kochherd', 'backofen', 'stabmixer']);
 assert(alts.length > 0 && alts.every(a => !plan.entries.some(e => e.recipeId === a.recipe.id)), 'Alternativen sind nicht bereits im Plan');
 
+// Test: Schweizer Saisonalität (Winter / Frühling / Sommer)
+const winterFondue = CATALOG.find(r => r.id === 'swissmilk-fondue-klassisch');
+const springSpargel = CATALOG.find(r => r.id === 'michelin-spargel-miso-lammhuefte');
+const summerGazpacho = CATALOG.find(r => r.id === 'michelin-gruenes-kraeuter-gazpacho');
+const yearRoundCarbonara = CATALOG.find(r => r.id === 'tiptopf-carbonara');
+assert(evaluateSeasonality(winterFondue, 'winter').status === 'seasonal' && evaluateSeasonality(winterFondue, 'winter').scoreDelta > 0, 'Fondue ist im Winter saisonal');
+assert(evaluateSeasonality(springSpargel, 'winter').status === 'offseason' && evaluateSeasonality(springSpargel, 'winter').scoreDelta < 0, 'Spargel wird im Winter abgewertet');
+assert(evaluateSeasonality(springSpargel, 'fruehling').status === 'seasonal' && evaluateSeasonality(springSpargel, 'fruehling').scoreDelta > 0, 'Spargel ist im Frühling saisonal');
+assert(evaluateSeasonality(summerGazpacho, 'sommer').status === 'seasonal' && evaluateSeasonality(summerGazpacho, 'winter').status === 'offseason', 'Gazpacho ist im Sommer saisonal und im Winter off-season');
+assert(evaluateSeasonality(yearRoundCarbonara, 'winter').status === 'yearround', 'Carbonara ist ganzjährig passend');
+
+// Test: «Neu würfeln» erstellt kompletten Plan von Grund auf mit anderen Rezepten
+const baseIds = plan.entries.map(e => e.recipeId);
+const rerolledPlan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: false }, ['kochherd', 'backofen', 'stabmixer'], {
+  excludeRecipeIds: baseIds,
+  reroll: true,
+  seasonId: 'winter'
+});
+assert(rerolledPlan.entries.length === 2, 'Neu gewürfelter Plan hat 2 Einträge');
+assert(rerolledPlan.entries.every(e => !baseIds.includes(e.recipeId)), 'Neu gewürfelter Plan enthält komplett andere Rezepte');
+
+// Test: Einzelnes Gericht neu würfeln
+const firstEntryId = plan.entries[0].entryId;
+const rerolledSingle = pickRerollRecipeForEntry(CATALOG, plan, firstEntryId, DEFAULT_PLAN_INPUT, ['kochherd', 'backofen', 'stabmixer'], {
+  excludeRecipeIds: [plan.entries[0].recipeId],
+  seasonId: 'winter'
+});
+assert(rerolledSingle && !plan.entries.some(e => e.recipeId === rerolledSingle.id), 'Einzel-Neu-Würfeln liefert neues unbenutztes Rezept');
+
 // Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
 assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
 assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');

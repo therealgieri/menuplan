@@ -15,6 +15,9 @@ import {
   buildShoppingList,
   generateMenuPlan,
   getSwapAlternatives,
+  pickRerollRecipeForEntry,
+  getCurrentSeason,
+  evaluateSeasonality,
   getLeftoverSuggestionsForRecipe,
   findNextCookEntry,
   applyLeftoverToNextCookDay,
@@ -89,6 +92,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
   let recipeDisplayLimit = 40;
   let addToPlanQuery = '';
+  let recentPlanRecipeIds = new Set();
+  const recentSlotRecipeIds = new Map();
 
   const mainEl = document.getElementById('main-content');
   const modalRoot = document.getElementById('modal-root');
@@ -880,6 +885,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       }))
       .filter((item) => item.recipe);
 
+    const season = getCurrentSeason();
     const store = getStore(plan.store);
     let totalBuy = 0;
     let totalSaved = 0;
@@ -914,7 +920,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     return `
       <div class="page-intro">
         <h1>Dein Menüplan</h1>
-        <p>${escapeHtml(store.label)}-Richtpreise · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
+        <p>Saison: ${escapeHtml(season.label)} · ${escapeHtml(store.label)}-Richtpreise · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
       </div>
 
       <div class="card">
@@ -966,7 +972,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
         <div class="chip-row">
           <button type="button" class="btn btn-primary btn-sm" data-action="go-tab" data-tab="shopping">Zur Einkaufsliste →</button>
-          <button type="button" class="btn btn-sm" data-action="generate-plan">↻ Neu würfeln</button>
+          <button type="button" class="btn btn-sm" data-action="reroll-plan">${icon('refresh', 14)} Neu würfeln</button>
           <button type="button" class="btn btn-sm" data-action="open-add-to-plan">+ Gericht hinzufügen</button>
           <button type="button" class="btn btn-sm btn-ghost" data-action="go-tab" data-tab="planner">Eingaben ändern</button>
         </div>
@@ -981,6 +987,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ${items
               .map(({ entry, recipe }) => {
                 const info = evaluatedMap.get(entry.entryId);
+                const seasonInfo = evaluateSeasonality(recipe, plan.seasonId || season.id);
                 const src = getSource(recipe.source);
                 const hasDirect = recipe.linkType === 'direct' && recipe.url;
                 const linkUrl = recipe.url || src.homeUrl;
@@ -1042,6 +1049,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         <div class="meta-row">
                           <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
+                          ${seasonInfo.status === 'seasonal' ? `<span class="chip chip-sm chip-ok">Saisonal</span>` : ''}
                           ${(recipe.categories || [])
                             .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
                             .join('')}
@@ -1106,6 +1114,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                           ? `<a class="btn btn-link btn-sm" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`
                           : ''
                       }
+                      <button type="button" class="btn btn-sm" data-action="reroll-entry" data-entry="${entry.entryId}">${icon('refresh', 13)} Neu würfeln</button>
                       <button type="button" class="btn btn-sm" data-action="open-swap" data-entry="${entry.entryId}">Tauschen</button>
                       <button type="button" class="btn btn-sm" data-action="toggle-note" data-entry="${entry.entryId}">${noteOpen ? 'Notiz schliessen' : 'Notiz'}</button>
                       <button type="button" class="btn btn-sm btn-danger" data-action="remove-entry" data-entry="${entry.entryId}" aria-label="Gericht entfernen">Entfernen</button>
@@ -2090,7 +2099,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'generate-plan') {
+    if (action === 'generate-plan' || action === 'reroll-plan') {
       const schedule = resolveWeekSchedule(state.planInput);
       const hasCookDay = WEEKDAYS.some((w) => schedule[w.id].cook);
       if (!hasCookDay) {
@@ -2102,11 +2111,77 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
         return;
       }
-      const plan = generateMenuPlan(getAllRecipes(), state.planInput, state.setup.appliances);
+
+      const isReroll = action === 'reroll-plan';
+      let excludeRecipeIds = [];
+      if (isReroll && state.currentPlan && Array.isArray(state.currentPlan.entries)) {
+        for (const e of state.currentPlan.entries) {
+          recentPlanRecipeIds.add(e.recipeId);
+        }
+        const allMainCount = getAllRecipes().filter((r) => !r.isLeftover).length;
+        const needed = WEEKDAYS.filter((w) => schedule[w.id].cook).length;
+        if (allMainCount - recentPlanRecipeIds.size < needed * 2) {
+          recentPlanRecipeIds = new Set(state.currentPlan.entries.map((e) => e.recipeId));
+        }
+        excludeRecipeIds = Array.from(recentPlanRecipeIds);
+      } else {
+        recentPlanRecipeIds = new Set();
+      }
+      recentSlotRecipeIds.clear();
+
+      const plan = generateMenuPlan(getAllRecipes(), state.planInput, state.setup.appliances, {
+        excludeRecipeIds,
+        reroll: isReroll
+      });
       setState({ currentPlan: plan, checkedItems: {} });
       openNoteEntryId = null;
-      showToast('Menüplan erstellt!');
+      showToast(isReroll ? 'Menüplan komplett neu gewürfelt!' : 'Menüplan erstellt!');
       setTab('plan');
+      return;
+    }
+
+    if (action === 'reroll-entry') {
+      const entryId = actionEl.dataset.entry;
+      const plan = state.currentPlan;
+      if (!plan) return;
+      const currentEntry = plan.entries.find((e) => e.entryId === entryId);
+      if (!currentEntry) return;
+
+      const history = recentSlotRecipeIds.get(entryId) || new Set();
+      history.add(currentEntry.recipeId);
+      recentSlotRecipeIds.set(entryId, history);
+
+      const picked = pickRerollRecipeForEntry(
+        getAllRecipes(),
+        plan,
+        entryId,
+        state.planInput,
+        state.setup.appliances,
+        { excludeRecipeIds: Array.from(history) }
+      );
+      if (!picked) {
+        showToast('Keine weitere Alternative gefunden');
+        return;
+      }
+      history.add(picked.id);
+
+      const isNewLeftover = Boolean(picked.isLeftover);
+      const entries = plan.entries.map((item) => {
+        if (item.entryId === entryId) {
+          return {
+            ...item,
+            recipeId: picked.id,
+            leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
+          };
+        }
+        if (item.leftoverOfEntryId === entryId) {
+          return { ...item, leftoverOfEntryId: null };
+        }
+        return item;
+      });
+      setState({ currentPlan: { ...plan, entries, notices: [] }, checkedItems: {} });
+      showToast(`Neu gewürfelt: ${picked.title}`);
+      render();
       return;
     }
 

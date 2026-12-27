@@ -30,6 +30,145 @@ export function formatChf(value) {
 }
 
 /**
+ * Schweizer Saisonkalender (automatisch nach aktuellem Monat).
+ */
+export const SEASONS = {
+  winter: { id: 'winter', label: 'Winter' },
+  fruehling: { id: 'fruehling', label: 'Frühling' },
+  sommer: { id: 'sommer', label: 'Sommer' },
+  herbst: { id: 'herbst', label: 'Herbst' }
+};
+
+export function getCurrentSeason(date = new Date()) {
+  const month = date.getMonth(); // 0 = Jan .. 11 = Dez
+  if (month === 11 || month === 0 || month === 1) return SEASONS.winter;
+  if (month >= 2 && month <= 4) return SEASONS.fruehling;
+  if (month >= 5 && month <= 7) return SEASONS.sommer;
+  return SEASONS.herbst;
+}
+
+/**
+ * Typische Schweizer Saison-Zutaten & Saisongerichte.
+ * Ganzjahreszutaten (Pasta, Reis, Linsen, Kartoffeln, Rüebli, Eier, Käse, Poulet, Lachs,
+ * Pelati/Passata) stehen bewusst nicht hier und gelten als ganzjährig passend.
+ */
+const SEASONAL_MARKERS = [
+  // Frühling
+  { key: 'spargel', seasons: ['fruehling'] },
+  { key: 'baerlauch', seasons: ['fruehling'] },
+  { key: 'rhabarber', seasons: ['fruehling'] },
+  { key: 'morchel', seasons: ['fruehling'] },
+  { key: 'radies', seasons: ['fruehling', 'sommer'] },
+  { key: 'kefen', seasons: ['fruehling', 'sommer'] },
+  { key: 'zuckerschoten', seasons: ['fruehling', 'sommer'] },
+  // Sommer
+  { key: 'gazpacho', seasons: ['sommer'] },
+  { key: 'melon', seasons: ['sommer'] },
+  { key: 'erdbeer', seasons: ['sommer'] },
+  { key: 'aprikose', seasons: ['sommer'] },
+  { key: 'pfirsich', seasons: ['sommer'] },
+  { key: 'zucchetti', seasons: ['sommer', 'herbst'] },
+  { key: 'zucchini', seasons: ['sommer', 'herbst'] },
+  { key: 'aubergine', seasons: ['sommer', 'herbst'] },
+  { key: 'cherrytomate', seasons: ['sommer', 'herbst'] },
+  { key: 'strauchtomate', seasons: ['sommer', 'herbst'] },
+  { key: 'frische tomate', seasons: ['sommer', 'herbst'] },
+  { key: 'caprese', seasons: ['sommer'] },
+  { key: 'burrata', seasons: ['sommer', 'fruehling'] },
+  { key: 'salatgurke', seasons: ['sommer', 'fruehling'] },
+  { key: 'peperoni', seasons: ['sommer', 'herbst'] },
+  // Herbst
+  { key: 'pfifferling', seasons: ['herbst'] },
+  { key: 'eierschwaemmli', seasons: ['herbst'] },
+  { key: 'steinpilz', seasons: ['herbst'] },
+  { key: 'marroni', seasons: ['herbst', 'winter'] },
+  { key: 'kastanie', seasons: ['herbst', 'winter'] },
+  { key: 'wildragout', seasons: ['herbst', 'winter'] },
+  { key: 'hirsch', seasons: ['herbst', 'winter'] },
+  { key: 'reh', seasons: ['herbst', 'winter'] },
+  { key: 'traube', seasons: ['herbst'] },
+  // Herbst & Winter
+  { key: 'kuerbis', seasons: ['herbst', 'winter'] },
+  { key: 'hokkaido', seasons: ['herbst', 'winter'] },
+  { key: 'butternut', seasons: ['herbst', 'winter'] },
+  { key: 'federkohl', seasons: ['herbst', 'winter'] },
+  { key: 'gruenkohl', seasons: ['herbst', 'winter'] },
+  { key: 'rosenkohl', seasons: ['herbst', 'winter'] },
+  { key: 'wirz', seasons: ['herbst', 'winter'] },
+  { key: 'kabis', seasons: ['herbst', 'winter'] },
+  { key: 'sauerkraut', seasons: ['herbst', 'winter'] },
+  { key: 'schwarzwurzel', seasons: ['winter', 'herbst'] },
+  { key: 'pastinake', seasons: ['winter', 'herbst'] },
+  { key: 'chicoree', seasons: ['winter', 'herbst'] },
+  { key: 'nuesslisalat', seasons: ['winter', 'herbst'] },
+  { key: 'randen', seasons: ['herbst', 'winter'] },
+  { key: 'rote bete', seasons: ['herbst', 'winter'] },
+  { key: 'lauch', seasons: ['herbst', 'winter', 'fruehling'] },
+  { key: 'sellerie', seasons: ['herbst', 'winter'] },
+  { key: 'fondue', seasons: ['winter', 'herbst'] },
+  { key: 'raclette', seasons: ['winter', 'herbst'] },
+  { key: 'gerstensuppe', seasons: ['winter', 'herbst'] },
+  { key: 'kalbshaxe', seasons: ['winter', 'herbst'] },
+  { key: 'gratin', seasons: ['winter', 'herbst'] }
+];
+
+/**
+ * Bewertet die Saisonalität eines Rezepts anhand des Schweizer Saisonkalenders.
+ * Starke Priorisierung saisonaler Rezepte, klare Abwertung typischer Off-Season-Zutaten.
+ */
+export function evaluateSeasonality(recipe, seasonId = getCurrentSeason().id) {
+  if (!recipe) {
+    return { seasonId, status: 'yearround', scoreDelta: 0, inSeasonMatches: [], offSeasonMatches: [] };
+  }
+  const ingText = (recipe.ingredients || [])
+    .map((i) => `${i.name || ''} ${(i.tags || []).join(' ')}`)
+    .join(' ');
+  const hay = normalizeText(`${recipe.title || ''} ${ingText}`);
+
+  const inSeasonMatches = [];
+  const offSeasonMatches = [];
+
+  for (const marker of SEASONAL_MARKERS) {
+    // Wortgrenze bei kurzen Begriffen (z. B. "reh" nicht in "drehen")
+    const found =
+      marker.key.length <= 4
+        ? new RegExp(`\\b${marker.key}\\b`).test(hay)
+        : hay.includes(marker.key);
+    if (!found) continue;
+    if (marker.seasons.includes(seasonId)) {
+      inSeasonMatches.push(marker.key);
+    } else {
+      offSeasonMatches.push(marker.key);
+    }
+  }
+
+  let scoreDelta = 0;
+  let status = 'yearround';
+
+  if (offSeasonMatches.length > 0 && inSeasonMatches.length === 0) {
+    status = 'offseason';
+    scoreDelta = -Math.min(78, 42 + (offSeasonMatches.length - 1) * 18);
+  } else if (offSeasonMatches.length > 0 && inSeasonMatches.length > 0) {
+    status = 'yearround';
+    scoreDelta = inSeasonMatches.length * 10 - offSeasonMatches.length * 24;
+  } else if (inSeasonMatches.length > 0) {
+    status = 'seasonal';
+    scoreDelta = Math.min(34, 20 + (inSeasonMatches.length - 1) * 7);
+  } else {
+    status = 'yearround';
+    scoreDelta = 6;
+  }
+
+  return {
+    seasonId,
+    status,
+    scoreDelta,
+    inSeasonMatches,
+    offSeasonMatches
+  };
+}
+
+/**
  * Prüft, ob ein Rezept mit den gewählten Küchengeräten kochbar ist.
  * Ein Rezept ist kochbar, wenn ALLE benötigten Geräte vorhanden sind.
  * Ausnahme: Hat das Rezept nur 'kochherd' + 'stabmixer', zählt es nur als kompatibel,
@@ -372,9 +511,12 @@ function scoreCandidate({
   pantryTags,
   pantryMode,
   portionsPerRecipe,
-  sourceCounts
+  sourceCounts,
+  seasonId,
+  randomSpread = 8
 }) {
   const costInfo = evaluateRecipeCost(recipe, portionsPerRecipe, storeId, pantryTags);
+  const seasonInfo = evaluateSeasonality(recipe, seasonId);
   let score = 0;
 
   // 1. Kategorie-Zielerfüllung (höchste Priorität)
@@ -393,14 +535,17 @@ function scoreCandidate({
     }
   }
 
-  // 2. Vorrats-Abdeckung (stark erhöht im Vorrats-Modus)
+  // 2. Schweizer Saisonalität (starke Bevorzugung saisonaler & ganzjähriger Gerichte)
+  score += seasonInfo.scoreDelta;
+
+  // 3. Vorrats-Abdeckung (stark erhöht im Vorrats-Modus)
   const pantryWeight = pantryMode ? 110 : 28;
   score += costInfo.pantryRatio * pantryWeight;
   if (pantryMode && costInfo.matchedPantry.length > 0) {
     score += costInfo.matchedPantry.length * 10;
   }
 
-  // 3. Budget-Treue
+  // 4. Budget-Treue
   const targetPerSlot = remainingSlots > 0 ? remainingBudget / remainingSlots : 0;
   if (costInfo.buyCost <= Math.max(0, targetPerSlot)) {
     score += 18;
@@ -409,27 +554,34 @@ function scoreCandidate({
     score -= Math.min(75, over * 3.2);
   }
 
-  // 4. Im Vorrats-Modus günstige Zukäufe extra belohnen
+  // 5. Im Vorrats-Modus günstige Zukäufe extra belohnen
   if (pantryMode) {
     score -= costInfo.buyCost * 1.4;
   }
 
-  // 5. Quellenvielfalt leicht belohnen
+  // 6. Quellenvielfalt leicht belohnen
   const sameSourceCount = sourceCounts[recipe.source] || 0;
   score -= sameSourceCount * 4;
 
-  // 6. Minimale Zufallsvariation für «Neu generieren»
-  score += Math.random() * 6;
+  // 7. Zufallsvariation für Abwechslung & «Neu würfeln»
+  score += Math.random() * randomSpread;
 
-  return { score, costInfo };
+  return { score, costInfo, seasonInfo };
 }
 
 /**
  * Erstellt einen intelligenten Menüplan (rein regelbasiert, lokal, CHF 0).
- * 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Reste-Zuordnung
- * (auch Vorkochen am Vorabend, z. B. Di Abend für Mi & Do).
+ * 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Reste-Zuordnung,
+ * Saisonalität (Schweizer Saisonkalender) und optionalem Neu-Würfeln mit Ausschlussliste.
  */
-export function generateMenuPlan(allRecipes, planInput, appliances) {
+export function generateMenuPlan(allRecipes, planInput, appliances, options = {}) {
+  const season = options.seasonId && SEASONS[options.seasonId]
+    ? SEASONS[options.seasonId]
+    : getCurrentSeason();
+  const excludeSet = new Set(Array.isArray(options.excludeRecipeIds) ? options.excludeRecipeIds : []);
+  const isReroll = Boolean(options.reroll);
+  const randomSpread = isReroll ? 22 : 10;
+
   const hasExplicitSchedule = Boolean(planInput.weekSchedule && typeof planInput.weekSchedule === 'object');
   const schedule = resolveWeekSchedule(planInput);
   const legacyPortions = Math.max(1, Math.min(20, Number(planInput.portionsPerRecipe || 4)));
@@ -505,6 +657,14 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
     );
   }
 
+  // Bei «Neu würfeln»: bisherige Rezepte nach Möglichkeit komplett ausschliessen
+  if (excludeSet.size > 0) {
+    const freshPool = pool.filter((r) => !excludeSet.has(r.id));
+    if (freshPool.length >= count) {
+      pool = freshPool;
+    }
+  }
+
   // 1 Hauptgericht pro gewähltem Kochtag inkl. Essens- & Arbeits-Tagen
   // Bei aktivem Left-Over-Modus: Wenn ein Gericht eine passende Reste-Idee hat und der
   // Folgekochtag max. 3 Tage später liegt, ersetzt die Reste-Idee das Gericht am Folgekochtag
@@ -532,10 +692,14 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         const suggestions = getLeftoverSuggestionsForRecipe(allRecipes, prevEntry.recipeId).filter(
           (lo) => !chosenIds.has(lo.id) && enabledSources.has(lo.source)
         );
-        const compatSuggestions = suggestions.filter((lo) =>
+        const freshSuggestions = excludeSet.size > 0
+          ? suggestions.filter((lo) => !excludeSet.has(lo.id))
+          : suggestions;
+        const poolSuggestions = freshSuggestions.length > 0 ? freshSuggestions : suggestions;
+        const compatSuggestions = poolSuggestions.filter((lo) =>
           isRecipeCompatibleWithAppliances(lo, appliances)
         );
-        const pickedLo = compatSuggestions[0] || suggestions[0] || null;
+        const pickedLo = compatSuggestions[0] || poolSuggestions[0] || null;
         if (pickedLo) {
           assignedLeftover = {
             recipe: pickedLo,
@@ -587,7 +751,9 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
         pantryTags,
         pantryMode,
         portionsPerRecipe: slotPortions,
-        sourceCounts
+        sourceCounts,
+        seasonId: season.id,
+        randomSpread
       });
       // Bonus für Hauptgerichte mit passender Reste-Idee, wenn ein Folgekochtag innerhalb von 3 Tagen folgt
       if (
@@ -720,6 +886,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
 
   return {
     createdAt: new Date().toISOString(),
+    seasonId: season.id,
     store: storeId,
     budgetChf: budget,
     pantryMode,
@@ -733,11 +900,15 @@ export function generateMenuPlan(allRecipes, planInput, appliances) {
 /**
  * Liefert passende Alternativen zum Tauschen eines einzelnen Menüplan-Eintrags.
  */
-export function getSwapAlternatives(allRecipes, plan, entryId, planInput, appliances, limit = 8) {
+export function getSwapAlternatives(allRecipes, plan, entryId, planInput, appliances, limit = 8, options = {}) {
   const entry = plan.entries.find((e) => e.entryId === entryId);
   if (!entry) return [];
 
+  const seasonId = options.seasonId || plan.seasonId || getCurrentSeason().id;
   const usedIds = new Set(plan.entries.map((e) => e.recipeId));
+  if (Array.isArray(options.excludeRecipeIds)) {
+    for (const id of options.excludeRecipeIds) usedIds.add(id);
+  }
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
@@ -758,12 +929,12 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
   const candidates = allRecipes
     .filter((r) => {
       if (usedIds.has(r.id) || !enabledSources.has(r.source)) return false;
-      if (!swappingLeftover && r.isLeftover) return false;
+      if (!swappingLeftover && !options.allowLeftover && r.isLeftover) return false;
       return true;
     })
     .map((recipe) => {
       const compatible = isRecipeCompatibleWithAppliances(recipe, appliances);
-      const { score, costInfo } = scoreCandidate({
+      const { score, costInfo, seasonInfo } = scoreCandidate({
         recipe,
         currentSelected: others,
         targets: planInput.targets || {},
@@ -773,18 +944,51 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
         pantryTags,
         pantryMode: plan.pantryMode,
         portionsPerRecipe: entry.portions,
-        sourceCounts: {}
+        sourceCounts: {},
+        seasonId,
+        randomSpread: options.reroll ? 18 : 6
       });
       return {
         recipe,
         compatible,
         score: compatible ? score + 20 : score - 40,
-        costInfo
+        costInfo,
+        seasonInfo
       };
     })
     .sort((a, b) => b.score - a.score);
 
   return candidates.slice(0, limit);
+}
+
+/**
+ * Würfelt einen einzelnen Menüplan-Eintrag neu — liefert ein passendes, saisonales,
+ * noch nicht verwendetes Ersatz-Rezept (schliesst zuletzt gewürfelte IDs aus).
+ */
+export function pickRerollRecipeForEntry(allRecipes, plan, entryId, planInput, appliances, options = {}) {
+  const entry = plan && plan.entries ? plan.entries.find((e) => e.entryId === entryId) : null;
+  if (!entry) return null;
+
+  const excludeRecipeIds = Array.isArray(options.excludeRecipeIds) ? options.excludeRecipeIds : [];
+  let alts = getSwapAlternatives(allRecipes, plan, entryId, planInput, appliances, 12, {
+    ...options,
+    excludeRecipeIds,
+    reroll: true
+  });
+
+  // Fallback, falls alle ungesehenen Rezepte bereits durchgewürfelt wurden
+  if (alts.length === 0 && excludeRecipeIds.length > 0) {
+    alts = getSwapAlternatives(allRecipes, plan, entryId, planInput, appliances, 12, {
+      ...options,
+      excludeRecipeIds: [],
+      reroll: true
+    });
+  }
+  if (alts.length === 0) return null;
+
+  const topPool = alts.slice(0, Math.min(6, alts.length));
+  const picked = topPool[Math.floor(Math.random() * topPool.length)];
+  return picked ? picked.recipe : null;
 }
 
 /**
