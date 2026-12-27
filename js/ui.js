@@ -90,6 +90,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let modalOcrRunId = 0;
   let cropState = null; // { photoIdx, rotationDeg, top, bottom, left, right }
   let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
+  let tutorialStep = null; // null | 0..4
   let openNoteEntryId = null;
   let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
   let recipeDisplayLimit = 40;
@@ -242,6 +243,154 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     modalOcrRunId += 1;
     modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
     modalRoot.innerHTML = '';
+  }
+
+  const TUTORIAL_STEPS = [
+    {
+      kicker: 'Schritt 1 von 5',
+      iconName: 'calendar',
+      title: 'Wochentage & Vorkochen markieren',
+      body: 'Wähle direkt zu Beginn, an welchen Tagen du kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Du kannst auch am Vorabend vorkochen (z. B. Dienstag Abend für Mittwoch & Donnerstag) und pro Kochtag Extra-Portionen für Gäste angeben.'
+    },
+    {
+      kicker: 'Schritt 2 von 5',
+      iconName: 'cook',
+      title: 'Budget, Vorräte & Saisonalität',
+      body: 'Wähle deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi), dein Wochenbudget und vorhandene Vorräte. Der Planer bevorzugt automatisch saisonale Gerichte aus 460 verifizierten Rezept-Links.'
+    },
+    {
+      kicker: 'Schritt 3 von 5',
+      iconName: 'refresh',
+      title: 'Neu würfeln & Reste-Ideen',
+      body: 'Passt dir ein Gericht nicht, würfle einzelne Menüs oder den gesamten Plan mit einem Klick neu. Gibt es eine passende Reste-Idee (z. B. Risotto zu Arancini), wird sie direkt am Folgekochtag angewendet.'
+    },
+    {
+      kicker: 'Schritt 4 von 5',
+      iconName: 'check',
+      title: 'Einkaufsliste & Kochmodus',
+      body: 'Alle Mengen werden automatisch berechnet, nach Abteilungen sortiert und lassen sich per 1-Tap an Apple Erinnerungen senden. Im Kochmodus bleibt dein Display wach und der Küchentimer läuft direkt mit.'
+    },
+    {
+      kicker: 'Schritt 5 von 5',
+      iconName: 'camera',
+      title: 'Eigene Kochbuch-Rezepte per Foto',
+      body: 'Unter «Eigene Rezepte» fotografierst du einfach eine Kochbuchseite ab — die Texterkennung liest Titel, Mengen und Anleitung automatisch aus. Alles bleibt kostenlos, ohne Login und lokal auf deinem Gerät.'
+    }
+  ];
+
+  let tutorialRoot = null;
+  function ensureTutorialRoot() {
+    if (!tutorialRoot) {
+      tutorialRoot = document.getElementById('tutorial-root');
+      if (!tutorialRoot) {
+        tutorialRoot = document.createElement('div');
+        tutorialRoot.id = 'tutorial-root';
+        document.body.appendChild(tutorialRoot);
+      }
+    }
+    return tutorialRoot;
+  }
+
+  function getShareTourUrl() {
+    try {
+      if (typeof window !== 'undefined' && window.location && window.location.protocol.startsWith('http')) {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        return `${base}?tour=1`;
+      }
+    } catch {
+      // Fallback unten
+    }
+    return 'https://therealgieri.github.io/menuplan/?tour=1';
+  }
+
+  function clearTourQueryParam() {
+    try {
+      if (typeof window !== 'undefined' && window.history && window.location.search) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('tour') || params.has('tutorial') || params.has('demo')) {
+          params.delete('tour');
+          params.delete('tutorial');
+          params.delete('demo');
+          const nextSearch = params.toString();
+          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash || ''}`;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+      }
+    } catch {
+      // optional
+    }
+  }
+
+  function openTutorial(startIdx = 0) {
+    tutorialStep = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, Number(startIdx) || 0));
+    renderTutorial();
+  }
+
+  function closeTutorial() {
+    tutorialStep = null;
+    clearTourQueryParam();
+    if (tutorialRoot) tutorialRoot.innerHTML = '';
+  }
+
+  function renderTutorial() {
+    const root = ensureTutorialRoot();
+    if (tutorialStep === null) {
+      root.innerHTML = '';
+      return;
+    }
+    const step = TUTORIAL_STEPS[tutorialStep];
+    const isLast = tutorialStep === TUTORIAL_STEPS.length - 1;
+    const pct = Math.round(((tutorialStep + 1) / TUTORIAL_STEPS.length) * 100);
+    const setupDone = Boolean(getState().setup.completed);
+
+    root.innerHTML = `
+      <div class="tutorial-backdrop" data-action="tutorial-backdrop">
+        <div class="tutorial-card" role="dialog" aria-modal="true" aria-label="Kurze Einführung">
+          <div class="tutorial-top">
+            <span class="kicker kicker-coral" style="margin:0;">${escapeHtml(step.kicker)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="tutorial-close">Überspringen</button>
+          </div>
+
+          <div class="progress-track" style="margin:10px 0 18px;">
+            <div class="progress-fill" style="width:${pct}%;"></div>
+          </div>
+
+          <div class="tutorial-icon-badge">
+            ${icon(step.iconName, 26)}
+          </div>
+
+          <h2 class="tutorial-title">${escapeHtml(step.title)}</h2>
+          <p class="tutorial-body">${escapeHtml(step.body)}</p>
+
+          <div class="tutorial-dots" aria-hidden="true">
+            ${TUTORIAL_STEPS.map(
+              (_, idx) => `<button type="button" class="tutorial-dot ${idx === tutorialStep ? 'active' : ''}" data-action="tutorial-goto" data-idx="${idx}" aria-label="Schritt ${idx + 1}"></button>`
+            ).join('')}
+          </div>
+
+          <div class="tutorial-actions">
+            <button type="button" class="btn" data-action="tutorial-prev" ${tutorialStep === 0 ? 'disabled' : ''}>
+              ← Zurück
+            </button>
+            <button type="button" class="btn btn-primary" data-action="${isLast ? 'tutorial-finish' : 'tutorial-next'}">
+              ${isLast ? (setupDone ? 'Zur App' : 'Einrichtung starten') : 'Weiter →'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function checkInitialTourParam() {
+    try {
+      if (typeof window === 'undefined' || !window.location) return;
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('tour') || params.has('tutorial') || params.has('demo')) {
+        openTutorial(0);
+      }
+    } catch {
+      // optional
+    }
   }
 
   let cropRoot = null;
@@ -1701,6 +1850,28 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
 
         <div class="divider"></div>
+        <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:14px;">
+          <strong style="font-size:0.9rem;display:flex;align-items:center;gap:6px;">${icon('share', 15)} Mit Freunden teilen (inkl. Kurztutorial)</strong>
+          <p style="margin:4px 0 10px;font-size:0.8rem;color:var(--text-muted);">
+            Über diesen Link erhalten deine Freunde zuerst eine kurze 5-Schritte-Einführung und können danach direkt ihre eigene Küche einrichten.
+          </p>
+          <div class="share-url-box tabular">${escapeHtml(getShareTourUrl())}</div>
+          <div class="chip-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" data-action="copy-share-link">
+              ${icon('share', 14)} Freunde-Link kopieren
+            </button>
+            ${
+              typeof navigator !== 'undefined' && navigator.share
+                ? `<button type="button" class="btn btn-sm" data-action="native-share-link">Teilen</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-sm btn-ghost" data-action="open-tutorial">
+              Tutorial ansehen
+            </button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
         <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:12px;">
           <strong style="font-size:0.86rem;">Datenschutz & Urheberrecht</strong>
           <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);">
@@ -2678,6 +2849,68 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'open-tutorial') {
+      closeModal();
+      openTutorial(0);
+      return;
+    }
+
+    if (action === 'tutorial-close' || action === 'tutorial-finish') {
+      closeTutorial();
+      return;
+    }
+
+    if (action === 'tutorial-backdrop') {
+      if (e.target === actionEl) closeTutorial();
+      return;
+    }
+
+    if (action === 'tutorial-prev') {
+      if (tutorialStep !== null && tutorialStep > 0) {
+        tutorialStep -= 1;
+        renderTutorial();
+      }
+      return;
+    }
+
+    if (action === 'tutorial-next') {
+      if (tutorialStep !== null && tutorialStep < TUTORIAL_STEPS.length - 1) {
+        tutorialStep += 1;
+        renderTutorial();
+      }
+      return;
+    }
+
+    if (action === 'tutorial-goto') {
+      openTutorial(Number(actionEl.dataset.idx || 0));
+      return;
+    }
+
+    if (action === 'copy-share-link') {
+      const ok = await copyToClipboard(getShareTourUrl());
+      showToast(ok ? 'Freunde-Link kopiert!' : 'Kopieren fehlgeschlagen');
+      return;
+    }
+
+    if (action === 'native-share-link') {
+      const url = getShareTourUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Menüplan Schweiz',
+            text: 'Schlanker, kostenloser Menüplaner für die Schweiz — probier es kurz aus:',
+            url
+          });
+          return;
+        } catch {
+          // abgebrochen
+        }
+      }
+      await copyToClipboard(url);
+      showToast('Freunde-Link kopiert!');
+      return;
+    }
+
     if (action === 'reset-all') {
       if (confirm('Wirklich alle gespeicherten Daten (Geräte, Vorräte, Plan, eigene Rezepte) löschen?')) {
         resetAll();
@@ -3021,8 +3254,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightboxState) {
-      closeLightbox();
+    if (e.key === 'Escape') {
+      if (cropState) closeCropOverlay();
+      else if (lightboxState) closeLightbox();
+      else if (tutorialStep !== null) closeTutorial();
+    } else if (tutorialStep !== null && e.key === 'ArrowRight') {
+      if (tutorialStep < TUTORIAL_STEPS.length - 1) {
+        tutorialStep += 1;
+        renderTutorial();
+      }
+    } else if (tutorialStep !== null && e.key === 'ArrowLeft') {
+      if (tutorialStep > 0) {
+        tutorialStep -= 1;
+        renderTutorial();
+      }
     }
   });
 
@@ -3033,6 +3278,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     toggleTheme();
     updateThemeIcon();
   });
+
+  checkInitialTourParam();
 
   return { render };
 }
