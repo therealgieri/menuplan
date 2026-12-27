@@ -281,3 +281,65 @@ export async function compressImageFile(file) {
     }
   }
 }
+
+/**
+ * Dreht ein Foto (0/90/180/270 Grad) und schneidet Ränder (top/bottom/left/right in Prozent 0..45)
+ * sauber zu — verbessert die Texterkennung bei Kochbuchseiten enorm.
+ */
+export function rotateAndCropDataUrl(dataUrl, { rotationDeg = 0, top = 0, bottom = 0, left = 0, right = 0 } = {}) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('Foto konnte nicht bearbeitet werden'));
+    img.onload = () => {
+      try {
+        const deg = ((Number(rotationDeg) || 0) % 360 + 360) % 360;
+        const srcW = img.naturalWidth || img.width;
+        const srcH = img.naturalHeight || img.height;
+        const swap = deg === 90 || deg === 270;
+        const rotW = swap ? srcH : srcW;
+        const rotH = swap ? srcW : srcH;
+
+        const rotCanvas = document.createElement('canvas');
+        rotCanvas.width = rotW;
+        rotCanvas.height = rotH;
+        const rctx = rotCanvas.getContext('2d');
+        rctx.fillStyle = '#ffffff';
+        rctx.fillRect(0, 0, rotW, rotH);
+        rctx.translate(rotW / 2, rotH / 2);
+        rctx.rotate((deg * Math.PI) / 180);
+        rctx.drawImage(img, -srcW / 2, -srcH / 2);
+
+        const clampPct = (v) => Math.max(0, Math.min(45, Number(v) || 0)) / 100;
+        const t = clampPct(top);
+        const b = clampPct(bottom);
+        const l = clampPct(left);
+        const r = clampPct(right);
+
+        const cropX = Math.round(rotW * l);
+        const cropY = Math.round(rotH * t);
+        const cropW = Math.max(40, Math.round(rotW * (1 - l - r)));
+        const cropH = Math.max(40, Math.round(rotH * (1 - t - b)));
+
+        const cropCanvas = document.createElement('canvas');
+        cropCanvas.width = cropW;
+        cropCanvas.height = cropH;
+        const cctx = cropCanvas.getContext('2d');
+        cctx.fillStyle = '#ffffff';
+        cctx.fillRect(0, 0, cropW, cropH);
+        cctx.drawImage(rotCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+        const full = renderToJpegDataUrl(cropCanvas, cropW, cropH, 1600, 0.86);
+        const thumb = renderToJpegDataUrl(cropCanvas, cropW, cropH, 360, 0.72);
+        resolve({
+          dataUrl: full.dataUrl,
+          thumbUrl: thumb.dataUrl,
+          width: full.width,
+          height: full.height
+        });
+      } catch (err) {
+        reject(err);
+      }
+    };
+    img.src = dataUrl;
+  });
+}

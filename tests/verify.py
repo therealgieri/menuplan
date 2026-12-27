@@ -381,6 +381,30 @@ assert(ocrParsed.steps.length === 3, 'OCR-Schritte zusammengeführt: ' + ocrPars
 assert(ocrParsed.steps[0].includes('kochen.'), 'Silbentrennung ko-\\nchen sauber verbunden');
 assert(ocrParsed.categories.includes('vegetarisch') && ocrParsed.appliances.includes('backofen'), 'Kategorien & Backofen automatisch erkannt');
 
+// Test: OCR-Typo-Korrektur & 2-Spalten-Kochbuch-Rekonstruktion
+assert(fixOcrTypos('l00 g Mehl') === '100 g Mehl', 'l00 g -> 100 g korrigiert');
+assert(fixOcrTypos('40O g Spaghetti') === '400 g Spaghetti', '40O g -> 400 g korrigiert');
+assert(fixOcrTypos('2 El Olivenöl') === '2 EL Olivenöl', '2 El -> 2 EL korrigiert');
+assert(fixOcrTypos('2 dI Halbrahm') === '2 dl Halbrahm', '2 dI -> 2 dl korrigiert');
+assert(fixOcrTypos('l/2 TL Salz') === '1/2 TL Salz', 'l/2 -> 1/2 korrigiert');
+
+const twoColLines = [
+  { text: 'Zürcher Geschnetzeltes', bbox: { x0: 60, y0: 40, x1: 720, y1: 80 }, confidence: 95 },
+  { text: 'Zutaten', bbox: { x0: 60, y0: 130, x1: 220, y1: 160 }, confidence: 94 },
+  { text: '500 g Kalbsgeschnetzeltes', bbox: { x0: 60, y0: 180, x1: 350, y1: 210 }, confidence: 92 },
+  { text: '200 g Champignons', bbox: { x0: 60, y0: 220, x1: 330, y1: 250 }, confidence: 91 },
+  { text: '2 dl Halbrahm', bbox: { x0: 60, y0: 260, x1: 300, y1: 290 }, confidence: 90 },
+  { text: 'Zubereitung', bbox: { x0: 460, y0: 130, x1: 660, y1: 160 }, confidence: 95 },
+  { text: '1. Fleisch heiss anbraten und warmstellen.', bbox: { x0: 460, y0: 180, x1: 920, y1: 210 }, confidence: 92 },
+  { text: '2. Champignons in derselben Pfanne dünsten.', bbox: { x0: 460, y0: 220, x1: 930, y1: 250 }, confidence: 91 },
+  { text: '3. Mit Rahm ablöschen und servieren.', bbox: { x0: 460, y0: 260, x1: 900, y1: 290 }, confidence: 93 }
+];
+const reconText = reconstructColumnText(twoColLines, 1000);
+const twoColParsed = parseRecipeFromOcrText(reconText);
+assert(twoColParsed.title === 'Zürcher Geschnetzeltes', '2-Spalten Titel korrekt erkannt: ' + twoColParsed.title);
+assert(twoColParsed.ingredientLines.length === 3, '2-Spalten Zutaten sauber getrennt: ' + twoColParsed.ingredientLines.length);
+assert(twoColParsed.steps.length === 3, '2-Spalten Anleitung sauber getrennt: ' + twoColParsed.steps.length);
+
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);
 """
 

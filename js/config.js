@@ -142,7 +142,8 @@ export const DEFAULT_SETUP = {
   store: 'migros',
   defaultPortions: 2,
   shortcutName: DEFAULT_SHORTCUT_NAME,
-  includePricesInExport: true
+  includePricesInExport: true,
+  geminiApiKey: ''
 };
 
 export const DEFAULT_PLAN_INPUT = {

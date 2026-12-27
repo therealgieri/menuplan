@@ -38,6 +38,7 @@ import { createCookModeController, parseStepLines } from './cookmode.js';
 import { icon } from './icons.js';
 import {
   compressImageFile,
+  rotateAndCropDataUrl,
   savePhotoRecord,
   deletePhotos,
   getPhotosForRecipe
@@ -85,8 +86,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let activeTab = 'planner';
   let modalState = null; // { type: 'settings' | 'swap' | 'addRecipe' | 'addToPlan', entryId?, editRecipeId? }
   let modalDraftPhotos = []; // [{ id, dataUrl, thumbUrl, isNew? }]
-  let modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
+  let modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
   let modalOcrRunId = 0;
+  let cropState = null; // { photoIdx, rotationDeg, top, bottom, left, right }
   let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
   let openNoteEntryId = null;
   let recipeFilter = { query: '', source: 'all', category: 'all', onlyCompatible: false, onlyLeftovers: false };
@@ -235,9 +237,106 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   function closeModal() {
     modalState = null;
     modalDraftPhotos = [];
+    cropState = null;
+    renderCropOverlay();
     modalOcrRunId += 1;
-    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
+    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
     modalRoot.innerHTML = '';
+  }
+
+  let cropRoot = null;
+  function ensureCropRoot() {
+    if (!cropRoot) {
+      cropRoot = document.getElementById('crop-root');
+      if (!cropRoot) {
+        cropRoot = document.createElement('div');
+        cropRoot.id = 'crop-root';
+        document.body.appendChild(cropRoot);
+      }
+    }
+    return cropRoot;
+  }
+
+  function openCropOverlay(photoIdx) {
+    if (photoIdx < 0 || photoIdx >= modalDraftPhotos.length) return;
+    cropState = { photoIdx, rotationDeg: 0, top: 0, bottom: 0, left: 0, right: 0 };
+    renderCropOverlay();
+  }
+
+  function closeCropOverlay() {
+    cropState = null;
+    renderCropOverlay();
+  }
+
+  function updateCropFrameLive() {
+    const box = document.getElementById('crop-frame-box');
+    if (!box || !cropState) return;
+    box.style.top = `${cropState.top}%`;
+    box.style.bottom = `${cropState.bottom}%`;
+    box.style.left = `${cropState.left}%`;
+    box.style.right = `${cropState.right}%`;
+  }
+
+  function renderCropOverlay() {
+    const root = ensureCropRoot();
+    if (!cropState || !modalDraftPhotos[cropState.photoIdx]) {
+      root.innerHTML = '';
+      return;
+    }
+    const photo = modalDraftPhotos[cropState.photoIdx];
+    const { rotationDeg, top, bottom, left, right } = cropState;
+    root.innerHTML = `
+      <div class="crop-overlay" role="dialog" aria-modal="true" aria-label="Foto drehen und zuschneiden">
+        <header class="lightbox-header">
+          <div class="lightbox-title">
+            <strong>Foto drehen & zuschneiden</strong>
+            <span>Nur den Rezepttext im blauen Rahmen lassen</span>
+          </div>
+          <button type="button" class="icon-btn" data-action="crop-close" aria-label="Abbrechen">×</button>
+        </header>
+
+        <div class="crop-stage">
+          <div class="crop-frame-wrap">
+            <img
+              src="${photo.dataUrl}"
+              alt="Foto zuschneiden"
+              style="transform:rotate(${rotationDeg}deg);"
+            />
+            <div
+              id="crop-frame-box"
+              class="crop-frame-box"
+              style="top:${top}%;bottom:${bottom}%;left:${left}%;right:${right}%;"
+            ></div>
+          </div>
+        </div>
+
+        <footer class="crop-controls">
+          <div class="chip-row" style="justify-content:center;margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" data-action="crop-rotate" data-delta="-90">
+              ${icon('rotateLeft', 14)} 90° links
+            </button>
+            <button type="button" class="btn btn-sm" data-action="crop-rotate" data-delta="90">
+              ${icon('rotateRight', 14)} 90° rechts
+            </button>
+            <button type="button" class="btn btn-sm" data-action="crop-reset">Zurücksetzen</button>
+          </div>
+
+          <div class="crop-sliders">
+            <label><span>Oben</span><input type="range" min="0" max="42" value="${top}" data-action="crop-slider" data-edge="top" /></label>
+            <label><span>Unten</span><input type="range" min="0" max="42" value="${bottom}" data-action="crop-slider" data-edge="bottom" /></label>
+            <label><span>Links</span><input type="range" min="0" max="42" value="${left}" data-action="crop-slider" data-edge="left" /></label>
+            <label><span>Rechts</span><input type="range" min="0" max="42" value="${right}" data-action="crop-slider" data-edge="right" /></label>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button type="button" class="btn btn-sm" data-action="crop-close">Abbrechen</button>
+            <button type="button" class="btn btn-sm btn-primary" data-action="crop-apply">
+              ${icon('crop', 14)} Übernehmen & Text erkennen
+            </button>
+          </div>
+        </footer>
+      </div>
+    `;
   }
 
   function renderModalOcrStatusHtml() {
@@ -262,11 +361,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       `;
     }
     if (modalOcrState.done) {
+      const modeLabel =
+        modalOcrState.engine === 'gemini'
+          ? 'KI-Texterkennung (Gemini)'
+          : 'Lokale Texterkennung';
       return `
         <div class="ocr-banner ocr-banner-done">
           <div class="ocr-banner-head">
-            <span>${icon('check', 14)} <strong>Texterkennung abgeschlossen</strong> — Felder wurden vorausgefüllt, bitte kurz prüfen.</span>
+            <span>${icon('check', 14)} <strong>${modeLabel} abgeschlossen</strong> — bitte kurz prüfen.</span>
           </div>
+          ${
+            modalOcrState.engine !== 'gemini'
+              ? `<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:4px;">Tipp: Bei unruhigem Rand Foto zuschneiden/drehen oder optional einen kostenlosen Gemini API-Key in den Einstellungen hinterlegen.</div>`
+              : ''
+          }
           ${
             modalOcrState.rawText
               ? `<details class="ocr-raw-details">
@@ -348,11 +456,16 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     refreshModalOcrStatus();
 
     try {
-      const parsed = await recognizeRecipeFromPhotos(modalDraftPhotos, ({ progress, label }) => {
-        if (runId !== modalOcrRunId) return;
-        modalOcrState = { ...modalOcrState, running: true, progress, label };
-        refreshModalOcrStatus();
-      });
+      const geminiApiKey = (getState().setup && getState().setup.geminiApiKey) || '';
+      const parsed = await recognizeRecipeFromPhotos(
+        modalDraftPhotos,
+        ({ progress, label }) => {
+          if (runId !== modalOcrRunId) return;
+          modalOcrState = { ...modalOcrState, running: true, progress, label };
+          refreshModalOcrStatus();
+        },
+        { geminiApiKey }
+      );
       if (runId !== modalOcrRunId) return;
 
       applyOcrResultToForm(parsed, { forceOverwrite });
@@ -362,10 +475,15 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         label: 'Fertig',
         done: true,
         error: '',
-        rawText: parsed.rawText || ''
+        rawText: parsed.rawText || '',
+        engine: parsed.engine || 'local'
       };
       refreshModalOcrStatus();
-      showToast('Rezepttext erkannt und vorausgefüllt');
+      showToast(
+        parsed.engine === 'gemini'
+          ? 'Rezept per KI-Texterkennung vorausgefüllt'
+          : 'Rezepttext lokal erkannt und vorausgefüllt'
+      );
     } catch (err) {
       if (runId !== modalOcrRunId) return;
       modalOcrState = {
@@ -396,6 +514,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 <img src="${photo.thumbUrl || photo.dataUrl}" alt="Rezept-Foto ${idx + 1}" />
                 <span class="photo-page-badge">Seite ${idx + 1}</span>
               </button>
+              <button type="button" class="photo-crop-btn" data-action="open-crop-photo" data-idx="${idx}" aria-label="Foto ${idx + 1} drehen oder zuschneiden" title="Drehen / Zuschneiden">${icon('crop', 12)}</button>
               <button type="button" class="photo-remove-btn" data-action="remove-draft-photo" data-idx="${idx}" aria-label="Foto entfernen">×</button>
             </div>`
           )
@@ -1560,6 +1679,28 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
 
         <div class="divider"></div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label for="gemini-key-input">KI-Texterkennung: Google Gemini API-Key (optional)</label>
+            <span class="chip chip-sm ${state.setup.geminiApiKey ? 'chip-ok' : ''}">
+              ${state.setup.geminiApiKey ? 'KI aktiv' : 'Lokal (Standard)'}
+            </span>
+          </div>
+          <input
+            id="gemini-key-input"
+            class="input"
+            type="password"
+            autocomplete="off"
+            placeholder="Optional: AIza... (leer lassen für lokales OCR)"
+            value="${escapeHtml(state.setup.geminiApiKey || '')}"
+            data-action="set-gemini-key"
+          />
+          <small style="font-size:0.76rem;color:var(--ink-muted);">
+            Ohne Key läuft 100 % lokales OCR im Browser. Mit einem kostenlosen Key von aistudio.google.com werden auch 2-spaltige Kochbücher und Handschrift nahezu perfekt erkannt. Der Key bleibt ausschliesslich lokal auf deinem Gerät.
+          </small>
+        </div>
+
+        <div class="divider"></div>
         <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:12px;">
           <strong style="font-size:0.86rem;">Datenschutz & Urheberrecht</strong>
           <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);">
@@ -2418,6 +2559,54 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'open-crop-photo') {
+      openCropOverlay(Number(actionEl.dataset.idx || 0));
+      return;
+    }
+
+    if (action === 'crop-close') {
+      closeCropOverlay();
+      return;
+    }
+
+    if (action === 'crop-rotate') {
+      if (!cropState) return;
+      cropState.rotationDeg = (cropState.rotationDeg + Number(actionEl.dataset.delta || 90) + 360) % 360;
+      renderCropOverlay();
+      return;
+    }
+
+    if (action === 'crop-reset') {
+      if (!cropState) return;
+      cropState = { photoIdx: cropState.photoIdx, rotationDeg: 0, top: 0, bottom: 0, left: 0, right: 0 };
+      renderCropOverlay();
+      return;
+    }
+
+    if (action === 'crop-apply') {
+      if (!cropState || !modalDraftPhotos[cropState.photoIdx]) return;
+      const idx = cropState.photoIdx;
+      const orig = modalDraftPhotos[idx];
+      try {
+        const edited = await rotateAndCropDataUrl(orig.dataUrl, cropState);
+        modalDraftPhotos[idx] = {
+          ...orig,
+          id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          dataUrl: edited.dataUrl,
+          thumbUrl: edited.thumbUrl,
+          width: edited.width,
+          height: edited.height,
+          isNew: true
+        };
+        closeCropOverlay();
+        refreshModalPhotoGallery();
+        runModalOcr({ forceOverwrite: true });
+      } catch {
+        showToast('Foto konnte nicht zugeschnitten werden');
+      }
+      return;
+    }
+
     if (action === 'lightbox-close') {
       closeLightbox();
       return;
@@ -2620,6 +2809,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'set-gemini-key') {
+      setState({ setup: { ...state.setup, geminiApiKey: el.value.trim() } });
+      if (modalState?.type === 'settings') renderModal();
+      showToast(el.value.trim() ? 'Gemini API-Key lokal gespeichert' : 'Gemini API-Key entfernt (lokales OCR aktiv)');
+      return;
+    }
+
     if (action === 'recipe-source-filter') {
       recipeFilter.source = el.value;
       recipeDisplayLimit = 40;
@@ -2653,6 +2849,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const action = el.dataset.action;
     if (!action) return;
     const state = getState();
+
+    if (action === 'crop-slider') {
+      if (!cropState) return;
+      const edge = el.dataset.edge;
+      cropState[edge] = Math.max(0, Math.min(42, Number(el.value || 0)));
+      updateCropFrameLive();
+      return;
+    }
 
     if (action === 'edit-note') {
       const entryId = el.dataset.entry;
