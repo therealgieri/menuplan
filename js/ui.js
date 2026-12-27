@@ -1338,7 +1338,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         ${
                           side
                             ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong> <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
-                            : `${icon('plus', 13)} <span>Basic-Beilage (optional)</span>`
+                            : `${icon('plus', 13)} <span>Beilage (optional)</span>`
                         }
                       </span>
                       <select class="select select-compact side-dish-select" data-action="change-entry-side" data-entry="${entry.entryId}" aria-label="Beilage für ${escapeHtml(recipe.title)} wählen">

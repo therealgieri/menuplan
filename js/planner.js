@@ -677,17 +677,21 @@ export function pickBestSideDishForRecipe(recipe, existingSideIds = [], options 
   if (/\b(pasta|bolognese|hacksauce)\b/.test(hay)) {
     preferredOrder = ['side-pasta', 'side-polenta', 'side-reis'];
   } else if (/(miso|kokos|curry|zitronengras|soja|ingwer|thai|satay|pak choi|asiat|sesam)/.test(hay)) {
-    preferredOrder = ['side-reis', 'side-couscous', 'side-pasta'];
+    preferredOrder = ['side-reis', 'side-quinoa', 'side-couscous', 'side-pasta'];
   } else if (/(forelle|dorsch|lachs|fisch|zander|saibling|egli|seeteufel|bearnaise|dill)/.test(hay)) {
-    preferredOrder = ['side-kartoffeln', 'side-reis', 'side-pasta', 'side-polenta'];
-  } else if (/(kalbshaxe|schweinshaxe|ragout|voressen|gulasch|wild|hirsch|reh|schmor|bratwurst|zwiebelsauce|pilz|steinpilz|morchel)/.test(hay)) {
-    preferredOrder = ['side-polenta', 'side-kartoffeln', 'side-pasta', 'side-reis'];
+    preferredOrder = ['side-kartoffeln', 'side-reis', 'side-pasta', 'side-bratkartoffeln', 'side-quinoa'];
+  } else if (/(bratwurst|zwiebelsauce|geschnetzeltes)/.test(hay)) {
+    preferredOrder = ['side-roesti', 'side-bratkartoffeln', 'side-pasta', 'side-reis', 'side-polenta'];
+  } else if (/(kalbshaxe|schweinshaxe|ragout|voressen|gulasch|wild|hirsch|reh|schmor|pilz|steinpilz|morchel)/.test(hay)) {
+    preferredOrder = ['side-polenta', 'side-roesti', 'side-kartoffeln', 'side-pasta', 'side-reis'];
+  } else if (/(schnitzel|steak|entrecote|kotelett|grill)/.test(hay)) {
+    preferredOrder = ['side-pommes', 'side-bratkartoffeln', 'side-roesti', 'side-kartoffeln'];
   } else if (/(feta|halloumi|aubergine|zucchetti|mediterran|oliven|crevette|scampi|orient|harissa|kuerbis)/.test(hay)) {
-    preferredOrder = ['side-couscous', 'side-baguette', 'side-reis', 'side-polenta'];
-  } else if (/(poulet|huhn|geschnetzeltes|schnitzel|kalb|rind|schwein|lamm|filet)/.test(hay)) {
-    preferredOrder = ['side-reis', 'side-pasta', 'side-kartoffeln', 'side-polenta'];
+    preferredOrder = ['side-couscous', 'side-quinoa', 'side-baguette', 'side-reis', 'side-polenta'];
+  } else if (/(poulet|huhn|kalb|rind|schwein|lamm|filet)/.test(hay)) {
+    preferredOrder = ['side-reis', 'side-pasta', 'side-bratkartoffeln', 'side-roesti', 'side-pommes', 'side-quinoa'];
   } else {
-    preferredOrder = ['side-baguette', 'side-couscous', 'side-reis', 'side-kartoffeln'];
+    preferredOrder = ['side-quinoa', 'side-baguette', 'side-couscous', 'side-reis', 'side-bratkartoffeln'];
   }
 
   const eligible = preferredOrder.filter((id) => {

@@ -154,7 +154,7 @@ export const BASIC_SIDES = [
   },
   {
     id: 'side-pasta',
-    label: 'Pasta / Tagliatelle',
+    label: 'Pasta',
     short: 'Pasta',
     prepMinutes: 12,
     basePortions: 2,
@@ -185,6 +185,52 @@ export const BASIC_SIDES = [
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
       { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln'] }
+    ]
+  },
+  {
+    id: 'side-bratkartoffeln',
+    label: 'Bratkartoffeln',
+    short: 'Bratkartoffeln',
+    prepMinutes: 25,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln'] },
+      { name: 'Rapsöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['rapsöl'] }
+    ]
+  },
+  {
+    id: 'side-roesti',
+    label: 'Rösti',
+    short: 'Rösti',
+    prepMinutes: 20,
+    basePortions: 2,
+    categories: ['vegetarisch'],
+    ingredients: [
+      { name: 'Kartoffeln festkochend', amount: 450, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.15, tags: ['kartoffeln', 'rösti'] },
+      { name: 'Butter', amount: 20, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.35, tags: ['butter'] }
+    ]
+  },
+  {
+    id: 'side-pommes',
+    label: 'Pommes',
+    short: 'Pommes',
+    prepMinutes: 25,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan'],
+    ingredients: [
+      { name: 'Pommes frites (TK)', amount: 300, unit: 'g', aisle: 'Sonstiges', chf: 1.5, tags: ['pommes', 'kartoffeln'] }
+    ]
+  },
+  {
+    id: 'side-quinoa',
+    label: 'Quinoa',
+    short: 'Quinoa',
+    prepMinutes: 15,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'proteinreich', 'gesund'],
+    ingredients: [
+      { name: 'Quinoa', amount: 140, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.35, tags: ['quinoa'] }
     ]
   },
   {
