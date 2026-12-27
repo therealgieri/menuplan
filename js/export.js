@@ -1,5 +1,20 @@
-import { formatChf } from './planner.js';
-import { DEFAULT_SHORTCUT_NAME } from './config.js';
+import {
+  formatChf,
+  formatIngredientAmount,
+  evaluateRecipeCost,
+  isIngredientInPantry,
+  getNextDayId
+} from './planner.js';
+import { DEFAULT_SHORTCUT_NAME, WEEKDAYS, SOURCES, PRICE_SOURCE } from './config.js';
+
+function escapePdfHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 /**
  * Erstellt die formatierte Einkaufsliste für Apple Erinnerungen (1 Zeile = 1 Eintrag).
@@ -69,4 +84,269 @@ export async function shareShoppingList(text) {
     }
   }
   return false;
+}
+
+/**
+ * Erstellt das druckfertige A4-PDF-Dokument für den aktuellen Menüplan:
+ * 1. Wochenübersicht (Montag bis Sonntag: Kochen, Essen, Reste zur Arbeit)
+ * 2. Zutatenliste pro Gericht (skaliert mit intelligenten Mengen & Vorrats-Hinweisen)
+ */
+export function buildMenuPlanPdfHtml({
+  plan,
+  allRecipes = [],
+  pantryTags = [],
+  storeLabel = 'Migros',
+  seasonLabel = '',
+  generatedDate = new Date()
+}) {
+  const entries = (plan && Array.isArray(plan.entries) ? plan.entries : [])
+    .map((entry) => ({
+      entry,
+      recipe: allRecipes.find((r) => r.id === entry.recipeId)
+    }))
+    .filter((item) => Boolean(item.recipe));
+
+  const dayOrder = WEEKDAYS.map((w) => w.id);
+  const weekdayLabel = (id) => (WEEKDAYS.find((w) => w.id === id) || { label: id }).label;
+  const weekdayShort = (id) => (WEEKDAYS.find((w) => w.id === id) || { short: id }).short;
+  const sourceLabel = (id) => (SOURCES.find((s) => s.id === id) || { label: 'Eigenes Rezept' }).label;
+
+  const sortedEntries = [...entries].sort(
+    (a, b) => dayOrder.indexOf(a.entry.day) - dayOrder.indexOf(b.entry.day)
+  );
+
+  const storeId = (plan && plan.store) || 'migros';
+  let totalBuy = 0;
+  let totalSaved = 0;
+  let totalPortions = 0;
+
+  const costByEntryId = new Map();
+  for (const { entry, recipe } of sortedEntries) {
+    const cost = evaluateRecipeCost(recipe, entry.portions, storeId, pantryTags);
+    costByEntryId.set(entry.entryId, cost);
+    totalBuy += cost.buyCost;
+    totalSaved += cost.savedCost;
+    totalPortions += Number(entry.portions) || 0;
+  }
+
+  // Wochentags-Matrix (Mo–So): Kochen, Essen, Reste zur Arbeit
+  const byDay = {};
+  for (const w of WEEKDAYS) {
+    byDay[w.id] = { cook: [], eat: [], work: [] };
+  }
+
+  for (const { entry, recipe } of sortedEntries) {
+    if (byDay[entry.day]) {
+      byDay[entry.day].cook.push({ entry, recipe });
+    }
+    const eatDays = Array.isArray(entry.eatDays)
+      ? entry.eatDays
+      : entry.prepForNextDays
+        ? []
+        : [entry.day];
+    for (const d of eatDays) {
+      if (byDay[d]) byDay[d].eat.push({ entry, recipe });
+    }
+
+    const workDays = Array.isArray(entry.workDays)
+      ? entry.workDays
+      : Number(entry.workLunchPortions || 0) > 0
+        ? [getNextDayId(entry.day)]
+        : [];
+    const perWorkDay =
+      workDays.length > 0 && Number(entry.workLunchPortions || 0) > 0
+        ? Math.max(1, Math.round(Number(entry.workLunchPortions) / workDays.length))
+        : 1;
+    for (const d of workDays) {
+      if (byDay[d]) byDay[d].work.push({ entry, recipe, portions: perWorkDay });
+    }
+  }
+
+  const dateStr = new Intl.DateTimeFormat('de-CH', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(generatedDate);
+
+  const budget = Number((plan && plan.budgetChf) || 0);
+
+  const weekRowsHtml = WEEKDAYS.map((w) => {
+    const bucket = byDay[w.id];
+    const hasAnything = bucket.cook.length > 0 || bucket.eat.length > 0 || bucket.work.length > 0;
+
+    const cookHtml =
+      bucket.cook.length > 0
+        ? bucket.cook
+            .map(({ entry, recipe }) => {
+              const badges = [];
+              if (entry.prepForNextDays) badges.push('<span class="pdf-badge pdf-badge-blue">Abends vorkochen</span>');
+              if (entry.leftoverOfEntryId) badges.push('<span class="pdf-badge pdf-badge-muted">Left-Over</span>');
+              return `
+                <div class="pdf-cell-item">
+                  <strong>${escapePdfHtml(recipe.title)}</strong>
+                  <div class="pdf-cell-meta">${entry.portions} Port. · ca. ${recipe.prepMinutes} Min.${badges.length ? ' ' + badges.join(' ') : ''}</div>
+                </div>
+              `;
+            })
+            .join('')
+        : '<span class="pdf-empty">—</span>';
+
+    const eatHtml =
+      bucket.eat.length > 0
+        ? bucket.eat
+            .map(({ entry, recipe }) => {
+              const fromPrev = entry.day !== w.id;
+              return `
+                <div class="pdf-cell-item">
+                  <span>${escapePdfHtml(recipe.title)}</span>
+                  ${fromPrev ? `<div class="pdf-cell-meta">vorgekocht am ${escapePdfHtml(weekdayShort(entry.day))}</div>` : ''}
+                </div>
+              `;
+            })
+            .join('')
+        : '<span class="pdf-empty">—</span>';
+
+    const workHtml =
+      bucket.work.length > 0
+        ? bucket.work
+            .map(
+              ({ recipe, portions }) => `
+                <div class="pdf-cell-item">
+                  <span>${escapePdfHtml(recipe.title)}</span>
+                  <div class="pdf-cell-meta">${portions}× Portion mitnehmen</div>
+                </div>
+              `
+            )
+            .join('')
+        : '<span class="pdf-empty">—</span>';
+
+    return `
+      <tr class="${hasAnything ? '' : 'pdf-row-quiet'}">
+        <td class="pdf-col-day"><strong>${escapePdfHtml(w.label)}</strong></td>
+        <td class="pdf-col-cook">${cookHtml}</td>
+        <td class="pdf-col-eat">${eatHtml}</td>
+        <td class="pdf-col-work">${workHtml}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const recipeCardsHtml = sortedEntries
+    .map(({ entry, recipe }) => {
+      const cost = costByEntryId.get(entry.entryId) || { buyCost: 0 };
+      const scale = (Number(entry.portions) || recipe.basePortions || 2) / (recipe.basePortions || 2);
+      const eatDays = Array.isArray(entry.eatDays)
+        ? entry.eatDays
+        : entry.prepForNextDays
+          ? []
+          : [entry.day];
+      const workDays = Array.isArray(entry.workDays) ? entry.workDays : [];
+
+      const scheduleMeta = [
+        `Kochen: ${weekdayLabel(entry.day)}${entry.prepForNextDays ? ' (Abends vorkochen)' : ''}`,
+        eatDays.length > 0 ? `Essen: ${eatDays.map(weekdayShort).join(', ')}` : '',
+        workDays.length > 0 ? `Reste Arbeit: ${workDays.map(weekdayShort).join(', ')}` : ''
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
+      const ingItemsHtml = (recipe.ingredients || [])
+        .map((ing) => {
+          const scaledAmt = (Number(ing.amount) || 0) * scale;
+          const qty = ing.isLeftoverBase
+            ? 'Reste'
+            : formatIngredientAmount(scaledAmt, ing.unit || '', ing.name);
+          const inPantry = !ing.isLeftoverBase && isIngredientInPantry(ing, pantryTags);
+          return `
+            <li class="${inPantry ? 'pdf-ing-pantry' : ''}">
+              <span class="pdf-ing-qty">${escapePdfHtml(qty)}</span>
+              <span class="pdf-ing-name">${escapePdfHtml(ing.name)}${inPantry ? ' <em>(Vorrätig)</em>' : ''}</span>
+            </li>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="pdf-recipe-card">
+          <div class="pdf-recipe-head">
+            <div>
+              <div class="pdf-recipe-kicker">${escapePdfHtml(scheduleMeta)}</div>
+              <h3>${escapePdfHtml(recipe.title)}</h3>
+            </div>
+            <div class="pdf-recipe-right">
+              <strong>${entry.portions} Portionen</strong>
+              <span>ca. ${recipe.prepMinutes} Min. · ${escapePdfHtml(sourceLabel(recipe.source))} · ~${formatChf(cost.buyCost)}</span>
+            </div>
+          </div>
+          ${entry.note ? `<div class="pdf-recipe-note">Notiz: ${escapePdfHtml(entry.note)}</div>` : ''}
+          <ul class="pdf-ing-grid">
+            ${ingItemsHtml || '<li class="pdf-empty">Keine Zutaten hinterlegt</li>'}
+          </ul>
+          ${recipe.url ? `<div class="pdf-recipe-url">Rezept-Link: ${escapePdfHtml(recipe.url)}</div>` : ''}
+        </article>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="pdf-doc">
+      <header class="pdf-header">
+        <div>
+          <div class="pdf-kicker">Menüplan Schweiz · Stand ${escapePdfHtml(dateStr)}</div>
+          <h1>Wochen-Menüplan</h1>
+        </div>
+        <div class="pdf-summary-pills">
+          <div class="pdf-stat">
+            <small>Zukäufe (${escapePdfHtml(storeLabel)})</small>
+            <strong>${formatChf(totalBuy)}</strong>
+          </div>
+          ${
+            budget > 0
+              ? `<div class="pdf-stat">
+                  <small>Wochenbudget</small>
+                  <strong>${formatChf(budget)}</strong>
+                </div>`
+              : ''
+          }
+          <div class="pdf-stat">
+            <small>Vorräte gespart</small>
+            <strong>${formatChf(totalSaved)}</strong>
+          </div>
+          <div class="pdf-stat">
+            <small>Portionen total</small>
+            <strong>${totalPortions}</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="pdf-meta-bar">
+        ${seasonLabel ? `<span>Saison: ${escapePdfHtml(seasonLabel)}</span>` : ''}
+        <span>Preisbasis: ${escapePdfHtml(PRICE_SOURCE.label)} (${escapePdfHtml(storeLabel)})</span>
+        <span>${sortedEntries.length} Kochsession${sortedEntries.length === 1 ? '' : 's'}</span>
+      </div>
+
+      <section class="pdf-section">
+        <h2>Wochenübersicht (Montag bis Sonntag)</h2>
+        <table class="pdf-week-table">
+          <thead>
+            <tr>
+              <th>Tag</th>
+              <th>Kochen</th>
+              <th>Essen</th>
+              <th>Reste zur Arbeit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${weekRowsHtml}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="pdf-section pdf-ingredients-section">
+        <h2>Zutatenliste pro Gericht</h2>
+        <div class="pdf-recipe-list">
+          ${recipeCardsHtml}
+        </div>
+      </section>
+    </div>
+  `;
 }

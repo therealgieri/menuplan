@@ -1055,7 +1055,7 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
     .map((item) => ({
       ...item,
       chf: roundChf(item.chf),
-      amountLabel: formatIngredientAmount(item.amount, item.unit)
+      amountLabel: formatIngredientAmount(item.amount, item.unit, item.name)
     }))
     .sort((a, b) => {
       const ai = AISLES.indexOf(a.aisle);
@@ -1065,13 +1065,155 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
     });
 }
 
-export function formatIngredientAmount(amount, unit) {
+/**
+ * Typische Durchschnittsgewichte (in Gramm) pro Stück / Bund / Dose für intelligente
+ * Einkaufslisten-Angaben in der Schweiz (z. B. «0,8 Stk. (ca. 70 g)»).
+ */
+const PIECE_WEIGHT_RULES = [
+  // Gemüse & Obst (wiegepflichtig / lose im CH-Detailhandel)
+  { keys: ['ruebli', 'rueebli', 'karotte', 'moehre'], grams: 85, alwaysShowWeight: true },
+  { keys: ['suesskartoffel'], grams: 280, alwaysShowWeight: true },
+  { keys: ['kartoffel'], grams: 120, alwaysShowWeight: true },
+  { keys: ['schalotte'], grams: 35, alwaysShowWeight: true },
+  { keys: ['fruehlingszwiebel', 'bundzwiebel'], grams: 30, alwaysShowWeight: false },
+  { keys: ['zwiebel'], grams: 110, alwaysShowWeight: true },
+  { keys: ['knoblauchzehe', 'knoblauch'], grams: 5, alwaysShowWeight: false },
+  { keys: ['zucchetti', 'zucchini'], grams: 250, alwaysShowWeight: true },
+  { keys: ['aubergine'], grams: 300, alwaysShowWeight: true },
+  { keys: ['peperoni', 'paprika'], grams: 180, alwaysShowWeight: true },
+  { keys: ['cherrytomate', 'datteltomate'], grams: 15, alwaysShowWeight: true },
+  { keys: ['tomate'], grams: 120, alwaysShowWeight: true },
+  { keys: ['salatgurke', 'gurke'], grams: 350, alwaysShowWeight: true },
+  { keys: ['lauch', 'porree'], grams: 250, alwaysShowWeight: true },
+  { keys: ['broccoli', 'brokkoli'], grams: 400, alwaysShowWeight: true },
+  { keys: ['blumenkohl'], grams: 600, alwaysShowWeight: true },
+  { keys: ['fenchel'], grams: 250, alwaysShowWeight: true },
+  { keys: ['kohlrabi'], grams: 220, alwaysShowWeight: true },
+  { keys: ['stangensellerie'], grams: 50, alwaysShowWeight: true },
+  { keys: ['knollensellerie', 'sellerie'], grams: 450, alwaysShowWeight: true },
+  { keys: ['kuerbis', 'hokkaido', 'butternut'], grams: 1100, alwaysShowWeight: true },
+  { keys: ['randen', 'rote bete'], grams: 160, alwaysShowWeight: true },
+  { keys: ['spargel'], grams: 35, alwaysShowWeight: true },
+  { keys: ['champignon', 'pilz'], grams: 25, alwaysShowWeight: true },
+  { keys: ['avocado'], grams: 180, alwaysShowWeight: false },
+  { keys: ['zitrone'], grams: 100, alwaysShowWeight: false },
+  { keys: ['limette'], grams: 65, alwaysShowWeight: false },
+  { keys: ['orange'], grams: 180, alwaysShowWeight: true },
+  { keys: ['apfel'], grams: 150, alwaysShowWeight: true },
+  { keys: ['birne'], grams: 160, alwaysShowWeight: true },
+  { keys: ['banane'], grams: 120, alwaysShowWeight: false },
+  { keys: ['mango'], grams: 300, alwaysShowWeight: false },
+  { keys: ['chili', 'peperoncini'], grams: 15, alwaysShowWeight: false },
+  { keys: ['ingwer'], grams: 40, alwaysShowWeight: true },
+  // Fleisch, Fisch & Milchprodukte
+  { keys: ['pouletbrust', 'pouletbruestchen'], grams: 150, alwaysShowWeight: true },
+  { keys: ['pouletschenkel'], grams: 220, alwaysShowWeight: true },
+  { keys: ['lachsfilet', 'dorschfilet', 'fischfilet', 'forelle'], grams: 160, alwaysShowWeight: true },
+  { keys: ['crevette', 'garnele'], grams: 18, alwaysShowWeight: true },
+  { keys: ['bratwurst', 'cervelat', 'wurst'], grams: 120, alwaysShowWeight: false },
+  { keys: ['mozzarella'], grams: 150, alwaysShowWeight: false },
+  { keys: ['burrata'], grams: 125, alwaysShowWeight: false },
+  { keys: ['feta'], grams: 180, alwaysShowWeight: false },
+  { keys: ['halloumi'], grams: 200, alwaysShowWeight: false },
+  { keys: ['tofu'], grams: 200, alwaysShowWeight: false },
+  { keys: ['eier', 'ei'], grams: 58, alwaysShowWeight: false }
+];
+
+const BUND_WEIGHT_RULES = [
+  { keys: ['spargel'], grams: 500 },
+  { keys: ['ruebli', 'rueebli', 'karotte'], grams: 500 },
+  { keys: ['spinat', 'mangold', 'krautstiel'], grams: 300 },
+  { keys: ['fruehlingszwiebel', 'bundzwiebel'], grams: 150 },
+  { keys: ['radies'], grams: 200 }
+];
+
+function formatNumberDeCh(value, decimals = 1) {
+  const factor = 10 ** decimals;
+  const rounded = Math.round(value * factor) / factor;
+  if (Number.isInteger(rounded)) return String(rounded);
+  return String(rounded).replace('.', ',');
+}
+
+export function formatWeightEquivalent(grams) {
+  if (!grams || grams <= 0) return '';
+  if (grams >= 1000) {
+    const kg = Math.round((grams / 1000) * 10) / 10;
+    return `ca. ${formatNumberDeCh(kg, 1)} kg`;
+  }
+  const roundedG = grams < 50
+    ? Math.max(5, Math.round(grams / 5) * 5)
+    : Math.round(grams / 10) * 10;
+  return `ca. ${roundedG} g`;
+}
+
+export function estimatePieceWeightRule(name, unit = 'Stk.') {
+  const norm = normalizeText(name);
+  const u = String(unit || '').trim().toLowerCase();
+
+  if (u === 'bund') {
+    for (const r of BUND_WEIGHT_RULES) {
+      if (r.keys.some((k) => norm.includes(k))) return { grams: r.grams, alwaysShowWeight: false };
+    }
+    return { grams: 30, alwaysShowWeight: false };
+  }
+
+  if (u === 'dose' || u === 'dosen') {
+    return { grams: 400, alwaysShowWeight: false };
+  }
+
+  for (const r of PIECE_WEIGHT_RULES) {
+    const matched = r.keys.some((k) =>
+      k.length <= 2 ? new RegExp(`\\b${k}\\b`).test(norm) : norm.includes(k)
+    );
+    if (matched) return r;
+  }
+
+  return null;
+}
+
+export function formatIngredientAmount(amount, unit, name = '') {
   if (!amount || amount <= 0) return unit ? unit : '';
+  const rawUnit = String(unit || '').trim();
+  const u = rawUnit.toLowerCase();
+
+  // Intelligente Einheiten-Normalisierung für grosse Mengen (g -> kg, ml/dl -> l)
+  if (u === 'g' && amount >= 1000) {
+    const kg = Math.round((amount / 1000) * 20) / 20;
+    return `${formatNumberDeCh(kg, 2)} kg`;
+  }
+  if (u === 'ml' && amount >= 1000) {
+    const liters = Math.round((amount / 1000) * 10) / 10;
+    return `${formatNumberDeCh(liters, 1)} l`;
+  }
+  if (u === 'dl' && amount >= 10) {
+    const liters = Math.round((amount / 10) * 10) / 10;
+    return `${formatNumberDeCh(liters, 1)} l`;
+  }
+
   const rounded = amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10;
-  const formatted = Number.isInteger(rounded)
-    ? String(rounded)
-    : rounded.toFixed(1).replace('.', ',');
-  return unit ? `${formatted} ${unit}` : formatted;
+  const formatted = formatNumberDeCh(rounded, 1);
+  const baseLabel = rawUnit ? `${formatted} ${rawUnit}` : formatted;
+
+  // Intelligentes Gramm-/kg-Äquivalent für Stück-, Stangen-, Bund- oder Dosenangaben
+  const isPieceUnit = ['stk.', 'stk', 'stück', 'stange', 'stangen', 'bund', 'dose', 'dosen'].includes(u);
+  if (!isPieceUnit || !name) return baseLabel;
+
+  const isFractional = !Number.isInteger(rounded);
+  const rule = estimatePieceWeightRule(name, rawUnit);
+
+  if (rule && (isFractional || rule.alwaysShowWeight)) {
+    const weightHint = formatWeightEquivalent(amount * rule.grams);
+    return weightHint ? `${baseLabel} (${weightHint})` : baseLabel;
+  }
+
+  // Fallback für gebrochene Stückzahlen ohne spezifische Regel (z. B. 0,8 Stk.)
+  if (isFractional) {
+    const fallbackGrams = u === 'dose' || u === 'dosen' ? 400 : u === 'bund' ? 30 : 120;
+    const weightHint = formatWeightEquivalent(amount * fallbackGrams);
+    return weightHint ? `${baseLabel} (${weightHint})` : baseLabel;
+  }
+
+  return baseLabel;
 }
 
 /**

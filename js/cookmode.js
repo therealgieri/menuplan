@@ -445,7 +445,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
                     ${(recipe.ingredients || [])
                       .map((ing, idx) => {
                         const done = checkedIng.has(idx);
-                        const qty = formatIngredientAmount((Number(ing.amount) || 0) * scale, ing.unit || '');
+                        const qty = formatIngredientAmount((Number(ing.amount) || 0) * scale, ing.unit || '', ing.name);
                         return `
                           <button type="button" class="cook-ing-row ${done ? 'done' : ''}" data-cook="toggle-ing" data-idx="${idx}">
                             <span class="check-circle">${done ? '✓' : ''}</span>

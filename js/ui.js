@@ -33,7 +33,8 @@ import {
   formatShoppingListText,
   buildAppleShortcutUrl,
   copyToClipboard,
-  shareShoppingList
+  shareShoppingList,
+  buildMenuPlanPdfHtml
 } from './export.js';
 import { createCookModeController, parseStepLines } from './cookmode.js';
 import { icon } from './icons.js';
@@ -1245,6 +1246,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
         <div class="chip-row">
           <button type="button" class="btn btn-primary btn-sm" data-action="go-tab" data-tab="shopping">Zur Einkaufsliste →</button>
+          <button type="button" class="btn btn-sm" data-action="export-plan-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
           <button type="button" class="btn btn-sm" data-action="reroll-plan">${icon('refresh', 14)} Neu würfeln</button>
           <button type="button" class="btn btn-sm" data-action="open-add-to-plan">+ Gericht hinzufügen</button>
           <button type="button" class="btn btn-sm btn-ghost" data-action="go-tab" data-tab="planner">Eingaben ändern</button>
@@ -2651,6 +2653,40 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       setState({ checkedItems: {} });
       showToast('Häkchen zurückgesetzt');
       render();
+      return;
+    }
+
+    if (action === 'export-plan-pdf') {
+      const plan = state.currentPlan;
+      if (!plan || !plan.entries || plan.entries.length === 0) {
+        showToast('Noch kein Menüplan zum Exportieren vorhanden');
+        return;
+      }
+      const printRoot = document.getElementById('pdf-print-root');
+      if (!printRoot) return;
+      const store = getStore(plan.store || state.planInput.store);
+      const season = getCurrentSeason();
+      const now = new Date();
+      printRoot.innerHTML = buildMenuPlanPdfHtml({
+        plan,
+        allRecipes: getAllRecipes(),
+        pantryTags: state.planInput.pantry || [],
+        storeLabel: store.label,
+        seasonLabel: season.label,
+        generatedDate: now
+      });
+
+      const origTitle = document.title;
+      const stamp = now.toISOString().slice(0, 10);
+      document.title = `Menuplan-Schweiz-${stamp}`;
+      const restoreTitle = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+      showToast('PDF-Ansicht bereit — im Dialog «Als PDF sichern» wählen');
+      window.print();
+      setTimeout(restoreTitle, 3000);
       return;
     }
 

@@ -293,6 +293,29 @@ assert(text.length > 10 && text.includes('CHF'), 'Exporttext enthält CHF');
 const shortcutUrl = buildAppleShortcutUrl(text, 'Einkaufsliste Erinnerungen');
 assert(shortcutUrl.startsWith('shortcuts://run-shortcut?name='), 'Kurzbefehl-URL korrekt');
 
+// Test: Intelligente Einkaufslisten-Angaben (Stück + g/kg-Äquivalent & Einheiten-Normalisierung)
+assert(formatIngredientAmount(0.8, 'Stk.', 'Karotten') === '0,8 Stk. (ca. 70 g)', '0,8 Stk. Karotten zeigt Gramm-Äquivalent: ' + formatIngredientAmount(0.8, 'Stk.', 'Karotten'));
+assert(formatIngredientAmount(0.8, 'Stk.', 'Rüebli') === '0,8 Stk. (ca. 70 g)', '0,8 Stk. Rüebli zeigt Gramm-Äquivalent');
+assert(formatIngredientAmount(12, 'Stk.', 'Rüebli') === '12 Stk. (ca. 1 kg)', '12 Stk. Rüebli wechselt auf kg: ' + formatIngredientAmount(12, 'Stk.', 'Rüebli'));
+assert(formatIngredientAmount(0.5, 'Stk.', 'Zucchetti') === '0,5 Stk. (ca. 130 g)', '0,5 Stk. Zucchetti zeigt Gramm-Äquivalent: ' + formatIngredientAmount(0.5, 'Stk.', 'Zucchetti'));
+assert(formatIngredientAmount(2, 'Stk.', 'Eier') === '2 Stk.', 'Ganze Eier bleiben ohne Grammangabe');
+assert(formatIngredientAmount(1250, 'g', 'Kartoffeln') === '1,25 kg', '1250 g wechselt automatisch auf 1,25 kg');
+assert(formatIngredientAmount(15, 'dl', 'Milch') === '1,5 l', '15 dl wechselt automatisch auf 1,5 l');
+
+// Test: Menüplan PDF-Export (Mo–So Wochenübersicht + Zutatenliste pro Gericht)
+const pdfHtml = buildMenuPlanPdfHtml({
+  plan: tuePrepPlan,
+  allRecipes: CATALOG,
+  pantryTags: DEFAULT_PLAN_INPUT.pantry,
+  storeLabel: 'Migros',
+  seasonLabel: 'Winter'
+});
+assert(pdfHtml.includes('Montag') && pdfHtml.includes('Sonntag'), 'PDF enthält alle Wochentage Mo–So');
+assert(pdfHtml.includes('Abends vorkochen'), 'PDF markiert Vorkoch-Abend (Dienstag)');
+assert(pdfHtml.includes('vorgekocht am Di'), 'PDF zeigt an den Folgetagen, wann vorgekocht wurde');
+assert(pdfHtml.includes('Zutatenliste pro Gericht'), 'PDF enthält Zutatenliste pro Gericht');
+assert(pdfHtml.includes('migros.ch'), 'PDF nennt Migros als Preisbasis');
+
 // Test: URL Quellenerkennung & Zutaten-Parser
 assert(detectSourceFromUrl('https://www.swissmilk.ch/de/rezepte-kochideen/') === 'swissmilk', 'Erkennt swissmilk');
 assert(detectSourceFromUrl('https://fooby.ch/de/rezepte/14870/kuerbis-spinat-lasagne') === 'fooby', 'Erkennt fooby');
