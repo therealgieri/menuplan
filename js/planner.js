@@ -499,6 +499,154 @@ export function evaluateTargets(recipes, targets) {
   return results;
 }
 
+/**
+ * Extrahiert ein kulinarisches Profil (Protein, Beilage/Basis, Gericht-Art, Hauptgemüse),
+ * damit innerhalb einer Woche und über mehrere Wochen echte Abwechslung entsteht
+ * (z. B. nicht 2× Pasta, 2× Suppe, 2× Kürbis oder 2× Poulet in derselben Woche).
+ */
+export function extractRecipeProfile(recipe) {
+  if (!recipe) {
+    return { protein: null, carb: null, style: null, vegStar: null };
+  }
+  const titleNorm = normalizeText(recipe.title || '');
+  const ingNorm = normalizeText(
+    (recipe.ingredients || [])
+      .map((i) => `${i.name || ''} ${(i.tags || []).join(' ')}`)
+      .join(' ')
+  );
+  const hay = `${titleNorm} ${ingNorm}`;
+
+  const matchFirst = (rules, target) => {
+    for (const rule of rules) {
+      for (const kw of rule.keys) {
+        const hit = kw.length <= 3
+          ? new RegExp(`\\b${kw}\\b`).test(target)
+          : target.includes(kw);
+        if (hit) return rule.id;
+      }
+    }
+    return null;
+  };
+
+  const proteinRules = [
+    { id: 'fisch', keys: ['lachs', 'dorsch', 'forelle', 'eglifilet', 'egli', 'zander', 'saibling', 'thunfisch', 'thon', 'fischfilet', 'fisch', 'kabeljau', 'dorade', 'wolfsbarsch', 'seeteufel'] },
+    { id: 'meeresfruechte', keys: ['crevette', 'garnele', 'scampi', 'muschel', 'tintenfisch', 'calamari'] },
+    { id: 'poulet', keys: ['poulet', 'huhn', 'haehnchen', 'truten', 'pute'] },
+    { id: 'kalb', keys: ['kalb', 'kalbs'] },
+    { id: 'lamm', keys: ['lamm'] },
+    { id: 'rind', keys: ['rind', 'rinds', 'entrecote', 'beef', 'steak', 'tatar', 'hackfleisch', 'bolognese', 'burger'] },
+    { id: 'schwein', keys: ['schwein', 'speck', 'pancetta', 'guanciale', 'schinken', 'bratwurst', 'cervelat', 'salsiccia', 'chorizo', 'wurst'] },
+    { id: 'tofu', keys: ['tofu', 'tempeh', 'seitan', 'planted', 'quorn'] },
+    { id: 'huelsenfruechte', keys: ['linsen', 'kichererbsen', 'bohnen', 'edamame', 'falafel', 'hummus', 'dal', 'dahl'] },
+    { id: 'kaese', keys: ['fondue', 'raclette', 'halloumi', 'feta', 'burrata', 'ricotta', 'cottage', 'mozzarella', 'gruyere', 'kaeseschnitte'] },
+    { id: 'ei', keys: ['shakshuka', 'omelette', 'frittata', 'quiche', 'spiegelei', 'ruehrei'] }
+  ];
+
+  const carbRules = [
+    { id: 'pasta', keys: ['spaghetti', 'penne', 'tagliatelle', 'fusilli', 'rigatoni', 'lasagne', 'ravioli', 'tortellini', 'magronen', 'pasta', 'teigwaren', 'udon', 'reisnudeln', 'ramen', 'soba', 'nudeln', 'carbonara', 'maccheroni'] },
+    { id: 'reis', keys: ['risotto', 'basmati', 'jasminreis', 'reis', 'arancini', 'paella', 'fried rice'] },
+    { id: 'kartoffel', keys: ['kartoffel', 'suesskartoffel', 'roesti', 'gnocchi', 'stocki', 'pueree', 'gratin', 'pommes'] },
+    { id: 'teig_brot', keys: ['pizza', 'flammkuchen', 'waehe', 'quiche', 'tarte', 'blaetterteig', 'strudel', 'wrap', 'tortilla', 'taco', 'burger', 'sandwich', 'focaccia', 'ciabatta', 'naan', 'pita', 'fladenbrot', 'kaeseschnitte'] },
+    { id: 'getreide', keys: ['polenta', 'couscous', 'bulgur', 'quinoa', 'dinkel', 'gerste', 'hirse', 'buchweizen', 'spaetzli', 'knoepfli'] }
+  ];
+
+  const styleRules = [
+    { id: 'suppe', keys: ['suppe', 'gazpacho', 'bouillon', 'ramen', 'minestrone', 'veloute', 'cremesuppe'] },
+    { id: 'risotto', keys: ['risotto'] },
+    { id: 'curry', keys: ['curry', 'tikka', 'masala', 'korma', 'dal', 'dahl', 'thai'] },
+    { id: 'salat', keys: ['salat', 'caprese', 'taboule', 'ceviche'] },
+    { id: 'gratin', keys: ['gratin', 'lasagne', 'auflauf', 'waehe', 'quiche', 'tarte', 'pizza', 'flammkuchen', 'ueberbacken'] },
+    { id: 'fondue_raclette', keys: ['fondue', 'raclette'] },
+    { id: 'eintopf', keys: ['eintopf', 'ragout', 'gulasch', 'chili', 'schmor', 'pot au feu', 'boef', 'stroganoff', 'voressen'] },
+    { id: 'bowl_wok', keys: ['bowl', 'wok', 'pad thai', 'stir fry', 'pfanne', 'geschnetzeltes'] }
+  ];
+
+  const vegStarRules = [
+    { id: 'kuerbis', keys: ['kuerbis', 'hokkaido', 'butternut'] },
+    { id: 'spinat', keys: ['spinat'] },
+    { id: 'spargel', keys: ['spargel'] },
+    { id: 'pilze', keys: ['pilz', 'champignon', 'steinpilz', 'morchel', 'pfifferling', 'eierschwaemmli', 'shiitake'] },
+    { id: 'broccoli', keys: ['broccoli', 'brokkoli', 'blumenkohl'] },
+    { id: 'zucchetti', keys: ['zucchetti', 'zucchini', 'aubergine'] },
+    { id: 'kohl', keys: ['wirz', 'kabis', 'rosenkohl', 'federkohl', 'gruenkohl', 'sauerkraut', 'pak choi'] },
+    { id: 'lauch', keys: ['lauch', 'fenchel'] }
+  ];
+
+  return {
+    protein: matchFirst(proteinRules, titleNorm) || matchFirst(proteinRules, hay),
+    carb: matchFirst(carbRules, titleNorm) || matchFirst(carbRules, hay),
+    style: matchFirst(styleRules, titleNorm) || matchFirst(styleRules, hay),
+    vegStar: matchFirst(vegStarRules, titleNorm) || matchFirst(vegStarRules, hay)
+  };
+}
+
+/**
+ * Bewertet kulinarische Abwechslung innerhalb der Woche sowie über frühere Wochen hinweg.
+ */
+export function evaluateVariety(recipe, currentSelected = [], recentRecipeIds = []) {
+  const profile = extractRecipeProfile(recipe);
+  let scoreDelta = 0;
+
+  let sameStyle = 0;
+  let sameProtein = 0;
+  let sameCarb = 0;
+  let sameVegStar = 0;
+
+  for (const prev of currentSelected) {
+    const p = extractRecipeProfile(prev);
+    if (profile.style && p.style && profile.style === p.style) sameStyle++;
+    if (profile.protein && p.protein && profile.protein === p.protein) sameProtein++;
+    if (profile.carb && p.carb && profile.carb === p.carb) sameCarb++;
+    if (profile.vegStar && p.vegStar && profile.vegStar === p.vegStar) sameVegStar++;
+  }
+
+  scoreDelta -= sameStyle * 34;
+  scoreDelta -= sameProtein * 26;
+  scoreDelta -= sameCarb * 24;
+  scoreDelta -= sameVegStar * 16;
+
+  // Bonus, wenn das Gericht eine wirklich frische Kombination in die Woche bringt
+  if (currentSelected.length > 0 && sameStyle === 0 && sameProtein === 0 && sameCarb === 0) {
+    scoreDelta += 14;
+  }
+
+  // Wochenübergreifender Cooldown für kürzlich vorgeschlagene/gekochte Rezepte
+  if (Array.isArray(recentRecipeIds) && recentRecipeIds.length > 0) {
+    const recentIdx = recentRecipeIds.indexOf(recipe.id);
+    if (recentIdx !== -1) {
+      scoreDelta -= Math.max(18, 44 - recentIdx * 1.5);
+    }
+  }
+
+  return {
+    profile,
+    scoreDelta,
+    sameStyle,
+    sameProtein,
+    sameCarb,
+    sameVegStar
+  };
+}
+
+function pickWeightedTopCandidate(candidates, { band = 12, maxPool = 6 } = {}) {
+  if (!candidates || candidates.length === 0) return null;
+  candidates.sort((a, b) => b.score - a.score);
+  const topScore = candidates[0].score;
+  const topPool = candidates
+    .filter((c) => topScore - c.score <= band)
+    .slice(0, maxPool);
+  if (topPool.length <= 1) return topPool[0] || candidates[0];
+
+  const weights = topPool.map((c) => Math.exp((c.score - topScore) / 6));
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  let r = Math.random() * totalWeight;
+  for (let i = 0; i < topPool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return topPool[i];
+  }
+  return topPool[0];
+}
+
 function scoreCandidate({
   recipe,
   currentSelected,
@@ -511,10 +659,12 @@ function scoreCandidate({
   portionsPerRecipe,
   sourceCounts,
   seasonId,
+  recentRecipeIds = [],
   randomSpread = 8
 }) {
   const costInfo = evaluateRecipeCost(recipe, portionsPerRecipe, storeId, pantryTags);
   const seasonInfo = evaluateSeasonality(recipe, seasonId);
+  const varietyInfo = evaluateVariety(recipe, currentSelected, recentRecipeIds);
   let score = 0;
 
   // 1. Kategorie-Zielerfüllung (höchste Priorität)
@@ -536,14 +686,17 @@ function scoreCandidate({
   // 2. Schweizer Saisonalität (starke Bevorzugung saisonaler & ganzjähriger Gerichte)
   score += seasonInfo.scoreDelta;
 
-  // 3. Vorrats-Abdeckung (stark erhöht im Vorrats-Modus)
+  // 3. Kulinarische Abwechslung (Gericht-Art, Protein, Beilage, Gemüse & Verlauf)
+  score += varietyInfo.scoreDelta;
+
+  // 4. Vorrats-Abdeckung (stark erhöht im Vorrats-Modus)
   const pantryWeight = pantryMode ? 110 : 28;
   score += costInfo.pantryRatio * pantryWeight;
   if (pantryMode && costInfo.matchedPantry.length > 0) {
     score += costInfo.matchedPantry.length * 10;
   }
 
-  // 4. Budget-Treue
+  // 5. Budget-Treue
   const targetPerSlot = remainingSlots > 0 ? remainingBudget / remainingSlots : 0;
   if (costInfo.buyCost <= Math.max(0, targetPerSlot)) {
     score += 18;
@@ -552,19 +705,19 @@ function scoreCandidate({
     score -= Math.min(75, over * 3.2);
   }
 
-  // 5. Im Vorrats-Modus günstige Zukäufe extra belohnen
+  // 6. Im Vorrats-Modus günstige Zukäufe extra belohnen
   if (pantryMode) {
     score -= costInfo.buyCost * 1.4;
   }
 
-  // 6. Quellenvielfalt leicht belohnen
+  // 7. Quellenvielfalt aktiv fördern (Fooby, Swissmilk, Mein Tiptopf, GaultMillau, MICHELIN)
   const sameSourceCount = sourceCounts[recipe.source] || 0;
-  score -= sameSourceCount * 4;
+  score -= sameSourceCount * 14;
 
-  // 7. Zufallsvariation für Abwechslung & «Neu würfeln»
+  // 8. Zufallsvariation für Abwechslung & «Neu würfeln»
   score += Math.random() * randomSpread;
 
-  return { score, costInfo, seasonInfo };
+  return { score, costInfo, seasonInfo, varietyInfo };
 }
 
 /**
@@ -577,8 +730,9 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
     ? SEASONS[options.seasonId]
     : getCurrentSeason();
   const excludeSet = new Set(Array.isArray(options.excludeRecipeIds) ? options.excludeRecipeIds : []);
+  const recentRecipeIds = Array.isArray(options.recentRecipeIds) ? options.recentRecipeIds : [];
   const isReroll = Boolean(options.reroll);
-  const randomSpread = isReroll ? 22 : 10;
+  const randomSpread = isReroll ? 24 : 14;
 
   const hasExplicitSchedule = Boolean(planInput.weekSchedule && typeof planInput.weekSchedule === 'object');
   const schedule = resolveWeekSchedule(planInput);
@@ -745,7 +899,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
     const hasNearbyNextCookDay =
       slot + 1 < maxSlots && sessions[slot + 1].cookDayIndex - session.cookDayIndex <= 3;
 
-    let best = null;
+    const scoredCandidates = [];
     for (const recipe of pool) {
       if (chosenIds.has(recipe.id)) continue;
       let { score, costInfo } = scoreCandidate({
@@ -760,6 +914,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
         portionsPerRecipe: slotPortions,
         sourceCounts,
         seasonId: season.id,
+        recentRecipeIds,
         randomSpread
       });
       // Bonus für Hauptgerichte mit passender Reste-Idee, wenn ein Folgekochtag innerhalb von 3 Tagen folgt
@@ -772,11 +927,13 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       ) {
         score += 18;
       }
-      if (!best || score > best.score) {
-        best = { recipe, score, costInfo };
-      }
+      scoredCandidates.push({ recipe, score, costInfo });
     }
 
+    const best = pickWeightedTopCandidate(scoredCandidates, {
+      band: isReroll ? 18 : 12,
+      maxPool: isReroll ? 8 : 6
+    });
     if (!best) break;
     const entry = {
       entryId: `entry-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
@@ -932,6 +1089,11 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
 
   const currentRecipe = allRecipes.find((r) => r.id === entry.recipeId);
   const swappingLeftover = Boolean(currentRecipe && currentRecipe.isLeftover);
+  const recentRecipeIds = Array.isArray(options.recentRecipeIds) ? options.recentRecipeIds : [];
+  const otherSourceCounts = {};
+  for (const r of others) {
+    otherSourceCounts[r.source] = (otherSourceCounts[r.source] || 0) + 1;
+  }
 
   const candidates = allRecipes
     .filter((r) => {
@@ -951,9 +1113,10 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
         pantryTags,
         pantryMode: plan.pantryMode,
         portionsPerRecipe: entry.portions,
-        sourceCounts: {},
+        sourceCounts: otherSourceCounts,
         seasonId,
-        randomSpread: options.reroll ? 18 : 6
+        recentRecipeIds,
+        randomSpread: options.reroll ? 24 : 8
       });
       return {
         recipe,

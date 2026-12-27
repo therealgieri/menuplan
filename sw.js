@@ -1,4 +1,4 @@
-const CACHE_NAME = 'menuplan-ch-v20';
+const CACHE_NAME = 'menuplan-ch-v21';
 const ASSETS = [
   './',
   './index.html',

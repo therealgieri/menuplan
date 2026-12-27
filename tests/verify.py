@@ -374,6 +374,37 @@ const rerolledSingle = pickRerollRecipeForEntry(CATALOG, plan, firstEntryId, DEF
 });
 assert(rerolledSingle && !plan.entries.some(e => e.recipeId === rerolledSingle.id), 'Einzel-Neu-Würfeln liefert neues unbenutztes Rezept');
 
+// Test: Kulinarische Abwechslung (Profil-Erkennung, Doppel-Abwertung & Wochen-Cooldown)
+const pastaProfile = extractRecipeProfile(CATALOG.find(r => r.id === 'tiptopf-carbonara'));
+assert(pastaProfile.carb === 'pasta', 'Carbonara wird als Pasta erkannt: ' + pastaProfile.carb);
+const lasagne = CATALOG.find(r => r.id === 'fooby-kuerbis-spinat-lasagne');
+const curry = CATALOG.find(r => r.id === 'fooby-gruenes-gemuese-curry');
+const dupVariety = evaluateVariety(lasagne, [lasagne], []);
+const freshVariety = evaluateVariety(curry, [lasagne], []);
+assert(dupVariety.scoreDelta < 0 && freshVariety.scoreDelta > dupVariety.scoreDelta, 'Doppelte Gericht-Art/Basis wird stark abgewertet');
+const cooldownVariety = evaluateVariety(curry, [], [curry.id]);
+assert(cooldownVariety.scoreDelta <= -30, 'Kürzlich gekochtes Rezept erhält starken Cooldown-Abzug');
+
+// 4-Kochtage-Woche liefert abwechslungsreiche Gerichte (keine doppelten IDs, gemischte Profile/Quellen)
+const fourDaySchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false },
+  di: { cook: false, eat: false, workLeftover: true,  prepForNextDays: false },
+  mi: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false },
+  do: { cook: false, eat: false, workLeftover: true,  prepForNextDays: false },
+  fr: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: true,  eat: true,  workLeftover: false, prepForNextDays: false }
+};
+const diversePlan = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  weekSchedule: fourDaySchedule,
+  includeLeftovers: false,
+  budgetChf: 120
+}, ['kochherd', 'backofen', 'stabmixer'], { seasonId: 'winter' });
+assert(diversePlan.entries.length === 4 && new Set(diversePlan.entries.map(e => e.recipeId)).size === 4, '4-Tage-Plan enthält 4 unterschiedliche Rezepte');
+const diverseSources = new Set(diversePlan.entries.map(e => CATALOG.find(r => r.id === e.recipeId)?.source));
+assert(diverseSources.size >= 2, '4-Tage-Plan mischt mindestens 2 verschiedene Rezeptquellen');
+
 // Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
 assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
 assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');

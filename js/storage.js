@@ -53,6 +53,7 @@ export function createInitialState() {
     customShoppingItems: [],
     customRecipes: [],
     recipeSteps: {},
+    recentRecipeIds: [],
     theme: null
   };
 }
@@ -120,7 +121,10 @@ export function loadState() {
         : [],
       recipeSteps: parsed.recipeSteps && typeof parsed.recipeSteps === 'object'
         ? parsed.recipeSteps
-        : {}
+        : {},
+      recentRecipeIds: Array.isArray(parsed.recentRecipeIds)
+        ? parsed.recentRecipeIds.slice(0, 28)
+        : []
     };
   } catch {
     return base;

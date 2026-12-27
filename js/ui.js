@@ -1898,7 +1898,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         modalState.entryId,
         state.planInput,
         state.setup.appliances,
-        10
+        10,
+        { recentRecipeIds: state.recentRecipeIds || [] }
       );
       content = `
         <div class="modal-header">
@@ -2083,6 +2084,18 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
       </div>
     `;
+  }
+
+  function recordRecentRecipes(existing = [], newIds = []) {
+    const merged = [];
+    const seen = new Set();
+    for (const id of [...newIds, ...(Array.isArray(existing) ? existing : [])]) {
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      merged.push(id);
+      if (merged.length >= 28) break;
+    }
+    return merged;
   }
 
   function render() {
@@ -2450,9 +2463,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       const plan = generateMenuPlan(getAllRecipes(), state.planInput, state.setup.appliances, {
         excludeRecipeIds,
+        recentRecipeIds: state.recentRecipeIds || [],
         reroll: isReroll
       });
-      setState({ currentPlan: plan, checkedItems: {} });
+      const updatedRecent = recordRecentRecipes(
+        state.recentRecipeIds,
+        plan.entries.map((e) => e.recipeId)
+      );
+      setState({ currentPlan: plan, checkedItems: {}, recentRecipeIds: updatedRecent });
       openNoteEntryId = null;
       showToast(isReroll ? 'Menüplan komplett neu gewürfelt!' : 'Menüplan erstellt!');
       setTab('plan');
@@ -2476,7 +2494,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         entryId,
         state.planInput,
         state.setup.appliances,
-        { excludeRecipeIds: Array.from(history) }
+        {
+          excludeRecipeIds: Array.from(history),
+          recentRecipeIds: state.recentRecipeIds || []
+        }
       );
       if (!picked) {
         showToast('Keine weitere Alternative gefunden');
@@ -2498,7 +2519,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
         return item;
       });
-      setState({ currentPlan: { ...plan, entries, notices: [] }, checkedItems: {} });
+      setState({
+        currentPlan: { ...plan, entries, notices: [] },
+        checkedItems: {},
+        recentRecipeIds: recordRecentRecipes(state.recentRecipeIds, [picked.id])
+      });
       showToast(`Neu gewürfelt: ${picked.title}`);
       render();
       return;
@@ -2526,7 +2551,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
         return item;
       });
-      setState({ currentPlan: { ...state.currentPlan, entries, notices: [] }, checkedItems: {} });
+      setState({
+        currentPlan: { ...state.currentPlan, entries, notices: [] },
+        checkedItems: {},
+        recentRecipeIds: recordRecentRecipes(state.recentRecipeIds, [recipe])
+      });
       closeModal();
       showToast('Gericht getauscht & Einkaufsliste aktualisiert');
       render();
