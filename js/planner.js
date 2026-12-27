@@ -320,11 +320,9 @@ export function computeCookingSessions(weekSchedule, options = {}) {
     }
 
     if (cfg.workLeftover) {
-      let supplier = findSupplyingSession(idx, { allowSameDay: false, maxWrapDist: 3 });
-      // Fallback: falls kein früherer Kochtag existiert, aber am selben Tag gekocht wird
-      if (!supplier) {
-        supplier = sessions.find((s) => s.cookDayIndex === idx && !s.explicitPrepAhead) || null;
-      }
+      // Gekocht wird grundsätzlich am Abend — Reste zur Arbeit stammen immer
+      // von einem strikt früheren Kochabend (niemals vom selben Tag).
+      const supplier = findSupplyingSession(idx, { allowSameDay: false, maxWrapDist: 3 });
       if (supplier) {
         supplier.workDays.push(id);
       } else {
@@ -600,6 +598,15 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
 
   const notices = [];
   let sessions = sessionSummary.sessions;
+
+  if (sessionSummary.unassignedWorkDays.length > 0) {
+    const dayLabels = sessionSummary.unassignedWorkDays
+      .map((id) => (WEEKDAYS.find((w) => w.id === id) || { short: id }).short)
+      .join(', ');
+    notices.push(
+      `Reste zur Arbeit an ${dayLabels} konnten nicht zugeordnet werden: Gekocht wird abends, daher braucht es einen früheren Kochabend (z. B. am Vortag).`
+    );
+  }
 
   if (sessions.length === 0) {
     sessions = [

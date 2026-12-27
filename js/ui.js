@@ -726,8 +726,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       {
         field: 'cook',
         icon: icon('cook', 15),
-        label: 'Kochen',
-        hint: 'An welchen Tagen kochst du?',
+        label: 'Kochen (Abend)',
+        hint: 'An welchen Abenden kochst du?',
         count: cookCount,
         chipClass: 'day-chip-cook'
       },
@@ -735,7 +735,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         field: 'eat',
         icon: icon('eat', 15),
         label: 'Essen (zu Hause)',
-        hint: 'An welchen Tagen isst du davon?',
+        hint: 'An welchen Abenden isst du davon?',
         count: eatCount,
         chipClass: 'day-chip-eat'
       },
@@ -743,7 +743,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         field: 'workLeftover',
         icon: icon('work', 15),
         label: 'Reste zur Arbeit',
-        hint: 'An welchen Tagen nimmst du Reste mit?',
+        hint: 'Mittags mitnehmen (erst ab dem Folgetag nach einem Kochabend)',
         count: workCount,
         chipClass: 'day-chip-work'
       }
@@ -878,7 +878,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 }
                 ${
                   summary.unassignedWorkDays.length > 0
-                    ? `<li>Für <strong>Reste zur Arbeit</strong> an ${summary.unassignedWorkDays.map(getWeekdayShort).join(', ')} ist noch kein vorheriger Kochtag markiert.</li>`
+                    ? `<li>Für <strong>Reste zur Arbeit</strong> an ${summary.unassignedWorkDays.map(getWeekdayShort).join(', ')} gibt es keinen früheren Kochabend (gekocht wird abends — Reste können frühestens am Folgetag mitgenommen werden, z. B. am Vortag oder Sonntag kochen).</li>`
                     : ''
                 }
               </ul>

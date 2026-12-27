@@ -197,6 +197,21 @@ const unassignedSchedule = {
 const unassignedRes = computeCookingSessions(unassignedSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
 assert(unassignedRes.unassignedEatDays.join(',') === 'mo', 'Montag ohne vorherigen Kochtag wird als unzugeordnet gemeldet');
 
+// Test: Gekocht wird grundsätzlich abends — Reste vom Montag können NICHT am selben Montag zur Arbeit mitgenommen werden
+const sameDayWorkSchedule = {
+  mo: { cook: true,  eat: true,  workLeftover: true,  prepForNextDays: false },
+  di: { cook: false, eat: false, workLeftover: true,  prepForNextDays: false },
+  mi: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  do: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  fr: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  sa: { cook: false, eat: false, workLeftover: false, prepForNextDays: false },
+  so: { cook: false, eat: false, workLeftover: false, prepForNextDays: false }
+};
+const sameDayWorkRes = computeCookingSessions(sameDayWorkSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
+assert(sameDayWorkRes.sessions[0].workDays.join(',') === 'di', 'Montag-Abend-Kochen versorgt nur Di (nicht Mo!) für die Arbeit');
+assert(sameDayWorkRes.unassignedWorkDays.join(',') === 'mo', 'Montag-Arbeit ohne früheren Kochabend wird als unzugeordnet gemeldet');
+assert(sameDayWorkRes.sessions[0].totalPortions === 3, 'Montag kocht 2 Essen + 1 Arbeit (Di) = 3 Portionen');
+
 // Test: Legacy-Eingaben ohne weekSchedule (Abwärtskompatibilität)
 const legacySingle = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 1, workLunch: true }, ['kochherd', 'backofen', 'stabmixer']);
 assert(legacySingle.entries.every(e => e.workLunchPortions === 0), 'Legacy: Bei 1 Portion bleibt keine Extra-Portion für die Arbeit');
