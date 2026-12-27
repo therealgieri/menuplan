@@ -327,6 +327,12 @@ assert(isIngredientInPantry({ name: 'Butternut-Kürbis' }, ['Butter']) === false
 assert(isIngredientInPantry({ name: 'Frühlingszwiebeln' }, ['Zwiebeln']) === false, 'Zwiebeln matcht NICHT Frühlingszwiebeln');
 assert(isIngredientInPantry({ name: 'rote Zwiebel' }, ['Zwiebeln']) === true, 'Zwiebeln matcht rote Zwiebel');
 assert(isIngredientInPantry({ name: 'Salzwasser' }, []) === false, 'Salzwasser nicht vorrätig');
+assert(isIngredientInPantry({ name: 'Meersalz' }, ['Salz']) === true, 'Gewürz Salz matcht Meersalz');
+assert(isIngredientInPantry({ name: 'schwarze Pfefferkörner' }, ['Pfeffer']) === true, 'Gewürz Pfeffer matcht Pfefferkörner');
+assert(isIngredientInPantry({ name: 'Paprikapulver' }, ['Paprika']) === true, 'Gewürz Paprika matcht Paprikapulver');
+assert(isIngredientInPantry({ name: 'Muskatnuss' }, ['Muskat']) === true, 'Gewürz Muskat matcht Muskatnuss');
+assert(isIngredientInPantry({ name: 'Lorbeerblatt' }, ['Lorbeerblätter']) === true, 'Lorbeerblätter matcht Lorbeerblatt');
+assert(PANTRY_SUGGESTION_GROUPS.length === 3 && PANTRY_SUGGESTIONS.length >= 50, 'Schnell hinzufügen enthält >= 50 Vorräte inkl. Gewürze');
 const shortcutUrl = buildAppleShortcutUrl(text, 'Einkaufsliste Erinnerungen');
 assert(shortcutUrl.startsWith('shortcuts://run-shortcut?name='), 'Kurzbefehl-URL korrekt');
 

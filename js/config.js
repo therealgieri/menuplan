@@ -118,29 +118,85 @@ export const AISLES = [
   'Sonstiges'
 ];
 
-export const PANTRY_SUGGESTIONS = [
-  'Zwiebeln',
-  'Knoblauch',
-  'Eier',
-  'Pasta',
-  'Reis',
-  'Kartoffeln',
-  'Rahm',
-  'Butter',
-  'Parmesan',
-  'Olivenöl',
-  'Pelati',
-  'Tomaten',
-  'Bouillon',
-  'Linsen',
-  'Tofu',
-  'Poulet',
-  'Mehl',
-  'Milch',
-  'Spinat',
-  'Rüebli',
-  'Kichererbsen'
+export const PANTRY_SUGGESTION_GROUPS = [
+  {
+    label: 'Grundzutaten & Vorrat',
+    items: [
+      'Pasta',
+      'Reis',
+      'Kartoffeln',
+      'Mehl',
+      'Pelati',
+      'Tomatenpüree',
+      'Kokosmilch',
+      'Linsen',
+      'Kichererbsen',
+      'Polenta',
+      'Couscous',
+      'Quinoa',
+      'Paniermehl',
+      'Zucker',
+      'Honig',
+      'Senf',
+      'Sojasauce',
+      'Weisswein'
+    ]
+  },
+  {
+    label: 'Frisches & Kühlschrank',
+    items: [
+      'Zwiebeln',
+      'Knoblauch',
+      'Rüebli',
+      'Tomaten',
+      'Lauch',
+      'Zucchetti',
+      'Peperoni',
+      'Spinat',
+      'Broccoli',
+      'Champignons',
+      'Zitrone',
+      'Eier',
+      'Milch',
+      'Butter',
+      'Rahm',
+      'Parmesan',
+      'Gruyère',
+      'Mozzarella',
+      'Joghurt',
+      'Tofu',
+      'Poulet'
+    ]
+  },
+  {
+    label: 'Gewürze, Kräuter & Öle',
+    items: [
+      'Salz',
+      'Pfeffer',
+      'Olivenöl',
+      'Rapsöl',
+      'Aceto balsamico',
+      'Apfelessig',
+      'Bouillon',
+      'Paprika',
+      'Curry',
+      'Muskat',
+      'Kreuzkümmel',
+      'Oregano',
+      'Thymian',
+      'Rosmarin',
+      'Basilikum',
+      'Petersilie',
+      'Schnittlauch',
+      'Chili',
+      'Kurkuma',
+      'Zimt',
+      'Lorbeerblätter'
+    ]
+  }
 ];
+
+export const PANTRY_SUGGESTIONS = PANTRY_SUGGESTION_GROUPS.flatMap((g) => g.items);
 
 export const DEFAULT_SHORTCUT_NAME = 'Einkaufsliste Erinnerungen';
 

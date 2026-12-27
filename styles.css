@@ -833,6 +833,19 @@ a:hover {
   opacity: 1;
 }
 
+.pantry-quick-group + .pantry-quick-group {
+  margin-top: 14px;
+}
+
+.pantry-quick-group-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+
 /* ===== iOS Toggle Switch Row ===== */
 .toggle-row {
   display: flex;

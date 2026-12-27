@@ -7,6 +7,7 @@ import {
   SOURCES,
   AISLES,
   PANTRY_SUGGESTIONS,
+  PANTRY_SUGGESTION_GROUPS,
   DEFAULT_SHORTCUT_NAME,
   BASIC_SIDES
 } from './config.js';
@@ -70,6 +71,24 @@ function getStore(id) {
 
 function renderPriceSourceLink() {
   return `<a href="${escapeHtml(PRICE_SOURCE.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">${escapeHtml(PRICE_SOURCE.label)} ↗</a>`;
+}
+
+function renderPantryQuickAddGroups(pantry = []) {
+  return PANTRY_SUGGESTION_GROUPS.map(
+    (group) => `
+      <div class="pantry-quick-group">
+        <div class="pantry-quick-group-label">${escapeHtml(group.label)}</div>
+        <div class="chip-row">
+          ${group.items
+            .map((item) => {
+              const exists = pantry.some((p) => p.toLowerCase() === item.toLowerCase());
+              return `<button type="button" class="chip chip-sm ${exists ? 'selected' : ''}" data-action="${exists ? 'remove-pantry' : 'quick-pantry'}" data-tag="${escapeHtml(item)}">${exists ? '✓ ' : '+ '}${escapeHtml(item)}</button>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    `
+  ).join('');
 }
 
 function getWeekdayLabel(id) {
@@ -1066,15 +1085,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
 
         <div class="divider"></div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:7px;font-weight:600;">Schnell hinzufügen:</div>
-        <div class="chip-row">
-          ${PANTRY_SUGGESTIONS.filter((s) => !planInput.pantry.some((p) => p.toLowerCase() === s.toLowerCase()))
-            .slice(0, 12)
-            .map(
-              (s) => `<button type="button" class="chip chip-sm" data-action="quick-pantry" data-tag="${escapeHtml(s)}">+ ${escapeHtml(s)}</button>`
-            )
-            .join('')}
-        </div>
+        <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;font-weight:600;">Schnell hinzufügen:</div>
+        ${renderPantryQuickAddGroups(planInput.pantry)}
 
         <label class="toggle-row">
           <div>
@@ -1680,13 +1692,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
 
         <div class="divider"></div>
-        <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:8px;">Schnell hinzufügen:</div>
-        <div class="chip-row">
-          ${PANTRY_SUGGESTIONS.map((item) => {
-            const exists = pantry.some((p) => p.toLowerCase() === item.toLowerCase());
-            return `<button type="button" class="chip chip-sm ${exists ? 'selected' : ''}" data-action="${exists ? 'remove-pantry' : 'quick-pantry'}" data-tag="${escapeHtml(item)}">${exists ? '✓ ' : '+ '}${escapeHtml(item)}</button>`;
-          }).join('')}
-        </div>
+        <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;font-weight:600;">Schnell hinzufügen:</div>
+        ${renderPantryQuickAddGroups(pantry)}
 
         <div class="divider"></div>
 

@@ -243,7 +243,22 @@ const PANTRY_EQUIVALENTS = {
   kichererbsen: ['kichererbse', 'kichererbsen'],
   poulet: ['poulet', 'pouletbrust', 'pouletbruestchen', 'pouletbrustfilet', 'pouletfilet', 'pouletgeschnetzeltes', 'pouletschenkel'],
   parmesan: ['parmesan', 'parmigiano'],
-  tofu: ['tofu', 'raeuchertofu']
+  tofu: ['tofu', 'raeuchertofu'],
+  salz: ['salz', 'meersalz', 'kochsalz', 'kraeutersalz', 'fleur'],
+  pfeffer: ['pfeffer', 'pfefferkoerner'],
+  paprika: ['paprika', 'paprikapulver', 'edelsuesspaprika'],
+  curry: ['curry', 'currypulver'],
+  muskat: ['muskat', 'muskatnuss'],
+  kreuzkuemmel: ['kreuzkuemmel', 'cumin'],
+  chili: ['chili', 'chiliflocken', 'chilischote', 'chilischoten', 'peperoncini', 'chilipulver'],
+  lorbeerblaetter: ['lorbeerblatt', 'lorbeerblaetter', 'lorbeer'],
+  lorbeerblatt: ['lorbeerblatt', 'lorbeerblaetter', 'lorbeer'],
+  zucker: ['zucker', 'rohrzucker', 'kristallzucker', 'feinzucker'],
+  honig: ['honig', 'bluetenhonig'],
+  tomatenpueree: ['tomatenpueree', 'tomatenmark'],
+  gruyere: ['gruyere', 'greyerzer'],
+  balsamico: ['balsamico', 'aceto'],
+  essig: ['essig', 'apfelessig', 'weissweinessig', 'rotweinessig', 'kraeuteressig']
 };
 
 const ING_MODIFIER_WORDS = new Set([
