@@ -9,7 +9,8 @@ import {
   PANTRY_SUGGESTIONS,
   PANTRY_SUGGESTION_GROUPS,
   DEFAULT_SHORTCUT_NAME,
-  BASIC_SIDES
+  BASIC_SIDES,
+  VEG_SIDES
 } from './config.js';
 import {
   formatChf,
@@ -33,6 +34,7 @@ import {
   parseIngredientLines,
   detectSourceFromUrl,
   getBasicSideById,
+  getVegSideById,
   pickBestSideDishForRecipe,
   findRecipesByPantry
 } from './planner.js';
@@ -1386,7 +1388,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         entry.portions,
         plan.store,
         state.planInput.pantry,
-        entry.sideId || null
+        entry.sideId || null,
+        entry.vegSideId || null
       );
       evaluatedMap.set(entry.entryId, info);
       totalBuy += info.buyCost;
@@ -1464,6 +1467,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               .map(({ entry, recipe }) => {
                 const info = evaluatedMap.get(entry.entryId);
                 const side = getBasicSideById(entry.sideId);
+                const vegSide = getVegSideById(entry.vegSideId);
                 const seasonInfo = evaluateSeasonality(recipe, plan.seasonId || season.id);
                 const src = getSource(recipe.source);
                 const hasDirect = recipe.linkType === 'direct' && recipe.url;
@@ -1537,7 +1541,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                               : ''
                           }
                         </div>
-                        <h3 class="meal-title">${escapeHtml(recipe.title)}${side ? ` <span class="meal-title-side">+ ${escapeHtml(side.short)}</span>` : ''}</h3>
+                        <h3 class="meal-title">${escapeHtml(recipe.title)}${side ? ` <span class="meal-title-side">+ ${escapeHtml(side.short)}</span>` : ''}${vegSide ? ` <span class="meal-title-side">+ ${escapeHtml(vegSide.short)}</span>` : ''}</h3>
                         <div class="meta-row">
                           <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
@@ -1553,20 +1557,37 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       </div>
                     </div>
 
-                    <div class="side-dish-bar">
-                      <span class="side-dish-label">
-                        ${
-                          side
-                            ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong>${side.url ? ` <a href="${escapeHtml(side.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">Mein Tiptopf ↗</a>` : ''} <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
-                            : `${icon('plus', 13)} <span>Beilage (optional)</span>`
-                        }
-                      </span>
-                      <select class="select select-compact side-dish-select" data-action="change-entry-side" data-entry="${entry.entryId}" aria-label="Beilage für ${escapeHtml(recipe.title)} wählen">
-                        <option value="" ${!entry.sideId ? 'selected' : ''}>Keine Beilage</option>
-                        ${BASIC_SIDES.map(
-                          (s) => `<option value="${s.id}" ${entry.sideId === s.id ? 'selected' : ''}>+ ${escapeHtml(s.label)}</option>`
-                        ).join('')}
-                      </select>
+                    <div class="side-dish-bar side-dish-rows">
+                      <div class="side-dish-row">
+                        <span class="side-dish-label">
+                          ${
+                            side
+                              ? `${icon('plus', 13)} <strong>Beilage: ${escapeHtml(side.label)}</strong>${side.url ? ` <a href="${escapeHtml(side.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">Mein Tiptopf ↗</a>` : ''} <small>(ca. ${side.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
+                              : `${icon('plus', 13)} <span>Beilage (optional)</span>`
+                          }
+                        </span>
+                        <select class="select select-compact side-dish-select" data-action="change-entry-side" data-entry="${entry.entryId}" aria-label="Beilage für ${escapeHtml(recipe.title)} wählen">
+                          <option value="" ${!entry.sideId ? 'selected' : ''}>Keine Beilage</option>
+                          ${BASIC_SIDES.map(
+                            (s) => `<option value="${s.id}" ${entry.sideId === s.id ? 'selected' : ''}>+ ${escapeHtml(s.label)}</option>`
+                          ).join('')}
+                        </select>
+                      </div>
+                      <div class="side-dish-row">
+                        <span class="side-dish-label">
+                          ${
+                            vegSide
+                              ? `${icon('leaf', 13)} <strong>Gemüse: ${escapeHtml(vegSide.label)}</strong>${vegSide.url ? ` <a href="${escapeHtml(vegSide.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;">Mein Tiptopf ↗</a>` : ''} <small>(ca. ${vegSide.prepMinutes} Min. · inkl. Einkaufsliste)</small>`
+                              : `${icon('leaf', 13)} <span>Gemüse (optional)</span>`
+                          }
+                        </span>
+                        <select class="select select-compact side-dish-select" data-action="change-entry-veg-side" data-entry="${entry.entryId}" aria-label="Gemüse-Beilage für ${escapeHtml(recipe.title)} wählen">
+                          <option value="" ${!entry.vegSideId ? 'selected' : ''}>Keine Gemüse-Beilage</option>
+                          ${VEG_SIDES.map(
+                            (v) => `<option value="${v.id}" ${entry.vegSideId === v.id ? 'selected' : ''}>+ ${escapeHtml(v.label)}</option>`
+                          ).join('')}
+                        </select>
+                      </div>
                     </div>
 
                     ${
@@ -2627,6 +2648,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         workLunchPortions: 0,
         note: '',
         sideId: autoSideId,
+        vegSideId: null,
         leftoverOfEntryId: null
       }
     ];
@@ -3823,6 +3845,19 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const chosenSide = getBasicSideById(nextSideId);
       setState({ currentPlan: { ...state.currentPlan, entries }, checkedItems: {} });
       showToast(chosenSide ? `Beilage ergänzt: ${chosenSide.label}` : 'Beilage entfernt');
+      render();
+      return;
+    }
+
+    if (action === 'change-entry-veg-side') {
+      const entryId = el.dataset.entry;
+      const nextVegSideId = el.value || null;
+      const entries = state.currentPlan.entries.map((item) =>
+        item.entryId === entryId ? { ...item, vegSideId: nextVegSideId } : item
+      );
+      const chosenVeg = getVegSideById(nextVegSideId);
+      setState({ currentPlan: { ...state.currentPlan, entries }, checkedItems: {} });
+      showToast(chosenVeg ? `Gemüse ergänzt: ${chosenVeg.label}` : 'Gemüse-Beilage entfernt');
       render();
       return;
     }

@@ -1,4 +1,4 @@
-import { STORES, CATEGORIES, AISLES, WEEKDAYS, INGREDIENT_PRICE_HINTS, BASIC_SIDES } from './config.js';
+import { STORES, CATEGORIES, AISLES, WEEKDAYS, INGREDIENT_PRICE_HINTS, BASIC_SIDES, VEG_SIDES } from './config.js';
 
 /**
  * Normalisiert Text für den Vorrats- & Zutatenvergleich (CH-Deutsch, ohne Umlaut-Probleme).
@@ -737,6 +737,14 @@ export function getBasicSideById(sideId) {
 }
 
 /**
+ * Liefert eine Gemüse-Beilage anhand ihrer ID (oder null).
+ */
+export function getVegSideById(vegSideId) {
+  if (!vegSideId) return null;
+  return VEG_SIDES.find((s) => s.id === vegSideId) || null;
+}
+
+/**
  * Prüft, ob ein Rezept eine Suppe ist (z. B. Cremesuppe, Gerstensuppe, Minestrone,
  * Gazpacho, Ramen, Pho, Tom Kha, Bouillabaisse etc.).
  * Suppen werden nicht für Kochsessions eingeplant, die «Reste zur Arbeit» versorgen.
@@ -873,9 +881,9 @@ export function pickBestSideDishForRecipe(recipe, existingSideIds = [], options 
 }
 
 /**
- * Berechnet Kosten (Zukäufe, Vorratsersparnis, Gesamt) für ein Rezept inkl. optionaler Basic-Beilage.
+ * Berechnet Kosten (Zukäufe, Vorratsersparnis, Gesamt) für ein Rezept inkl. optionaler Beilage & Gemüse-Beilage.
  */
-export function evaluateRecipeCost(recipe, portions, storeId, pantryTags, sideId = null) {
+export function evaluateRecipeCost(recipe, portions, storeId, pantryTags, sideId = null, vegSideId = null) {
   const factor = getStoreFactor(storeId);
   const scale = (portions || recipe.basePortions || 2) / (recipe.basePortions || 2);
 
@@ -907,6 +915,12 @@ export function evaluateRecipeCost(recipe, portions, storeId, pantryTags, sideId
   if (side) {
     const sideScale = (portions || side.basePortions || 2) / (side.basePortions || 2);
     processList(side.ingredients, sideScale);
+  }
+
+  const vegSide = getVegSideById(vegSideId);
+  if (vegSide) {
+    const vegScale = (portions || vegSide.basePortions || 2) / (vegSide.basePortions || 2);
+    processList(vegSide.ingredients, vegScale);
   }
 
   const totalIngCount = matchedPantry.length + missingIngredients.length;
@@ -1358,6 +1372,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
         workLunchPortions: session.workPortions,
         note: '',
         sideId: null,
+        vegSideId: null,
         leftoverOfEntryId: assignedLeftover.parentEntryId
       };
       chosenEntries.push(loEntry);
@@ -1439,6 +1454,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       workLunchPortions: session.workPortions,
       note: '',
       sideId: autoSideId,
+      vegSideId: null,
       leftoverOfEntryId: null
     };
     chosenEntries.push(entry);
@@ -1849,6 +1865,14 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
       const sideScale = (entry.portions || side.basePortions || 2) / (side.basePortions || 2);
       for (const ing of side.ingredients || []) {
         appendIngredient(ing, sideScale, `${recipe.title} (Beilage: ${side.short})`);
+      }
+    }
+
+    const vegSide = getVegSideById(entry.vegSideId);
+    if (vegSide) {
+      const vegScale = (entry.portions || vegSide.basePortions || 2) / (vegSide.basePortions || 2);
+      for (const ing of vegSide.ingredients || []) {
+        appendIngredient(ing, vegScale, `${recipe.title} (Gemüse: ${vegSide.short})`);
       }
     }
   }

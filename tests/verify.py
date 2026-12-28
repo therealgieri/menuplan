@@ -541,16 +541,23 @@ assert(pickBestSideDishForRecipe(lasagne, []) === null, 'Komplette Lasagne brauc
 assert(pickBestSideDishForRecipe(lowCarbPoulet, [], { keepLowCarb: true }) === null, 'Bei aktivem Low-Carb-Wunsch erhält ein Low-Carb-Gericht keine Stärkebeilage');
 assert(pickBestSideDishForRecipe(lowCarbPoulet, [], { keepLowCarb: false }) !== null, 'Ohne Low-Carb-Wunsch wird auch Poulet mit Gemüse zur ganzen Mahlzeit ergänzt');
 
-// Einkaufsliste & PDF übernehmen die Basic-Beilage inkl. Kosten
+// Einkaufsliste & PDF übernehmen die Basic-Beilage + optionale Gemüse-Beilage inkl. Kosten
 const sidePlan = {
   store: 'migros',
-  entries: [{ entryId: 's1', recipeId: 'gm-lachsragout', day: 'mo', eatDays: ['mo'], workDays: ['di'], portions: 4, sideId: 'side-reis' }]
+  entries: [{ entryId: 's1', recipeId: 'gm-lachsragout', day: 'mo', eatDays: ['mo'], workDays: ['di'], portions: 4, sideId: 'side-reis', vegSideId: 'veg-ofengemuese' }]
 };
 const sideShopping = buildShoppingList(CATALOG, sidePlan, [], []);
 assert(sideShopping.some(i => i.name === 'Basmatireis' && i.amount === 300), 'Beilage (300 g Basmatireis für 4 Port.) landet korrekt auf der Einkaufsliste');
+assert(sideShopping.some(i => i.name === 'Peperoni' && i.amount === 300), 'Gemüse-Beilage (Ofengemüse, skaliert auf 4 Port.) landet korrekt auf der Einkaufsliste');
 assert(BASIC_SIDES.every(s => s.source === 'meintiptopf' && typeof s.url === 'string' && s.url.startsWith('https://meintiptopf.ch/rezepte/')), 'Alle Beilagen verweisen auf verifizierte Mein-Tiptopf-Rezepte');
+assert(VEG_SIDES.length >= 9 && VEG_SIDES.every(v => v.source === 'meintiptopf' && typeof v.url === 'string' && v.url.startsWith('https://meintiptopf.ch/rezepte/')), 'Alle Gemüse-Beilagen verweisen auf verifizierte Mein-Tiptopf-Rezepte');
+assert(plan.entries.every(e => e.vegSideId === null), 'Gemüse-Beilage ist bei neu erstelltem Plan standardmässig leer (optional)');
+const costWithVeg = evaluateRecipeCost(lachsRagout, 4, 'migros', [], 'side-reis', 'veg-ofengemuese');
+const costWithoutVeg = evaluateRecipeCost(lachsRagout, 4, 'migros', [], 'side-reis', null);
+assert(costWithVeg.buyCost > costWithoutVeg.buyCost, 'Gemüse-Beilage wird korrekt in die Kosten eingerechnet');
 const sidePdf = buildMenuPlanPdfHtml({ plan: sidePlan, allRecipes: CATALOG, pantryTags: [], storeLabel: 'Migros', seasonLabel: 'Winter' });
 assert(sidePdf.includes('Basmatireis') && sidePdf.includes('Beilage'), 'PDF-Export zeigt die Basic-Beilage im Wochenplan und in den Zutaten');
+assert(sidePdf.includes('Ofengemüse') && sidePdf.includes('Gemüse'), 'PDF-Export zeigt die Gemüse-Beilage im Wochenplan und in den Zutaten');
 
 // Test: Einzelrezept-Suche nach vorhandenen Lebensmitteln im Vorrat (findRecipesByPantry)
 const emptyPantryRes = findRecipesByPantry(CATALOG, []);

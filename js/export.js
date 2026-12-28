@@ -4,7 +4,8 @@ import {
   evaluateRecipeCost,
   isIngredientInPantry,
   getNextDayId,
-  getBasicSideById
+  getBasicSideById,
+  getVegSideById
 } from './planner.js';
 import { DEFAULT_SHORTCUT_NAME, WEEKDAYS, SOURCES, PRICE_SOURCE, AISLES } from './config.js';
 
@@ -132,7 +133,14 @@ export function buildMenuPlanPdfHtml({
 
   const costByEntryId = new Map();
   for (const { entry, recipe } of sortedEntries) {
-    const cost = evaluateRecipeCost(recipe, entry.portions, storeId, pantryTags, entry.sideId || null);
+    const cost = evaluateRecipeCost(
+      recipe,
+      entry.portions,
+      storeId,
+      pantryTags,
+      entry.sideId || null,
+      entry.vegSideId || null
+    );
     costByEntryId.set(entry.entryId, cost);
     totalBuy += cost.buyCost;
     totalSaved += cost.savedCost;
@@ -202,7 +210,9 @@ export function buildMenuPlanPdfHtml({
 
     const formatMealTitle = (entry, recipe) => {
       const side = getBasicSideById(entry.sideId);
-      return side ? `${recipe.title} + ${side.short}` : recipe.title;
+      const vegSide = getVegSideById(entry.vegSideId);
+      const extras = [side ? side.short : '', vegSide ? vegSide.short : ''].filter(Boolean);
+      return extras.length > 0 ? `${recipe.title} + ${extras.join(' + ')}` : recipe.title;
     };
 
     const cookHtml =
@@ -271,6 +281,7 @@ export function buildMenuPlanPdfHtml({
     .map(({ entry, recipe }) => {
       const cost = costByEntryId.get(entry.entryId) || { buyCost: 0 };
       const side = getBasicSideById(entry.sideId);
+      const vegSide = getVegSideById(entry.vegSideId);
       const scale = (Number(entry.portions) || recipe.basePortions || 2) / (recipe.basePortions || 2);
       const eatDays = Array.isArray(entry.eatDays)
         ? entry.eatDays
@@ -314,17 +325,22 @@ export function buildMenuPlanPdfHtml({
       const sideScale = side
         ? (Number(entry.portions) || side.basePortions || 2) / (side.basePortions || 2)
         : 1;
+      const vegScale = vegSide
+        ? (Number(entry.portions) || vegSide.basePortions || 2) / (vegSide.basePortions || 2)
+        : 1;
       const ingItemsHtml = [
         ...(recipe.ingredients || []).map((ing) => renderIngLi(ing, scale)),
-        ...(side ? (side.ingredients || []).map((ing) => renderIngLi(ing, sideScale, 'Beilage')) : [])
+        ...(side ? (side.ingredients || []).map((ing) => renderIngLi(ing, sideScale, 'Beilage')) : []),
+        ...(vegSide ? (vegSide.ingredients || []).map((ing) => renderIngLi(ing, vegScale, 'Gemüse')) : [])
       ].join('');
+      const sideTitleParts = [side ? side.label : '', vegSide ? vegSide.label : ''].filter(Boolean);
 
       return `
         <article class="pdf-recipe-card">
           <div class="pdf-recipe-head">
             <div>
               <div class="pdf-recipe-kicker">${escapePdfHtml(scheduleMeta)}</div>
-              <h3>${escapePdfHtml(recipe.title)}${side ? ` + ${escapePdfHtml(side.label)}` : ''}</h3>
+              <h3>${escapePdfHtml(recipe.title)}${sideTitleParts.length > 0 ? ` + ${escapePdfHtml(sideTitleParts.join(' + '))}` : ''}</h3>
             </div>
             <div class="pdf-recipe-right">
               <strong>${entry.portions} Portionen</strong>
@@ -335,7 +351,7 @@ export function buildMenuPlanPdfHtml({
           <ul class="pdf-ing-grid">
             ${ingItemsHtml || '<li class="pdf-empty">Keine Zutaten hinterlegt</li>'}
           </ul>
-          ${recipe.url ? `<div class="pdf-recipe-url">Rezept-Link: ${escapePdfHtml(recipe.url)}${side && side.url ? ` · Beilage (Mein Tiptopf): ${escapePdfHtml(side.url)}` : ''}</div>` : ''}
+          ${recipe.url ? `<div class="pdf-recipe-url">Rezept-Link: ${escapePdfHtml(recipe.url)}${side && side.url ? ` · Beilage (Mein Tiptopf): ${escapePdfHtml(side.url)}` : ''}${vegSide && vegSide.url ? ` · Gemüse (Mein Tiptopf): ${escapePdfHtml(vegSide.url)}` : ''}</div>` : ''}
         </article>
       `;
     })

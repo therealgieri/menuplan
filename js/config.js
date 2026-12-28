@@ -382,6 +382,166 @@ export const BASIC_SIDES = [
   }
 ];
 
+/**
+ * Optionale Gemüse-Beilagen (mit Mein-Tiptopf-Links & Migros-CH-Richtpreisen für 2 Portionen),
+ * manuell pro Gericht wählbar (standardmässig leer).
+ */
+export const VEG_SIDES = [
+  {
+    id: 'veg-ofengemuese',
+    label: 'Ofengemüse',
+    short: 'Ofengemüse',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/571',
+    prepMinutes: 30,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Rüebli', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.4, tags: ['rüebli'] },
+      { name: 'Zucchetti', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.95, tags: ['zucchetti'] },
+      { name: 'Peperoni', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.0, tags: ['peperoni'] },
+      { name: 'Olivenöl', amount: 2, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.4, tags: ['olivenöl'] }
+    ]
+  },
+  {
+    id: 'veg-blattsalat',
+    label: 'Grüner Blattsalat',
+    short: 'Blattsalat',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/440',
+    prepMinutes: 5,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Grüner Blattsalat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['salat'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] },
+      { name: 'Aceto balsamico', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['essig', 'balsamico'] }
+    ]
+  },
+  {
+    id: 'veg-gemischter-salat',
+    label: 'Gemischter Saisonsalat',
+    short: 'Gemischter Salat',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/451',
+    prepMinutes: 10,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Grüner Blattsalat', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.45, tags: ['salat'] },
+      { name: 'Rüebli', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['rüebli'] },
+      { name: 'Cherrytomaten', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.85, tags: ['tomaten', 'cherrytomaten'] },
+      { name: 'Gurke', amount: 100, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.5, tags: ['gurke'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  },
+  {
+    id: 'veg-glasiertes-gemuese',
+    label: 'Glasiertes Gemüse (Rüebli)',
+    short: 'Glasiertes Gemüse',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/446',
+    prepMinutes: 15,
+    basePortions: 2,
+    categories: ['vegetarisch', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Rüebli', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.7, tags: ['rüebli'] },
+      { name: 'Butter', amount: 15, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.25, tags: ['butter'] },
+      { name: 'Gemüsebouillon', amount: 1, unit: 'dl', aisle: 'Gewürze & Öle', chf: 0.15, tags: ['bouillon'] }
+    ]
+  },
+  {
+    id: 'veg-broccoli',
+    label: 'Gedämpfter Broccoli',
+    short: 'Broccoli',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/565',
+    prepMinutes: 10,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Broccoli', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 2.1, tags: ['broccoli'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  },
+  {
+    id: 'veg-bohnen',
+    label: 'Grüne Bohnen',
+    short: 'Grüne Bohnen',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/454',
+    prepMinutes: 15,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Grüne Bohnen', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.95, tags: ['bohnen'] },
+      { name: 'Butter', amount: 10, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.15, tags: ['butter'] }
+    ]
+  },
+  {
+    id: 'veg-zucchetti',
+    label: 'Gebratene Zucchetti',
+    short: 'Zucchetti',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/490',
+    prepMinutes: 12,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Zucchetti', amount: 350, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.7, tags: ['zucchetti'] },
+      { name: 'Knoblauch', amount: 1, unit: 'Zehe', aisle: 'Gemüse & Obst', chf: 0.2, tags: ['knoblauch'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  },
+  {
+    id: 'veg-gurkensalat',
+    label: 'Gurkensalat',
+    short: 'Gurkensalat',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/443',
+    prepMinutes: 8,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Gurke', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['gurke', 'salat'] },
+      { name: 'Dill / Schnittlauch', amount: 0.5, unit: 'Bund', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['dill', 'schnittlauch'] },
+      { name: 'Rapsöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['rapsöl'] }
+    ]
+  },
+  {
+    id: 'veg-randensalat',
+    label: 'Randensalat',
+    short: 'Randensalat',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/450',
+    prepMinutes: 10,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Randen gekocht', amount: 300, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.5, tags: ['randen'] },
+      { name: 'Zwiebel', amount: 0.5, unit: 'Stk.', aisle: 'Gemüse & Obst', chf: 0.15, tags: ['zwiebel'] },
+      { name: 'Rapsöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.1, tags: ['rapsöl'] }
+    ]
+  },
+  {
+    id: 'veg-ratatouille',
+    label: 'Ratatouille',
+    short: 'Ratatouille',
+    source: 'meintiptopf',
+    url: 'https://meintiptopf.ch/rezepte/461',
+    prepMinutes: 25,
+    basePortions: 2,
+    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
+    ingredients: [
+      { name: 'Zucchetti', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.75, tags: ['zucchetti'] },
+      { name: 'Aubergine', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.9, tags: ['aubergine'] },
+      { name: 'Peperoni', amount: 120, unit: 'g', aisle: 'Gemüse & Obst', chf: 0.8, tags: ['peperoni'] },
+      { name: 'Tomaten', amount: 200, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.1, tags: ['tomaten'] },
+      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
+    ]
+  }
+];
+
 export const DEFAULT_WEEK_SCHEDULE = {
   mo: {
     cookLunch: false,
