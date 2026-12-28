@@ -240,7 +240,7 @@ export function buildMenuPlanPdfHtml({
               const fromPrev = entry.day !== w.id || (entry.meal && meal && entry.meal !== meal);
               const metaParts = [
                 meal ? mealLabel(meal) : '',
-                portions ? `${portions} Pers.` : '',
+                portions ? `${portions} Port.` : '',
                 fromPrev ? `vorgekocht am ${weekdayShort(entry.day)}${entry.meal ? ` ${mealLabel(entry.meal)}` : ''}` : ''
               ].filter(Boolean);
               return `

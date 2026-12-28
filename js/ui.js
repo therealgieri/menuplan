@@ -898,12 +898,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               <div class="stepper-box">
                 <div class="stepper-label">
                   <strong>Standard Essen zu Hause</strong>
-                  <small>Personen pro Mahlzeit (unten pro Tag anpassbar)</small>
+                  <small>Portionen pro Mahlzeit (unten pro Tag anpassbar)</small>
                 </div>
                 <div class="stepper">
-                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="-1" aria-label="Weniger Standard-Personen">−</button>
+                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="-1" aria-label="Weniger Standard-Portionen">−</button>
                   <span class="stepper-value tabular">${portionsPerMeal}</span>
-                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="1" aria-label="Mehr Standard-Personen">+</button>
+                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="1" aria-label="Mehr Standard-Portionen">+</button>
                 </div>
               </div>
               <div class="stepper-box">
@@ -974,7 +974,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         summary.sessions.length > 0
           ? `<div class="cook-plan-preview">
               <div class="cook-plan-preview-head">
-                <span>Aktive Mahlzeiten & Personen pro Tag</span>
+                <span>Aktive Mahlzeiten & Portionen pro Tag</span>
                 <span class="tabular">
                   <strong>${summary.totalBasePortions} Basis</strong>${summary.totalExtraPortions > 0 ? ` + <strong>${summary.totalExtraPortions} Extra</strong>` : ''} = <strong>${summary.totalPortions} Port.</strong>
                 </span>
@@ -990,7 +990,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       portions: m.portions,
                       isCustom:
                         (m.meal === 'lunch' ? schedule[m.day].lunchPortions : schedule[m.day].dinnerPortions) !== null,
-                      unitShort: 'Pers.'
+                      unitShort: 'Port.'
                     })),
                     ...(s.workMeals || []).map((m) => ({
                       day: m.day,
@@ -1182,7 +1182,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div id="step-schedule" class="card planner-step-card">
         <span class="kicker">Schritt 1 von 4</span>
         <h2 class="card-title">Wochentage & Portionen</h2>
-        <p class="card-sub">Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Personen lassen sich unten pro aktiver Mahlzeit anpassen.</p>
+        <p class="card-sub">Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Portionen lassen sich unten pro aktiver Mahlzeit anpassen.</p>
         ${renderWeekScheduleMatrix(state, { showPortionSteppers: true })}
 
         <label class="toggle-row leftover-toggle">
