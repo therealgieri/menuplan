@@ -145,7 +145,49 @@ function getCategoryLabel(id) {
 }
 
 export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTheme, getTheme }) {
-  let activeTab = 'planner';
+  const VALID_TABS = new Set(['planner', 'plan', 'shopping', 'recipes', 'custom']);
+  const TAB_STORAGE_KEY = 'menuplan_ch_active_tab';
+
+  function isFreshPreviewMode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.has('neu') || params.has('fresh') || params.has('first');
+    } catch {
+      return false;
+    }
+  }
+
+  function resolveInitialTab() {
+    try {
+      const fromHash = String(window.location.hash || '').replace(/^#/, '').trim();
+      if (VALID_TABS.has(fromHash)) return fromHash;
+      if (!isFreshPreviewMode() && window.localStorage) {
+        const saved = window.localStorage.getItem(TAB_STORAGE_KEY);
+        if (VALID_TABS.has(saved)) return saved;
+      }
+    } catch {
+      // Fallback
+    }
+    return 'planner';
+  }
+
+  function persistActiveTab(tab) {
+    try {
+      if (!isFreshPreviewMode() && window.localStorage) {
+        window.localStorage.setItem(TAB_STORAGE_KEY, tab);
+      }
+      if (window.history && typeof window.history.replaceState === 'function') {
+        const nextHash = `#${tab}`;
+        if (window.location.hash !== nextHash) {
+          window.history.replaceState(null, '', `${window.location.pathname}${window.location.search || ''}${nextHash}`);
+        }
+      }
+    } catch {
+      // optional
+    }
+  }
+
+  let activeTab = resolveInitialTab();
   let modalState = null; // { type: 'settings' | 'swap' | 'addRecipe' | 'addToPlan', entryId?, editRecipeId? }
   let modalDraftPhotos = []; // [{ id, dataUrl, thumbUrl, isNew? }]
   let modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
@@ -283,7 +325,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   }
 
   function setTab(tab) {
+    if (!VALID_TABS.has(tab)) return;
     activeTab = tab;
+    persistActiveTab(tab);
     syncNav();
     render();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2213,7 +2257,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:12px;">
           <strong style="font-size:0.86rem;">Datenschutz & Urheberrecht</strong>
           <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);">
-            Alle Daten (Geräte, Vorräte, Menüplan, eigene Rezepte) liegen ausschliesslich lokal im Browser (localStorage). Kein Login, kein Server, kein Tracking. Rezept-Einträge verweisen per Link auf die 5 Originalquellen ohne Volltext-Kopien.
+            Alle Daten (Geräte, Vorräte, Menüplan, eigene Rezepte) liegen ausschliesslich lokal im Browser (localStorage). Kein Login, kein Server, kein Tracking. Rezept-Einträge verweisen per Link auf die 7 Originalquellen ohne Volltext-Kopien.
           </p>
         </div>
 
@@ -3479,6 +3523,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         pantryQuickTab = 0;
         closeModal();
         activeTab = 'planner';
+        try {
+          if (window.localStorage) window.localStorage.removeItem(TAB_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        persistActiveTab('planner');
         showToast('Daten zurückgesetzt');
         render();
       }
@@ -3876,6 +3926,22 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   document.getElementById('theme-toggle').addEventListener('click', () => {
     toggleTheme();
     updateThemeIcon();
+  });
+
+  window.addEventListener('hashchange', () => {
+    const next = String(window.location.hash || '').replace(/^#/, '').trim();
+    if (VALID_TABS.has(next) && next !== activeTab) {
+      activeTab = next;
+      try {
+        if (!isFreshPreviewMode() && window.localStorage) {
+          window.localStorage.setItem(TAB_STORAGE_KEY, next);
+        }
+      } catch {
+        // ignore
+      }
+      syncNav();
+      render();
+    }
   });
 
   checkInitialTourParam();
