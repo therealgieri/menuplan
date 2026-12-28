@@ -36,11 +36,28 @@ export function formatTimerSeconds(totalSec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function playTimerChime() {
+let sharedAudioCtx = null;
+
+function ensureAudioContext() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function playTimerChime() {
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
     [0, 0.25, 0.5].forEach((offset) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -161,6 +178,7 @@ export function createCookModeController({ getState, setState, getSource, showTo
       render();
       return;
     }
+    ensureAudioContext();
     timerRunning = true;
     timerDone = false;
     timerHandle = setInterval(() => {

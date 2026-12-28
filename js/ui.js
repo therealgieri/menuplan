@@ -324,13 +324,23 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     });
   }
 
+  function isAppleDevice() {
+    try {
+      const ua = navigator.userAgent || '';
+      const platform = navigator.platform || '';
+      return /iPad|iPhone|iPod|Macintosh|Mac OS X/i.test(ua) || (/Mac/i.test(platform) && navigator.maxTouchPoints > 1);
+    } catch {
+      return false;
+    }
+  }
+
   function setTab(tab) {
     if (!VALID_TABS.has(tab)) return;
     activeTab = tab;
     persistActiveTab(tab);
     syncNav();
     render();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   }
 
   function openModal(next) {
@@ -1619,8 +1629,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div class="card export-card">
         <div class="section-header" style="margin-bottom:8px;">
           <div>
-            <h2 class="card-title" style="margin-bottom:2px;">An Apple Erinnerungen senden</h2>
-            <p class="card-sub" style="margin-bottom:0;">1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.</p>
+            ${
+              isAppleDevice()
+                ? `<h2 class="card-title" style="margin-bottom:2px;">An Apple Erinnerungen senden</h2>
+                   <p class="card-sub" style="margin-bottom:0;">1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.</p>`
+                : `<h2 class="card-title" style="margin-bottom:2px;">Einkaufsliste exportieren & teilen</h2>
+                   <p class="card-sub" style="margin-bottom:0;">Direkt teilen (z. B. Google Keep, Notizen, WhatsApp), als PDF sichern oder kopieren.</p>`
+            }
           </div>
           <div style="text-align:right;" class="tabular">
             <strong style="font-size:1.15rem;">${formatChf(openTotal)}</strong>
@@ -1629,12 +1644,16 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
 
         <div class="chip-row" style="margin-bottom:10px;">
-          <button type="button" class="btn btn-primary" data-action="export-reminders">
-            ✓ In Erinnerungen öffnen
-          </button>
-          <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
-          <button type="button" class="btn" data-action="copy-list">Liste kopieren</button>
-          ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="share-list">Teilen</button>` : ''}
+          ${
+            isAppleDevice()
+              ? `<button type="button" class="btn btn-primary" data-action="export-reminders">✓ In Erinnerungen öffnen</button>
+                 <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
+                 <button type="button" class="btn" data-action="copy-list">Liste kopieren</button>
+                 ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="share-list">Teilen</button>` : ''}`
+              : `${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn btn-primary" data-action="share-list">Teilen (Keep / Notizen / App)</button>` : `<button type="button" class="btn btn-primary" data-action="copy-list">Liste kopieren</button>`}
+                 <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
+                 ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="copy-list">Liste kopieren</button>` : ''}`
+          }
         </div>
 
         <div class="chip-row">
@@ -1644,7 +1663,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           </label>
         </div>
 
-        <details>
+        ${
+          isAppleDevice()
+            ? `<details>
           <summary>Kurzbefehl einmalig einrichten (dauert ca. 1 Minute)</summary>
           <ol class="shortcut-steps">
             <li>Öffne auf dem iPhone, iPad oder Mac die App <strong>Kurzbefehle</strong> und tippe auf <strong>+</strong>.</li>
@@ -1658,7 +1679,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             </li>
             <li>Danach genügt ein einziger Tipp auf <strong>«In Erinnerungen öffnen»</strong>.</li>
           </ol>
-        </details>
+        </details>`
+            : ''
+        }
       </div>
 
       <div class="card">
@@ -3261,6 +3284,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         return;
       }
       await copyToClipboard(text);
+      if (!isAppleDevice()) {
+        const shared = await shareShoppingList(text);
+        if (!shared) {
+          showToast('Einkaufsliste in die Zwischenablage kopiert!');
+        }
+        return;
+      }
       const url = buildAppleShortcutUrl(text, state.setup.shortcutName || DEFAULT_SHORTCUT_NAME);
       showToast('Liste kopiert & Kurzbefehl wird geöffnet...');
       window.location.href = url;

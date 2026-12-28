@@ -83,12 +83,18 @@ if (!isFreshPreview) {
 }
 
 if (window.matchMedia) {
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  const onThemeChange = () => {
     if (!state.theme) {
       applyTheme();
       ui.render();
     }
-  });
+  };
+  if (typeof darkMq.addEventListener === 'function') {
+    darkMq.addEventListener('change', onThemeChange);
+  } else if (typeof darkMq.addListener === 'function') {
+    darkMq.addListener(onThemeChange);
+  }
 }
 
 if ('serviceWorker' in navigator) {
