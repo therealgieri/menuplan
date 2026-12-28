@@ -1333,10 +1333,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const budget = Number(plan.budgetChf || 0);
     const ratio = budget > 0 ? Math.min(100, (totalBuy / budget) * 100) : 0;
     const barClass = budget > 0 && totalBuy > budget ? 'over' : ratio > 85 ? 'warn' : '';
-    const targetChecks = evaluateTargets(
-      resolvedEntries.map((x) => x.recipe),
-      state.planInput.targets
-    );
 
     // Nach Wochentag-Reihenfolge gruppieren
     const orderedDayIds = WEEKDAYS.map((w) => w.id).filter((id) =>
@@ -1372,21 +1368,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         ${
           budget > 0
             ? `<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${ratio}%;"></div></div>`
-            : ''
-        }
-
-        ${
-          targetChecks.length > 0
-            ? `<div class="chip-row" style="margin-bottom:12px;">
-                ${targetChecks
-                  .map((t) => {
-                    const cls = t.desired === 0 ? '' : t.met ? 'chip-ok' : 'chip-warn';
-                    const mark = t.desired === 0 ? '' : t.met ? '✓ ' : '! ';
-                    const countText = t.desired > 0 ? `${t.actual}/${t.desired}` : `${t.actual}`;
-                    return `<span class="chip chip-sm ${cls} tabular">${mark}${escapeHtml(t.short)} ${countText}</span>`;
-                  })
-                  .join('')}
-              </div>`
             : ''
         }
 
