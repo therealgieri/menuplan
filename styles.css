@@ -828,6 +828,115 @@ a:hover {
   color: var(--ink);
 }
 
+/* Schritt 4: Gewichtungs-Schieberegler (Egal / Wenig / Mittel / Viel) */
+.target-slider-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.target-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+  transition: background 0.18s var(--ease-apple), border-color 0.18s var(--ease-apple);
+}
+
+.target-slider-row.active {
+  background: var(--tint-mint);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.target-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.target-slider-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.target-slider-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--rounded-full);
+  background: var(--fill-subtle);
+  color: var(--ink-muted);
+}
+
+.target-slider-badge.is-set {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.target-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 4px 0;
+  border-radius: var(--rounded-full);
+  background: linear-gradient(
+    to right,
+    var(--primary) 0%,
+    var(--primary) var(--slider-pct, 0%),
+    var(--hairline) var(--slider-pct, 0%),
+    var(--hairline) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.target-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.14s var(--ease-apple);
+}
+
+.target-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.target-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.target-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.71rem;
+  color: var(--ink-tertiary);
+  user-select: none;
+}
+
+@media (min-width: 720px) {
+  .target-slider-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ===== Pantry Tags ===== */
 .tag-list {
   display: flex;

@@ -132,7 +132,9 @@ export function loadState() {
     for (const cat of CATEGORIES) {
       const savedVal = parsedInput.targets && parsedInput.targets[cat.id];
       mergedTargets[cat.id] =
-        savedVal !== undefined ? Math.max(0, Number(savedVal) || 0) : base.planInput.targets[cat.id] || 0;
+        savedVal !== undefined
+          ? Math.min(3, Math.max(0, Math.round(Number(savedVal)) || 0))
+          : base.planInput.targets[cat.id] || 0;
     }
     // Migration von altem Kombizähler «fischfleisch» auf «fleisch»
     if (

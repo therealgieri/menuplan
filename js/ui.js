@@ -1,6 +1,7 @@
 import {
   WEEKDAYS,
   CATEGORIES,
+  TARGET_PRIORITY_LABELS,
   APPLIANCES,
   STORES,
   PRICE_SOURCE,
@@ -1117,7 +1118,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       .map((s) => `${getWeekdayShort(s.cookDay)} ${getMealLabel(s.meal)}`)
       .join(', ');
     const pantry = planInput.pantry || [];
-    const sumTargets = Object.values(planInput.targets).reduce((acc, v) => acc + (Number(v) || 0), 0);
+    const activeTargetCount = CATEGORIES.filter((c) => Number(planInput.targets[c.id] || 0) > 0).length;
     const isFirstVisit = !setup.completed;
     const showAppliancesGrid = appliancesExpanded !== null ? appliancesExpanded : isFirstVisit;
     const activeApplianceNames = APPLIANCES.filter((a) => setup.appliances.includes(a.id)).map((a) =>
@@ -1169,11 +1170,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             <small class="tabular">${Number(planInput.budgetChf) > 0 ? `CHF ${planInput.budgetChf}` : 'Offen'} · ${setup.appliances.length} Geräte</small>
           </span>
         </button>
-        <button type="button" class="planner-step-pill" data-action="scroll-step" data-target="step-targets">
+        <button type="button" class="planner-step-pill ${activeTargetCount > 0 ? 'has-value' : ''}" data-action="scroll-step" data-target="step-targets">
           <span class="planner-step-num">4</span>
           <span class="planner-step-text">
             <strong>Wünsche</strong>
-            <small class="tabular">${sumTargets > 0 ? `${sumTargets} ${sumTargets === 1 ? 'Wunsch' : 'Wünsche'}` : 'Auto-Mix'}</small>
+            <small class="tabular" id="step-targets-pill-summary">${activeTargetCount > 0 ? `${activeTargetCount} ${activeTargetCount === 1 ? 'Priorität' : 'Prioritäten'}` : 'Auto-Mix'}</small>
           </span>
         </button>
       </nav>
@@ -1181,7 +1182,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div id="step-schedule" class="card planner-step-card">
         <span class="kicker">Schritt 1 von 4</span>
         <h2 class="card-title">Wochentage & Portionen</h2>
-        <p class="card-sub">Markiere pro Wochentag, wann du abends kochst, zu Hause isst und am Folgetag Reste zur Arbeit mitnimmst. Tipp: Kochst du z. B. am Di Abend für Mi & Do vor, markiere Di bei Kochen und Mi/Do bei Essen.</p>
+        <p class="card-sub">Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Personen lassen sich unten pro aktiver Mahlzeit anpassen.</p>
         ${renderWeekScheduleMatrix(state, { showPortionSteppers: true })}
 
         <label class="toggle-row leftover-toggle">
@@ -1299,21 +1300,41 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <div class="section-header">
           <div>
             <span class="kicker">Schritt 4 von 4</span>
-            <h2 class="card-title" style="margin-bottom:4px;">Essenswünsche nach Kategorie</h2>
-            <p class="card-sub" style="margin-bottom:0;">Optional für deine ${cookCount > 0 ? `${cookCount} ${cookCount === 1 ? 'geplanten Kochtag' : 'geplanten Kochtage'}` : 'Woche'}: Überschneidungen sind erlaubt (z. B. Vegetarisch & Proteinreich). Bleibt alles auf 0, wählt der Planer einen ausgewogenen Saison-Mix.</p>
+            <h2 class="card-title" style="margin-bottom:4px;">Essenswünsche gewichten</h2>
+            <p class="card-sub" style="margin-bottom:0;">Optional: Schiebe pro Kategorie von <strong>Egal</strong> bis <strong>Viel</strong> — je höher, desto stärker bevorzugt der Planer diese Richtung. Bleibt alles auf Egal, entsteht ein ausgewogener Saison-Mix.</p>
           </div>
-          ${sumTargets > 0 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="reset-targets">Auf 0</button>` : ''}
+          ${activeTargetCount > 0 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="reset-targets">Alle Egal</button>` : ''}
         </div>
-        <div class="counter-list">
+        <div class="target-slider-list">
           ${CATEGORIES.map((cat) => {
-            const val = Number(planInput.targets[cat.id] || 0);
+            const val = Math.min(3, Math.max(0, Math.round(Number(planInput.targets[cat.id] || 0))));
+            const levelLabel = TARGET_PRIORITY_LABELS[val] || 'Egal';
+            const pct = Math.round((val / 3) * 100);
             return `
-              <div class="counter-row ${val > 0 ? 'active' : ''}">
-                <span>${escapeHtml(cat.label)}</span>
-                <div class="stepper">
-                  <button type="button" class="stepper-btn" data-action="step-target" data-id="${cat.id}" data-delta="-1" aria-label="Weniger ${escapeHtml(cat.label)}">−</button>
-                  <span class="stepper-value tabular">${val}</span>
-                  <button type="button" class="stepper-btn" data-action="step-target" data-id="${cat.id}" data-delta="1" aria-label="Mehr ${escapeHtml(cat.label)}">+</button>
+              <div class="target-slider-row ${val > 0 ? 'active' : ''}" data-target-row="${cat.id}">
+                <div class="target-slider-head">
+                  <label class="target-slider-name" for="target-slider-${cat.id}">${escapeHtml(cat.label)}</label>
+                  <span class="target-slider-badge ${val > 0 ? 'is-set' : ''}" data-target-label="${cat.id}">${escapeHtml(levelLabel)}</span>
+                </div>
+                <input
+                  id="target-slider-${cat.id}"
+                  type="range"
+                  min="0"
+                  max="3"
+                  step="1"
+                  value="${val}"
+                  style="--slider-pct:${pct}%;"
+                  class="target-slider"
+                  data-action="set-target-priority"
+                  data-id="${cat.id}"
+                  aria-label="${escapeHtml(cat.label)} Priorität"
+                  aria-valuetext="${escapeHtml(levelLabel)}"
+                />
+                <div class="target-slider-scale" aria-hidden="true">
+                  <span>Egal</span>
+                  <span>Wenig</span>
+                  <span>Mittel</span>
+                  <span>Viel</span>
                 </div>
               </div>
             `;
@@ -3923,6 +3944,19 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'set-target-priority') {
+      const id = el.dataset.id;
+      const val = Math.min(3, Math.max(0, Math.round(Number(el.value || 0))));
+      setState({
+        planInput: {
+          ...state.planInput,
+          targets: { ...state.planInput.targets, [id]: val }
+        }
+      });
+      render();
+      return;
+    }
+
     if (action === 'recipe-leftovers-only') {
       recipeFilter.onlyLeftovers = el.checked;
       recipeDisplayLimit = 40;
@@ -3935,6 +3969,30 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const action = el.dataset.action;
     if (!action) return;
     const state = getState();
+
+    if (action === 'set-target-priority') {
+      const id = el.dataset.id;
+      const val = Math.min(3, Math.max(0, Math.round(Number(el.value || 0))));
+      const label = TARGET_PRIORITY_LABELS[val] || 'Egal';
+      el.style.setProperty('--slider-pct', `${Math.round((val / 3) * 100)}%`);
+      el.setAttribute('aria-valuetext', label);
+      const row = el.closest('[data-target-row]');
+      if (row) row.classList.toggle('active', val > 0);
+      const badge = document.querySelector(`[data-target-label="${id}"]`);
+      if (badge) {
+        badge.textContent = label;
+        badge.classList.toggle('is-set', val > 0);
+      }
+      const nextTargets = { ...state.planInput.targets, [id]: val };
+      setState({ planInput: { ...state.planInput, targets: nextTargets } });
+      const activeCount = CATEGORIES.filter((c) => Number(nextTargets[c.id] || 0) > 0).length;
+      const pillSummary = document.getElementById('step-targets-pill-summary');
+      if (pillSummary) {
+        pillSummary.textContent =
+          activeCount > 0 ? `${activeCount} ${activeCount === 1 ? 'Priorität' : 'Prioritäten'}` : 'Auto-Mix';
+      }
+      return;
+    }
 
     if (action === 'crop-slider') {
       if (!cropState) return;

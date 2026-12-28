@@ -25,6 +25,8 @@ export const CATEGORIES = [
   { id: 'gourmet', label: 'Gourmet', short: 'Gourmet', icon: 'star' }
 ];
 
+export const TARGET_PRIORITY_LABELS = ['Egal', 'Wenig', 'Mittel', 'Viel'];
+
 export const APPLIANCES = [
   { id: 'kochherd', label: 'Kochherd (Pfannen)', hint: 'Standard-Herdplatte' },
   { id: 'backofen', label: 'Backofen', hint: 'Gratin, Wähe, Ofengemüse' },
@@ -364,20 +366,6 @@ export const BASIC_SIDES = [
     categories: ['vegetarisch', 'vegan'],
     ingredients: [
       { name: 'Baguette / Rustico-Brot', amount: 200, unit: 'g', aisle: 'Trockenwaren & Konserven', chf: 1.3, tags: ['brot', 'baguette'] }
-    ]
-  },
-  {
-    id: 'side-salat',
-    label: 'Grüner Blattsalat',
-    short: 'Grüner Salat',
-    source: 'meintiptopf',
-    url: 'https://meintiptopf.ch/rezepte/440',
-    prepMinutes: 5,
-    basePortions: 2,
-    categories: ['vegetarisch', 'vegan', 'lowcarb', 'gesund'],
-    ingredients: [
-      { name: 'Grüner Blattsalat', amount: 150, unit: 'g', aisle: 'Gemüse & Obst', chf: 1.8, tags: ['salat'] },
-      { name: 'Olivenöl', amount: 1, unit: 'EL', aisle: 'Gewürze & Öle', chf: 0.2, tags: ['olivenöl'] }
     ]
   }
 ];

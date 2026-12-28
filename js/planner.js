@@ -1137,19 +1137,19 @@ function scoreCandidate({
   const varietyInfo = evaluateVariety(recipe, currentSelected, recentRecipeIds);
   let score = 0;
 
-  // 1. Kategorie-Zielerfüllung (höchste Priorität)
+  // 1. Kategorie-Gewichtung / Priorität (0 = Egal, 1 = Wenig, 2 = Mittel, 3 = Viel)
   for (const cat of CATEGORIES) {
-    const desired = Number(targets[cat.id] || 0);
-    if (desired <= 0) continue;
+    const weight = Math.min(3, Math.max(0, Number(targets[cat.id] || 0)));
+    if (weight <= 0) continue;
+    if (!(recipe.categories || []).includes(cat.id)) continue;
     const currentHave = currentSelected.filter((r) =>
       (r.categories || []).includes(cat.id)
     ).length;
-    const needed = desired - currentHave;
-    if (needed > 0 && (recipe.categories || []).includes(cat.id)) {
-      score += 45 + Math.min(needed, 4) * 12;
-    } else if (needed <= 0 && (recipe.categories || []).includes(cat.id)) {
-      // Übererfüllung leicht dämpfen, aber nicht blockieren
-      score += 2;
+    if (currentHave < weight) {
+      score += 45 + weight * 12;
+    } else {
+      // Auch nach Erst-Abdeckung entsprechend der Priorität sanft weiter bevorzugen
+      score += weight === 1 ? 4 : weight === 2 ? 14 : 28;
     }
   }
 
@@ -1552,16 +1552,6 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       .join(', ');
     notices.push(
       `Für Reste zur Arbeit an ${labels} war kein vorheriger Kochtag markiert.`
-    );
-  }
-
-  const targetSummary = evaluateTargets(allChosenRecipes, targets);
-  const unmet = targetSummary.filter((t) => t.desired > 0 && !t.met);
-  if (unmet.length > 0) {
-    notices.push(
-      `Nicht alle Zählwerte konnten exakt erfüllt werden (${unmet
-        .map((u) => `${u.short}: ${u.actual}/${u.desired}`)
-        .join(', ')}).`
     );
   }
 
