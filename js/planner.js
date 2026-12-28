@@ -737,6 +737,21 @@ export function getBasicSideById(sideId) {
 }
 
 /**
+ * Prüft, ob ein Rezept eine Suppe ist (z. B. Cremesuppe, Gerstensuppe, Minestrone,
+ * Gazpacho, Ramen, Pho, Tom Kha, Bouillabaisse etc.).
+ * Suppen werden nicht für Kochsessions eingeplant, die «Reste zur Arbeit» versorgen.
+ * Schützt gegen Fehl-Treffer wie «Siedfleisch mit Suppengemüse» oder «Sugo vom Suppenhuhn».
+ */
+export function isSoupRecipe(recipe) {
+  if (!recipe || !recipe.title) return false;
+  const cleanedTitle = normalizeText(recipe.title)
+    .replace(/\b(suppengemuese|suppenhuhn|suppenfleisch|suppenwuerfel|suppenknochen|suppengruen)\b/g, ' ');
+  return /(suppe|suepp|minestrone|gazpacho|bouillabaisse|pot-au-feu|\bramen\b|\btantanmen\b|\bpho\b|tom\s*kha|tom\s*yum|laksa|veloute|consomme|potage|bisque|chowder|borscht|soljanka|zuppa|soupe|\bsopa\b|ribollita|vichyssoise|salmorejo|mulligatawny|\bbrodo\b|\bbruehe\b)/.test(
+    cleanedTitle
+  );
+}
+
+/**
  * Prüft, ob ein Katalog-Eintrag ein vollwertiges Hauptgericht (oder Hauptkomponente) ist —
  * schliesst reine Dips, Saucen, Apéros, Carpaccio, Brot-Aufstriche und reine Beilagen
  * aus dem automatischen Menüplan aus.
@@ -1289,6 +1304,8 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   for (let slot = 0; slot < maxSlots; slot++) {
     const session = sessions[slot];
     const slotPortions = session.totalPortions;
+    const slotNeedsWorkSafe =
+      Number(session.workPortions || 0) > 0 || (Array.isArray(session.workDays) && session.workDays.length > 0);
     const remainingBudget = budget - spentSoFar;
     const remainingSlots = maxSlots - slot;
 
@@ -1300,7 +1317,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       const gapDays = session.cookDayIndex - prevSession.cookDayIndex;
       if (prevEntry && !prevEntry.leftoverOfEntryId && gapDays >= 1 && gapDays <= 3) {
         const suggestions = getLeftoverSuggestionsForRecipe(allRecipes, prevEntry.recipeId).filter(
-          (lo) => !chosenIds.has(lo.id) && enabledSources.has(lo.source)
+          (lo) =>
+            !chosenIds.has(lo.id) &&
+            enabledSources.has(lo.source) &&
+            (!slotNeedsWorkSafe || !isSoupRecipe(lo))
         );
         const freshSuggestions = excludeSet.size > 0
           ? suggestions.filter((lo) => !excludeSet.has(lo.id))
@@ -1355,6 +1375,8 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
     const scoredCandidates = [];
     for (const recipe of pool) {
       if (chosenIds.has(recipe.id)) continue;
+      // Suppen sind nicht geeignet für Kochsessions mit «Reste zur Arbeit»
+      if (slotNeedsWorkSafe && isSoupRecipe(recipe)) continue;
       let { score, costInfo } = scoreCandidate({
         recipe,
         currentSelected: chosenRecipes,
@@ -1436,12 +1458,15 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       const entry = chosenEntries[i];
       if (entry.leftoverOfEntryId || parentIdsWithLeftover.has(entry.entryId)) continue;
       const slotPortions = entry.portions;
+      const entryNeedsWorkSafe =
+        Number(entry.workLunchPortions || 0) > 0 || (Array.isArray(entry.workDays) && entry.workDays.length > 0);
       const current = chosenRecipes[i];
       const currentCost = evaluateRecipeCost(current, slotPortions, storeId, pantryTags).buyCost;
       let betterSwap = null;
 
       for (const candidate of pool) {
         if (chosenIds.has(candidate.id)) continue;
+        if (entryNeedsWorkSafe && isSoupRecipe(candidate)) continue;
         const candCost = evaluateRecipeCost(candidate, slotPortions, storeId, pantryTags).buyCost;
         if (candCost >= currentCost - 0.5) continue;
 
@@ -1577,11 +1602,15 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
     otherSourceCounts[r.source] = (otherSourceCounts[r.source] || 0) + 1;
   }
 
+  const entryNeedsWorkSafe =
+    Number(entry.workLunchPortions || 0) > 0 || (Array.isArray(entry.workDays) && entry.workDays.length > 0);
+
   const candidates = allRecipes
     .filter((r) => {
       if (usedIds.has(r.id) || !enabledSources.has(r.source)) return false;
       if (!swappingLeftover && !options.allowLeftover && r.isLeftover) return false;
       if (!swappingLeftover && !isStandaloneMainMeal(r)) return false;
+      if (entryNeedsWorkSafe && isSoupRecipe(r)) return false;
       return true;
     })
     .map((recipe) => {

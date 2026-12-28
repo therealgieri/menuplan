@@ -28,6 +28,7 @@ import {
   resolveWeekSchedule,
   isWorkLeftoverBlockedForDay,
   computeCookingSessions,
+  isSoupRecipe,
   isRecipeCompatibleWithAppliances,
   parseIngredientLines,
   detectSourceFromUrl,
@@ -1479,12 +1480,18 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 const nextCookEntry = !recipe.isLeftover
                   ? findNextCookEntry(plan.entries, entry.entryId, 3)
                   : null;
+                const nextNeedsWorkSafe =
+                  nextCookEntry &&
+                  (Number(nextCookEntry.workLunchPortions || 0) > 0 ||
+                    (Array.isArray(nextCookEntry.workDays) && nextCookEntry.workDays.length > 0));
                 const leftoverSuggestions =
                   !recipe.isLeftover &&
                   nextCookEntry &&
                   nextCookEntry.leftoverOfEntryId !== entry.entryId
                     ? getLeftoverSuggestionsForRecipe(allRecipes, recipe.id).filter(
-                        (lo) => !resolvedEntries.some((x) => x.recipe.id === lo.id)
+                        (lo) =>
+                          !resolvedEntries.some((x) => x.recipe.id === lo.id) &&
+                          (!nextNeedsWorkSafe || !isSoupRecipe(lo))
                       )
                     : [];
 

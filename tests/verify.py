@@ -243,6 +243,53 @@ const ldPlan = generateMenuPlan(CATALOG, {
 }, ['kochherd', 'backofen', 'stabmixer']);
 assert(ldPlan.entries.length === 2 && ldPlan.entries[0].meal === 'lunch' && ldPlan.entries[0].portions === 9 && ldPlan.entries[1].meal === 'dinner' && ldPlan.entries[1].portions === 7, 'Plan übernimmt Mittag/Abend-Sessions und individuelle Portionen korrekt');
 
+// Test: Suppe zur Arbeit nicht möglich (Erkennung, Planung, Budget-Swap, Alternativen & Einzel-Neu-Würfeln)
+assert(isSoupRecipe({ title: 'Cremige Kürbissuppe' }) === true, 'Erkennt Kürbissuppe als Suppe');
+assert(isSoupRecipe({ title: 'Bündner Gerstensuppe' }) === true, 'Erkennt Gerstensuppe als Suppe');
+assert(isSoupRecipe({ title: 'Pho Bo - vietnamesische Nudelsuppe' }) === true, 'Erkennt Pho als Suppe');
+assert(isSoupRecipe({ title: 'Grünes Kräuter-Gazpacho mit Bio-Ei' }) === true, 'Erkennt Gazpacho als Suppe');
+assert(isSoupRecipe({ title: 'Tantanmen mit Ramen-Nudeln' }) === true, 'Erkennt Ramen/Tantanmen als Suppe');
+assert(isSoupRecipe({ title: 'Tom Kha Goong by Miss Chatsorn' }) === true, 'Erkennt Tom Kha als Suppe');
+assert(isSoupRecipe({ title: 'Siedfleisch mit Suppengemüse und Meerrettich' }) === false, 'Suppengemüse wird NICHT fälschlich als Suppe eingestuft');
+assert(isSoupRecipe({ title: 'Sugo vom Suppenhuhn und Nudeln mit Biss' }) === false, 'Suppenhuhn-Sugo wird NICHT fälschlich als Suppe eingestuft');
+assert(isSoupRecipe({ title: 'Zürcher Geschnetzeltes' }) === false, 'Geschnetzeltes ist keine Suppe');
+
+const soupOnlyCatalog = CATALOG.filter((r) => isSoupRecipe(r));
+assert(soupOnlyCatalog.length >= 180, 'Katalog enthält >= 180 erkannte Suppen (ist ' + soupOnlyCatalog.length + ')');
+
+// 50 Durchläufe inkl. knappem Budget, Vorrats-Modus mit Suppen-Zutaten & Neu-Würfeln:
+// Kein einziger Eintrag mit workLunchPortions > 0 darf jemals eine Suppe sein!
+const soupStressSeasons = ['winter', 'fruehling', 'sommer', 'herbst'];
+for (let run = 0; run < 50; run++) {
+  const seasonId = soupStressSeasons[run % soupStressSeasons.length];
+  const stressPlan = generateMenuPlan(CATALOG, {
+    ...DEFAULT_PLAN_INPUT,
+    includeLeftovers: run % 2 === 0,
+    budgetChf: run % 3 === 0 ? 22 : 75,
+    pantryMode: run % 4 === 0,
+    pantry: run % 4 === 0 ? ['Kürbis', 'Kartoffeln', 'Lauch', 'Bouillon', 'Rahm', 'Zwiebeln', 'Rüebli'] : [],
+    targets: { fleisch: 0, fisch: 0, vegetarisch: 2, gesund: 2, schnell: 2, proteinreich: 0, vegan: 0, lowcarb: 0, gourmet: 0 }
+  }, ['kochherd', 'backofen', 'stabmixer'], { seasonId, reroll: run % 2 === 1 });
+
+  for (const e of stressPlan.entries) {
+    const r = CATALOG.find((x) => x.id === e.recipeId);
+    if (e.workLunchPortions > 0) {
+      assert(!isSoupRecipe(r), 'Durchlauf ' + run + ': Suppe «' + r.title + '» darf NICHT für Arbeit-Reste eingeplant werden');
+    }
+  }
+
+  // Auch Swap-Alternativen und Einzel-Neu-Würfeln dürfen für Arbeit-Tage keine Suppen vorschlagen
+  if (run < 10 && stressPlan.entries.length > 0) {
+    const workEntry = stressPlan.entries.find((e) => e.workLunchPortions > 0);
+    if (workEntry) {
+      const swapAlts = getSwapAlternatives(CATALOG, stressPlan, workEntry.entryId, DEFAULT_PLAN_INPUT, ['kochherd', 'backofen', 'stabmixer'], 25, { seasonId });
+      assert(swapAlts.length > 0 && swapAlts.every((a) => !isSoupRecipe(a.recipe)), 'Swap-Alternativen für Arbeitstag enthalten keine Suppe');
+      const rerolled = pickRerollRecipeForEntry(CATALOG, stressPlan, workEntry.entryId, DEFAULT_PLAN_INPUT, ['kochherd', 'backofen', 'stabmixer'], { seasonId });
+      assert(rerolled && !isSoupRecipe(rerolled), 'Einzel-Neu-Würfeln für Arbeitstag liefert keine Suppe');
+    }
+  }
+}
+
 // Test: Legacy-Eingaben ohne weekSchedule (Abwärtskompatibilität)
 const legacySingle = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 1, workLunch: true }, ['kochherd', 'backofen', 'stabmixer']);
 assert(legacySingle.entries.every(e => e.workLunchPortions === 0), 'Legacy: Bei 1 Portion bleibt keine Extra-Portion für die Arbeit');
