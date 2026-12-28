@@ -2165,14 +2165,40 @@ body.cook-mode-open {
   color: var(--ink-muted);
 }
 
-.week-matrix .day-chips {
+.week-matrix-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.week-matrix-subrows {
+  display: flex;
+  flex-direction: column;
   gap: 7px;
 }
 
+.week-matrix-subrow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.week-subrow-tag {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: -0.005em;
+}
+
+.week-matrix .day-chips {
+  gap: 6px;
+}
+
 .week-matrix .day-chip {
-  padding: 11px 0;
+  padding: 10px 0;
   border-radius: var(--rounded-sm);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .day-chip-cook.selected {
@@ -2194,7 +2220,17 @@ body.cook-mode-open {
   font-weight: 600;
 }
 
-/* Live-Vorschau der Kochsessions */
+.day-chip-disabled,
+.week-matrix .day-chip:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  background: var(--surface-idle);
+  border-style: dashed;
+  color: var(--ink-tertiary);
+  transform: none;
+}
+
+/* Live-Vorschau der Kochsessions & aktiven Mahlzeiten */
 .cook-plan-preview {
   margin-top: 18px;
   padding: 16px;
@@ -2216,6 +2252,86 @@ body.cook-mode-open {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
+}
+
+.cook-session-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+}
+
+.cook-session-card.prep-ahead {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--hairline-soft));
+}
+
+.cook-session-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.session-meals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.session-meal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.session-meal-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.session-meal-name strong {
+  font-weight: 600;
+}
+
+.session-meal-name small {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.session-meal-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.session-meal-val {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.session-meal-val.is-custom {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.session-meal-unit {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  min-width: 30px;
 }
 
 .cook-session-row {

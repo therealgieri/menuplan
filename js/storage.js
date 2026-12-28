@@ -2,16 +2,52 @@ import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS, CAT
 
 const STORAGE_KEY = 'menuplan_ch_state_v1';
 
+function parseOptionalPortions(value, min = 1, max = 12) {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Math.round(Number(value));
+  if (!Number.isFinite(num) || num < min) return null;
+  return Math.min(max, num);
+}
+
 function cloneWeekSchedule(source = DEFAULT_WEEK_SCHEDULE) {
   const result = {};
   for (const w of WEEKDAYS) {
     const entry = (source && source[w.id]) || {};
+    const hasSplit =
+      'cookLunch' in entry ||
+      'cookDinner' in entry ||
+      'eatLunch' in entry ||
+      'eatDinner' in entry;
+    const cookLunch = hasSplit ? Boolean(entry.cookLunch) : false;
+    const cookDinner = hasSplit ? Boolean(entry.cookDinner) : Boolean(entry.cook);
+    const eatLunch = hasSplit ? Boolean(entry.eatLunch) : false;
+    const eatDinner = hasSplit ? Boolean(entry.eatDinner) : Boolean(entry.eat);
+    const workLeftover = cookLunch || eatLunch ? false : Boolean(entry.workLeftover);
+    const extraLunch = Math.max(0, Math.min(12, Math.round(Number(entry.extraPortionsLunch) || 0)));
+    const extraDinner = Math.max(
+      0,
+      Math.min(
+        12,
+        Math.round(
+          Number(entry.extraPortionsDinner !== undefined ? entry.extraPortionsDinner : entry.extraPortions) || 0
+        )
+      )
+    );
     result[w.id] = {
-      cook: Boolean(entry.cook),
-      eat: Boolean(entry.eat),
-      workLeftover: Boolean(entry.workLeftover),
+      cookLunch,
+      cookDinner,
+      eatLunch,
+      eatDinner,
+      workLeftover,
+      cook: cookLunch || cookDinner,
+      eat: eatLunch || eatDinner,
       prepForNextDays: Boolean(entry.prepForNextDays),
-      extraPortions: Math.max(0, Math.min(12, Math.round(Number(entry.extraPortions) || 0)))
+      extraPortions: extraDinner,
+      extraPortionsLunch: extraLunch,
+      extraPortionsDinner: extraDinner,
+      lunchPortions: parseOptionalPortions(entry.lunchPortions, 1, 12),
+      dinnerPortions: parseOptionalPortions(entry.dinnerPortions, 1, 12),
+      workPortions: parseOptionalPortions(entry.workPortions, 1, 8)
     };
   }
   return result;
@@ -21,20 +57,20 @@ function deriveScheduleFromLegacyPlanInput(legacy) {
   const days = Array.isArray(legacy?.days) && legacy.days.length > 0 ? legacy.days : ['mo', 'do'];
   const workLunch = legacy?.workLunch !== false;
   const order = WEEKDAYS.map((w) => w.id);
-  const schedule = {};
+  const raw = {};
   for (const id of order) {
-    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 };
+    raw[id] = { cookDinner: false, eatDinner: false, workLeftover: false };
   }
   for (const d of days) {
-    if (!schedule[d]) continue;
-    schedule[d].cook = true;
-    schedule[d].eat = true;
+    if (!raw[d]) continue;
+    raw[d].cookDinner = true;
+    raw[d].eatDinner = true;
     if (workLunch) {
       const next = order[(order.indexOf(d) + 1) % order.length];
-      schedule[next].workLeftover = true;
+      raw[next].workLeftover = true;
     }
   }
-  return schedule;
+  return cloneWeekSchedule(raw);
 }
 
 export function createInitialState() {

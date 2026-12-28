@@ -212,6 +212,37 @@ assert(sameDayWorkRes.sessions[0].workDays.join(',') === 'di', 'Montag-Abend-Koc
 assert(sameDayWorkRes.unassignedWorkDays.join(',') === 'mo', 'Montag-Arbeit ohne früheren Kochabend wird als unzugeordnet gemeldet');
 assert(sameDayWorkRes.sessions[0].totalPortions === 3, 'Montag kocht 2 Essen + 1 Arbeit (Di) = 3 Portionen');
 
+// Test: Mittag & Abend getrennt, Sperre für Reste zur Arbeit bei Mittag Kochen/Essen & individuelle Portionen pro Tag/Mahlzeit
+const lunchDinnerSchedule = {
+  mo: { cookLunch: true, cookDinner: false, eatLunch: true, eatDinner: true, workLeftover: true, lunchPortions: 3, dinnerPortions: 4 },
+  di: { cookLunch: false, cookDinner: true, eatLunch: true, eatDinner: true, workLeftover: true, lunchPortions: 2, dinnerPortions: 5 },
+  mi: { cookLunch: false, cookDinner: false, eatLunch: false, eatDinner: false, workLeftover: true, workPortions: 2 },
+  do: { cookLunch: false, cookDinner: false, eatLunch: false, eatDinner: false, workLeftover: false },
+  fr: { cookLunch: false, cookDinner: false, eatLunch: false, eatDinner: false, workLeftover: false },
+  sa: { cookLunch: false, cookDinner: false, eatLunch: false, eatDinner: false, workLeftover: false },
+  so: { cookLunch: false, cookDinner: false, eatLunch: false, eatDinner: false, workLeftover: false }
+};
+const ldResolved = resolveWeekSchedule({ weekSchedule: lunchDinnerSchedule });
+assert(isWorkLeftoverBlockedForDay(ldResolved.mo) === true && ldResolved.mo.workLeftover === false, 'Mo Mittag Kochen/Essen sperrt Reste zur Arbeit am selben Tag');
+assert(isWorkLeftoverBlockedForDay(ldResolved.di) === true && ldResolved.di.workLeftover === false, 'Di Mittag Essen sperrt Reste zur Arbeit am selben Tag');
+assert(isWorkLeftoverBlockedForDay(ldResolved.mi) === false && ldResolved.mi.workLeftover === true, 'Mi ohne Mittag zu Hause erlaubt Reste zur Arbeit');
+
+const ldRes = computeCookingSessions(lunchDinnerSchedule, { portionsPerMeal: 2, workPortionsPerDay: 1 });
+assert(ldRes.sessions.length === 2, 'Genau 2 Kochsessions (Mo Mittag & Di Abend)');
+assert(ldRes.sessions[0].cookDay === 'mo' && ldRes.sessions[0].meal === 'lunch', 'Erste Session ist Montag Mittag');
+assert(ldRes.sessions[0].homePortions === 9 && ldRes.sessions[0].totalPortions === 9, 'Mo Mittag versorgt Mo Mittag (3) + Mo Abend (4) + Di Mittag (2) = 9 Port. (ist ' + ldRes.sessions[0].totalPortions + ')');
+assert(ldRes.sessions[1].cookDay === 'di' && ldRes.sessions[1].meal === 'dinner', 'Zweite Session ist Dienstag Abend');
+assert(ldRes.sessions[1].homePortions === 5 && ldRes.sessions[1].workPortions === 2 && ldRes.sessions[1].totalPortions === 7, 'Di Abend versorgt Di Abend (5) + Mi Arbeit (2) = 7 Port.');
+
+const ldPlan = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  includeLeftovers: false,
+  weekSchedule: lunchDinnerSchedule,
+  portionsPerMeal: 2,
+  workPortionsPerDay: 1
+}, ['kochherd', 'backofen', 'stabmixer']);
+assert(ldPlan.entries.length === 2 && ldPlan.entries[0].meal === 'lunch' && ldPlan.entries[0].portions === 9 && ldPlan.entries[1].meal === 'dinner' && ldPlan.entries[1].portions === 7, 'Plan übernimmt Mittag/Abend-Sessions und individuelle Portionen korrekt');
+
 // Test: Legacy-Eingaben ohne weekSchedule (Abwärtskompatibilität)
 const legacySingle = generateMenuPlan(CATALOG, { days: ['mo', 'do'], includeLeftovers: false, portionsPerRecipe: 1, workLunch: true }, ['kochherd', 'backofen', 'stabmixer']);
 assert(legacySingle.entries.every(e => e.workLunchPortions === 0), 'Legacy: Bei 1 Portion bleibt keine Extra-Portion für die Arbeit');

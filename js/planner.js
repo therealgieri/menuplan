@@ -392,26 +392,79 @@ export function getNextDayId(dayId) {
   return order[(idx + 1) % order.length];
 }
 
+function parseOptMealPortions(value, min = 1, max = 12) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n) || n < min) return null;
+  return Math.min(max, n);
+}
+
 /**
- * Normalisiert ein Wochenschema (Mo-So mit kochen, essen, arbeit-reste, abends vorkochen).
- * Unterstützt auch Legacy-Eingaben ohne weekSchedule (nur days + workLunch).
+ * Normalisiert ein Wochenschema (Mo–So mit Kochen Mittag/Abend, Essen Mittag/Abend,
+ * Reste zur Arbeit sowie individuellen Portionen pro Tag & Mahlzeit).
+ * Unterstützt auch Legacy-Eingaben (cook/eat oder nur days + workLunch).
  */
 export function resolveWeekSchedule(planInput = {}) {
   const order = WEEKDAYS.map((w) => w.id);
   const schedule = {};
   for (const id of order) {
-    schedule[id] = { cook: false, eat: false, workLeftover: false, prepForNextDays: false, extraPortions: 0 };
+    schedule[id] = {
+      cookLunch: false,
+      cookDinner: false,
+      eatLunch: false,
+      eatDinner: false,
+      workLeftover: false,
+      cook: false,
+      eat: false,
+      prepForNextDays: false,
+      extraPortions: 0,
+      extraPortionsLunch: 0,
+      extraPortionsDinner: 0,
+      lunchPortions: null,
+      dinnerPortions: null,
+      workPortions: null
+    };
   }
 
   if (planInput.weekSchedule && typeof planInput.weekSchedule === 'object') {
     for (const id of order) {
       const dayCfg = planInput.weekSchedule[id] || {};
+      const hasSplit =
+        'cookLunch' in dayCfg ||
+        'cookDinner' in dayCfg ||
+        'eatLunch' in dayCfg ||
+        'eatDinner' in dayCfg;
+      const cookLunch = hasSplit ? Boolean(dayCfg.cookLunch) : false;
+      const cookDinner = hasSplit ? Boolean(dayCfg.cookDinner) : Boolean(dayCfg.cook);
+      const eatLunch = hasSplit ? Boolean(dayCfg.eatLunch) : false;
+      const eatDinner = hasSplit ? Boolean(dayCfg.eatDinner) : Boolean(dayCfg.eat);
+      // Wenn am selben Tag Mittag gekocht oder zu Hause gegessen wird, sind Reste für Arbeit gesperrt
+      const workLeftover = cookLunch || eatLunch ? false : Boolean(dayCfg.workLeftover);
+      const extraLunch = Math.max(0, Math.min(12, Math.round(Number(dayCfg.extraPortionsLunch) || 0)));
+      const extraDinner = Math.max(
+        0,
+        Math.min(
+          12,
+          Math.round(
+            Number(dayCfg.extraPortionsDinner !== undefined ? dayCfg.extraPortionsDinner : dayCfg.extraPortions) || 0
+          )
+        )
+      );
       schedule[id] = {
-        cook: Boolean(dayCfg.cook),
-        eat: Boolean(dayCfg.eat),
-        workLeftover: Boolean(dayCfg.workLeftover),
+        cookLunch,
+        cookDinner,
+        eatLunch,
+        eatDinner,
+        workLeftover,
+        cook: cookLunch || cookDinner,
+        eat: eatLunch || eatDinner,
         prepForNextDays: Boolean(dayCfg.prepForNextDays),
-        extraPortions: Math.max(0, Math.min(12, Math.round(Number(dayCfg.extraPortions) || 0)))
+        extraPortions: extraDinner,
+        extraPortionsLunch: extraLunch,
+        extraPortionsDinner: extraDinner,
+        lunchPortions: parseOptMealPortions(dayCfg.lunchPortions, 1, 12),
+        dinnerPortions: parseOptMealPortions(dayCfg.dinnerPortions, 1, 12),
+        workPortions: parseOptMealPortions(dayCfg.workPortions, 1, 8)
       };
     }
     return schedule;
@@ -422,6 +475,8 @@ export function resolveWeekSchedule(planInput = {}) {
   const workLunch = planInput.workLunch !== false && legacyPortions >= 2;
   for (const d of days) {
     if (!schedule[d]) continue;
+    schedule[d].cookDinner = true;
+    schedule[d].eatDinner = true;
     schedule[d].cook = true;
     schedule[d].eat = true;
     if (workLunch) {
@@ -433,61 +488,101 @@ export function resolveWeekSchedule(planInput = {}) {
 }
 
 /**
- * Ordnet alle markierten Essens- und Arbeits-Reste-Tage den jeweiligen Kochtagen zu
- * und berechnet Portionen je Kochsession (inkl. abends Vorkochen für Folgetage,
- * z. B. Dienstag Abend für Mittwoch & Donnerstag, oder Sonntag für Montag & Dienstag).
+ * Prüft, ob «Reste zur Arbeit» an einem Wochentag durch Kochen/Essen am selben Mittag gesperrt ist.
+ */
+export function isWorkLeftoverBlockedForDay(dayCfg = {}) {
+  return Boolean(dayCfg.cookLunch || dayCfg.eatLunch);
+}
+
+/**
+ * Ordnet alle markierten Essens- (Mittag/Abend) und Arbeits-Reste-Tage chronologisch
+ * der jeweils letzten Kochsession (Mittag oder Abend) zu und berechnet Portionen je Session.
+ * - Kochen Mittag kann Essen Mittag, Essen Abend (gleicher Tag) sowie Folgetage versorgen.
+ * - Reste zur Arbeit stammen immer von einer strikt früheren Kochsession (niemals vom selben Mittag)
+ *   und sind gesperrt, sobald am selben Tag Kochen Mittag oder Essen Mittag aktiv ist.
  */
 export function computeCookingSessions(weekSchedule, options = {}) {
   const order = WEEKDAYS.map((w) => w.id);
   const schedule = resolveWeekSchedule({ weekSchedule });
-  const portionsPerMeal = Math.max(1, Math.min(8, Number(options.portionsPerMeal || 2)));
-  const workPortionsPerDay = Math.max(1, Math.min(4, Number(options.workPortionsPerDay || 1)));
+  const portionsPerMeal = Math.max(1, Math.min(12, Number(options.portionsPerMeal || 2)));
+  const workPortionsPerDay = Math.max(1, Math.min(8, Number(options.workPortionsPerDay || 1)));
 
-  const sessions = order
-    .map((id, idx) => ({ id, idx, cfg: schedule[id] }))
-    .filter((item) => item.cfg.cook)
-    .map(({ id, idx, cfg }) => ({
-      cookDay: id,
-      cookDayIndex: idx,
-      explicitPrepAhead: Boolean(cfg.prepForNextDays),
-      isPrepAhead: Boolean(cfg.prepForNextDays) || !cfg.eat,
-      eatDays: [],
-      workDays: [],
-      homePortions: 0,
-      workPortions: 0,
-      basePortions: 0,
-      extraPortions: Math.max(0, Math.min(12, Math.round(Number(cfg.extraPortions) || 0))),
-      totalPortions: 0,
-      usedFallbackPortions: false
-    }));
+  const sessions = [];
+  for (let idx = 0; idx < order.length; idx++) {
+    const id = order[idx];
+    const cfg = schedule[id];
+    if (cfg.cookLunch) {
+      sessions.push({
+        sessionKey: `${id}-lunch`,
+        cookDay: id,
+        meal: 'lunch',
+        cookDayIndex: idx,
+        slotIndex: idx * 2,
+        explicitPrepAhead: false,
+        isPrepAhead: !cfg.eatLunch,
+        eatMeals: [],
+        eatDays: [],
+        workMeals: [],
+        workDays: [],
+        homePortions: 0,
+        workPortions: 0,
+        basePortions: 0,
+        extraPortions: cfg.extraPortionsLunch,
+        totalPortions: 0,
+        usedFallbackPortions: false
+      });
+    }
+    if (cfg.cookDinner) {
+      sessions.push({
+        sessionKey: `${id}-dinner`,
+        cookDay: id,
+        meal: 'dinner',
+        cookDayIndex: idx,
+        slotIndex: idx * 2 + 1,
+        explicitPrepAhead: Boolean(cfg.prepForNextDays),
+        isPrepAhead: Boolean(cfg.prepForNextDays) || !cfg.eatDinner,
+        eatMeals: [],
+        eatDays: [],
+        workMeals: [],
+        workDays: [],
+        homePortions: 0,
+        workPortions: 0,
+        basePortions: 0,
+        extraPortions: cfg.extraPortionsDinner,
+        totalPortions: 0,
+        usedFallbackPortions: false
+      });
+    }
+  }
 
-  const findSupplyingSession = (targetIdx, { allowSameDay = true, maxWrapDist = 3 } = {}) => {
+  const findSupplyingSession = (targetSlotIdx, { allowSameSlot = true, maxWrapSlots = 6 } = {}) => {
     if (sessions.length === 0) return null;
 
-    if (allowSameDay) {
-      const sameDay = sessions.find((s) => s.cookDayIndex === targetIdx && !s.explicitPrepAhead);
-      if (sameDay) return sameDay;
+    if (allowSameSlot) {
+      const sameSlot = sessions.find((s) => s.slotIndex === targetSlotIdx && !s.explicitPrepAhead);
+      if (sameSlot) return sameSlot;
     }
 
-    // Letzter Kochtag strikt vor targetIdx innerhalb derselben Woche
+    // Letzte Kochsession strikt vor targetSlotIdx innerhalb derselben Woche
     let bestEarlier = null;
     for (const s of sessions) {
-      if (s.cookDayIndex < targetIdx) {
+      if (s.slotIndex < targetSlotIdx) {
         bestEarlier = s;
       }
     }
     if (bestEarlier) return bestEarlier;
 
-    // Wochenübergang (z. B. Sonntag Abend kochen für Montag & Dienstag) innerhalb maxWrapDist Tagen
+    // Wochenübergang (z. B. Sonntag Abend/Mittag kochen für Montag & Dienstag) innerhalb maxWrapSlots (3 Tage = 6 Slots)
     const last = sessions[sessions.length - 1];
-    const dist = (targetIdx - last.cookDayIndex + 7) % 7;
-    if (dist > 0 && dist <= maxWrapDist) {
+    const slotDist = (targetSlotIdx - last.slotIndex + 14) % 14;
+    if (slotDist > 0 && slotDist <= maxWrapSlots) {
       return last;
     }
 
     return null;
   };
 
+  const unassignedEatMeals = [];
   const unassignedEatDays = [];
   const unassignedWorkDays = [];
 
@@ -495,23 +590,38 @@ export function computeCookingSessions(weekSchedule, options = {}) {
     const id = order[idx];
     const cfg = schedule[id];
 
-    if (cfg.eat) {
-      const supplier = findSupplyingSession(idx, { allowSameDay: true, maxWrapDist: 3 });
+    // 1. Mittag: Essen zu Hause ODER Reste zur Arbeit
+    if (cfg.eatLunch) {
+      const port = cfg.lunchPortions !== null ? cfg.lunchPortions : portionsPerMeal;
+      const supplier = findSupplyingSession(idx * 2, { allowSameSlot: true, maxWrapSlots: 6 });
       if (supplier) {
-        supplier.eatDays.push(id);
+        supplier.eatMeals.push({ day: id, meal: 'lunch', portions: port });
+        if (!supplier.eatDays.includes(id)) supplier.eatDays.push(id);
       } else {
-        unassignedEatDays.push(id);
+        unassignedEatMeals.push({ day: id, meal: 'lunch', portions: port });
+        if (!unassignedEatDays.includes(id)) unassignedEatDays.push(id);
       }
-    }
-
-    if (cfg.workLeftover) {
-      // Gekocht wird grundsätzlich am Abend — Reste zur Arbeit stammen immer
-      // von einem strikt früheren Kochabend (niemals vom selben Tag).
-      const supplier = findSupplyingSession(idx, { allowSameDay: false, maxWrapDist: 3 });
+    } else if (cfg.workLeftover && !cfg.cookLunch) {
+      const port = cfg.workPortions !== null ? cfg.workPortions : workPortionsPerDay;
+      const supplier = findSupplyingSession(idx * 2, { allowSameSlot: false, maxWrapSlots: 6 });
       if (supplier) {
+        supplier.workMeals.push({ day: id, meal: 'work', portions: port });
         supplier.workDays.push(id);
       } else {
         unassignedWorkDays.push(id);
+      }
+    }
+
+    // 2. Abend: Essen zu Hause
+    if (cfg.eatDinner) {
+      const port = cfg.dinnerPortions !== null ? cfg.dinnerPortions : portionsPerMeal;
+      const supplier = findSupplyingSession(idx * 2 + 1, { allowSameSlot: true, maxWrapSlots: 6 });
+      if (supplier) {
+        supplier.eatMeals.push({ day: id, meal: 'dinner', portions: port });
+        if (!supplier.eatDays.includes(id)) supplier.eatDays.push(id);
+      } else {
+        unassignedEatMeals.push({ day: id, meal: 'dinner', portions: port });
+        if (!unassignedEatDays.includes(id)) unassignedEatDays.push(id);
       }
     }
   }
@@ -523,19 +633,25 @@ export function computeCookingSessions(weekSchedule, options = {}) {
   let totalPortions = 0;
 
   for (const s of sessions) {
-    s.homePortions = s.eatDays.length * portionsPerMeal;
-    s.workPortions = s.workDays.length * workPortionsPerDay;
+    s.homePortions = s.eatMeals.reduce((sum, m) => sum + m.portions, 0);
+    s.workPortions = s.workMeals.reduce((sum, m) => sum + m.portions, 0);
     if (s.homePortions + s.workPortions > 0) {
       s.basePortions = s.homePortions + s.workPortions;
       s.usedFallbackPortions = false;
     } else {
-      s.basePortions = portionsPerMeal;
+      const fallbackPort =
+        s.meal === 'lunch'
+          ? (schedule[s.cookDay].lunchPortions !== null ? schedule[s.cookDay].lunchPortions : portionsPerMeal)
+          : (schedule[s.cookDay].dinnerPortions !== null ? schedule[s.cookDay].dinnerPortions : portionsPerMeal);
+      s.basePortions = fallbackPort;
       s.usedFallbackPortions = true;
     }
     s.totalPortions = s.basePortions + s.extraPortions;
+    const sameMealEaten =
+      s.meal === 'lunch' ? Boolean(schedule[s.cookDay].eatLunch) : Boolean(schedule[s.cookDay].eatDinner);
     s.isPrepAhead =
       s.explicitPrepAhead ||
-      (!schedule[s.cookDay].eat && (s.eatDays.length > 0 || s.workDays.length > 0));
+      (!sameMealEaten && (s.eatMeals.length > 0 || s.workMeals.length > 0));
 
     totalHomePortions += s.homePortions;
     totalWorkPortions += s.workPortions;
@@ -547,6 +663,7 @@ export function computeCookingSessions(weekSchedule, options = {}) {
   return {
     sessions,
     cookDays: sessions.map((s) => s.cookDay),
+    unassignedEatMeals,
     unassignedEatDays,
     unassignedWorkDays,
     totalHomePortions,
@@ -1063,10 +1180,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const legacyPortions = Math.max(1, Math.min(20, Number(planInput.portionsPerRecipe || 4)));
   const legacyWorkLunch = planInput.workLunch !== false && legacyPortions >= 2;
   const portionsPerMeal = hasExplicitSchedule
-    ? Math.max(1, Math.min(8, Number(planInput.portionsPerMeal || 2)))
+    ? Math.max(1, Math.min(12, Number(planInput.portionsPerMeal || 2)))
     : Math.max(1, legacyPortions - (legacyWorkLunch ? 1 : 0));
   const workPortionsPerDay = hasExplicitSchedule
-    ? Math.max(1, Math.min(4, Number(planInput.workPortionsPerDay || 1)))
+    ? Math.max(1, Math.min(8, Number(planInput.workPortionsPerDay || 1)))
     : 1;
 
   const sessionSummary = computeCookingSessions(schedule, {
@@ -1082,18 +1199,23 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       .map((id) => (WEEKDAYS.find((w) => w.id === id) || { short: id }).short)
       .join(', ');
     notices.push(
-      `Reste zur Arbeit an ${dayLabels} konnten nicht zugeordnet werden: Gekocht wird abends, daher braucht es einen früheren Kochabend (z. B. am Vortag).`
+      `Reste zur Arbeit an ${dayLabels} konnten nicht zugeordnet werden: Es braucht eine frühere Kochsession davor (z. B. am Vortag oder Sonntag).`
     );
   }
 
   if (sessions.length === 0) {
     sessions = [
       {
+        sessionKey: 'mo-dinner',
         cookDay: 'mo',
+        meal: 'dinner',
         cookDayIndex: 0,
+        slotIndex: 1,
         explicitPrepAhead: false,
         isPrepAhead: false,
+        eatMeals: [{ day: 'mo', meal: 'dinner', portions: portionsPerMeal }],
         eatDays: ['mo'],
+        workMeals: [],
         workDays: [],
         homePortions: portionsPerMeal,
         workPortions: 0,
@@ -1103,7 +1225,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
         usedFallbackPortions: true
       }
     ];
-    notices.push('Kein Kochtag markiert — es wurde automatisch Montag als Kochtag gewählt.');
+    notices.push('Kein Kochtag markiert — es wurde automatisch Montag Abend als Kochsession gewählt.');
   }
 
   const count = sessions.length;
@@ -1203,7 +1325,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
         entryId: `leftover-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
         recipeId: assignedLeftover.recipe.id,
         day: session.cookDay,
+        meal: session.meal || 'dinner',
         prepForNextDays: session.isPrepAhead,
+        eatMeals: (session.eatMeals || []).map((m) => ({ ...m })),
+        workMeals: (session.workMeals || []).map((m) => ({ ...m })),
         eatDays: [...session.eatDays],
         workDays: [...session.workDays],
         homePortions: session.homePortions,
@@ -1279,7 +1404,10 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
       entryId: `entry-${Date.now()}-${slot}-${Math.random().toString(36).slice(2, 6)}`,
       recipeId: best.recipe.id,
       day: session.cookDay,
+      meal: session.meal || 'dinner',
       prepForNextDays: session.isPrepAhead,
+      eatMeals: (session.eatMeals || []).map((m) => ({ ...m })),
+      workMeals: (session.workMeals || []).map((m) => ({ ...m })),
       eatDays: [...session.eatDays],
       workDays: [...session.workDays],
       homePortions: session.homePortions,

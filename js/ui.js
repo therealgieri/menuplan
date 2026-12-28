@@ -26,6 +26,7 @@ import {
   applyLeftoverToNextCookDay,
   getNextDayId,
   resolveWeekSchedule,
+  isWorkLeftoverBlockedForDay,
   computeCookingSessions,
   isRecipeCompatibleWithAppliances,
   parseIngredientLines,
@@ -825,81 +826,139 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   // ==================== VIEWS ====================
 
+  function getMealLabel(meal) {
+    return meal === 'lunch' ? 'Mittag' : 'Abend';
+  }
+
   function renderWeekScheduleMatrix(state, { showPortionSteppers = true } = {}) {
     const { planInput, setup } = state;
     const schedule = resolveWeekSchedule(planInput);
     const portionsPerMeal = Math.max(
       1,
-      Math.min(8, Number(planInput.portionsPerMeal || setup.defaultPortions || 2))
+      Math.min(12, Number(planInput.portionsPerMeal || setup.defaultPortions || 2))
     );
-    const workPortionsPerDay = Math.max(1, Math.min(4, Number(planInput.workPortionsPerDay || 1)));
+    const workPortionsPerDay = Math.max(1, Math.min(8, Number(planInput.workPortionsPerDay || 1)));
     const summary = computeCookingSessions(schedule, {
       portionsPerMeal,
       workPortionsPerDay
     });
 
-    const cookCount = summary.sessions.length;
-    const eatCount = WEEKDAYS.filter((w) => schedule[w.id].eat).length;
+    const cookLunchCount = WEEKDAYS.filter((w) => schedule[w.id].cookLunch).length;
+    const cookDinnerCount = WEEKDAYS.filter((w) => schedule[w.id].cookDinner).length;
+    const eatLunchCount = WEEKDAYS.filter((w) => schedule[w.id].eatLunch).length;
+    const eatDinnerCount = WEEKDAYS.filter((w) => schedule[w.id].eatDinner).length;
     const workCount = WEEKDAYS.filter((w) => schedule[w.id].workLeftover).length;
+    const cookCount = summary.sessions.length;
 
-    const rows = [
+    const groups = [
       {
-        field: 'cook',
         icon: icon('cook', 15),
-        label: 'Kochen (Abend)',
-        hint: 'An welchen Abenden kochst du?',
-        count: cookCount,
-        chipClass: 'day-chip-cook'
+        title: 'Kochen',
+        totalCount: cookCount,
+        unit: cookCount === 1 ? 'Mal' : 'Mal',
+        rows: [
+          { field: 'cookLunch', subLabel: 'Mittag', chipClass: 'day-chip-cook', count: cookLunchCount },
+          { field: 'cookDinner', subLabel: 'Abend', chipClass: 'day-chip-cook', count: cookDinnerCount }
+        ]
       },
       {
-        field: 'eat',
         icon: icon('eat', 15),
-        label: 'Essen (zu Hause)',
-        hint: 'An welchen Abenden isst du davon?',
-        count: eatCount,
-        chipClass: 'day-chip-eat'
+        title: 'Essen zu Hause',
+        totalCount: eatLunchCount + eatDinnerCount,
+        unit: eatLunchCount + eatDinnerCount === 1 ? 'Mahlzeit' : 'Mahlzeiten',
+        rows: [
+          { field: 'eatLunch', subLabel: 'Mittag', chipClass: 'day-chip-eat', count: eatLunchCount },
+          { field: 'eatDinner', subLabel: 'Abend', chipClass: 'day-chip-eat', count: eatDinnerCount }
+        ]
       },
       {
-        field: 'workLeftover',
         icon: icon('work', 15),
-        label: 'Reste zur Arbeit',
-        hint: 'Mittags mitnehmen (erst ab dem Folgetag nach einem Kochabend)',
-        count: workCount,
-        chipClass: 'day-chip-work'
+        title: 'Reste zur Arbeit',
+        hint: 'Gesperrt, wenn am selben Mittag zu Hause gekocht oder gegessen wird',
+        totalCount: workCount,
+        unit: workCount === 1 ? 'Tag' : 'Tage',
+        rows: [
+          { field: 'workLeftover', subLabel: 'Mittag', chipClass: 'day-chip-work', count: workCount }
+        ]
       }
     ];
 
-    const cookDaySummaryLabels = summary.sessions
-      .map((s) => (s.isPrepAhead ? `${getWeekdayShort(s.cookDay)} Abend` : getWeekdayShort(s.cookDay)))
+    const cookSessionLabels = summary.sessions
+      .map((s) => `${getWeekdayShort(s.cookDay)} ${getMealLabel(s.meal)}`)
       .join(', ');
 
     return `
-      <div class="week-matrix">
-        ${rows
-          .map(
-            (row) => `
-            <div class="week-matrix-row">
-              <div class="week-matrix-head">
-                <span class="week-matrix-label">${row.icon} <strong>${row.label}</strong> <small>${row.hint}</small></span>
-                <span class="chip chip-sm tabular">${row.count} ${row.count === 1 ? 'Tag' : 'Tage'}</span>
+      ${
+        showPortionSteppers
+          ? `<div class="grid-2" style="margin-bottom:16px;">
+              <div class="stepper-box">
+                <div class="stepper-label">
+                  <strong>Standard Essen zu Hause</strong>
+                  <small>Personen pro Mahlzeit (unten pro Tag anpassbar)</small>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="-1" aria-label="Weniger Standard-Personen">−</button>
+                  <span class="stepper-value tabular">${portionsPerMeal}</span>
+                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="1" aria-label="Mehr Standard-Personen">+</button>
+                </div>
               </div>
-              <div class="day-chips">
-                ${WEEKDAYS.map((d) => {
-                  const active = Boolean(schedule[d.id][row.field]);
-                  return `
-                    <button
-                      type="button"
-                      class="day-chip ${row.chipClass} ${active ? 'selected' : ''}"
-                      data-action="toggle-schedule-cell"
-                      data-day="${d.id}"
-                      data-field="${row.field}"
-                      aria-pressed="${active ? 'true' : 'false'}"
-                      aria-label="${d.label}: ${row.label}"
-                    >
-                      ${d.short}
-                    </button>
-                  `;
-                }).join('')}
+              <div class="stepper-box">
+                <div class="stepper-label">
+                  <strong>Standard Reste Arbeit</strong>
+                  <small>Portionen pro Arbeitstag (unten anpassbar)</small>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" data-action="step-work-portions" data-delta="-1" aria-label="Weniger Standard-Arbeitsportionen">−</button>
+                  <span class="stepper-value tabular">${workPortionsPerDay}</span>
+                  <button type="button" class="stepper-btn" data-action="step-work-portions" data-delta="1" aria-label="Mehr Standard-Arbeitsportionen">+</button>
+                </div>
+              </div>
+            </div>`
+          : ''
+      }
+
+      <div class="week-matrix">
+        ${groups
+          .map(
+            (grp) => `
+            <div class="week-matrix-group">
+              <div class="week-matrix-head">
+                <span class="week-matrix-label">${grp.icon} <strong>${grp.title}</strong>${grp.hint ? ` <small>${grp.hint}</small>` : ''}</span>
+                <span class="chip chip-sm tabular">${grp.totalCount} ${grp.unit}</span>
+              </div>
+              <div class="week-matrix-subrows">
+                ${grp.rows
+                  .map(
+                    (row) => `
+                    <div class="week-matrix-subrow">
+                      <span class="week-subrow-tag">${row.subLabel}</span>
+                      <div class="day-chips">
+                        ${WEEKDAYS.map((d) => {
+                          const dayCfg = schedule[d.id];
+                          const blocked = row.field === 'workLeftover' && isWorkLeftoverBlockedForDay(dayCfg);
+                          const active = !blocked && Boolean(dayCfg[row.field]);
+                          return `
+                            <button
+                              type="button"
+                              class="day-chip ${row.chipClass} ${active ? 'selected' : ''} ${blocked ? 'day-chip-disabled' : ''}"
+                              data-action="toggle-schedule-cell"
+                              data-day="${d.id}"
+                              data-field="${row.field}"
+                              aria-pressed="${active ? 'true' : 'false'}"
+                              aria-disabled="${blocked ? 'true' : 'false'}"
+                              ${blocked ? 'disabled' : ''}
+                              title="${blocked ? `${d.label} Mittag wird zu Hause gekocht/gegessen — Reste zur Arbeit nicht aktivierbar` : `${d.label} ${row.subLabel}: ${grp.title}`}"
+                              aria-label="${d.label} ${row.subLabel}: ${grp.title}"
+                            >
+                              ${d.short}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `
+                  )
+                  .join('')}
               </div>
             </div>
           `
@@ -911,81 +970,114 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         summary.sessions.length > 0
           ? `<div class="cook-plan-preview">
               <div class="cook-plan-preview-head">
-                <span>Kochsessions (Grundportionen + Extra)</span>
+                <span>Aktive Mahlzeiten & Personen pro Tag</span>
                 <span class="tabular">
                   <strong>${summary.totalBasePortions} Basis</strong>${summary.totalExtraPortions > 0 ? ` + <strong>${summary.totalExtraPortions} Extra</strong>` : ''} = <strong>${summary.totalPortions} Port.</strong>
                 </span>
               </div>
               ${summary.sessions
                 .map((s) => {
-                  const sameDayEaten = Boolean(schedule[s.cookDay].eat);
-                  const eatText =
-                    s.eatDays.length > 0
-                      ? `${icon('eat', 13)} Essen: ${s.eatDays.map(getWeekdayShort).join(', ')} (${s.homePortions} Port.)`
-                      : '';
-                  const workText =
-                    s.workDays.length > 0
-                      ? `${icon('work', 13)} Arbeit: ${s.workDays.map(getWeekdayShort).join(', ')} (${s.workPortions} Port.)`
-                      : '';
-                  const detailParts = [eatText, workText].filter(Boolean);
+                  const mealRows = [
+                    ...(s.eatMeals || []).map((m) => ({
+                      day: m.day,
+                      meal: m.meal,
+                      label: `${getWeekdayShort(m.day)} ${getMealLabel(m.meal)}`,
+                      kind: 'Essen zu Hause',
+                      portions: m.portions,
+                      isCustom:
+                        (m.meal === 'lunch' ? schedule[m.day].lunchPortions : schedule[m.day].dinnerPortions) !== null,
+                      unitShort: 'Pers.'
+                    })),
+                    ...(s.workMeals || []).map((m) => ({
+                      day: m.day,
+                      meal: 'work',
+                      label: `${getWeekdayShort(m.day)} Mittag`,
+                      kind: 'Reste Arbeit',
+                      portions: m.portions,
+                      isCustom: schedule[m.day].workPortions !== null,
+                      unitShort: 'Port.'
+                    }))
+                  ];
 
                   return `
-                    <div class="cook-session-row ${s.isPrepAhead ? 'prep-ahead' : ''}">
-                      <div class="cook-session-info">
-                        <strong>
+                    <div class="cook-session-card ${s.isPrepAhead ? 'prep-ahead' : ''}">
+                      <div class="cook-session-top">
+                        <div class="cook-session-info">
+                          <strong>
+                            ${
+                              s.isPrepAhead
+                                ? `${icon('moon', 14)} ${getWeekdayLabel(s.cookDay)} ${getMealLabel(s.meal)} (Vorkochen)`
+                                : `${icon('cook', 14)} ${getWeekdayLabel(s.cookDay)} ${getMealLabel(s.meal)} kochen`
+                            }
+                          </strong>
                           ${
-                            s.isPrepAhead
-                              ? `${icon('moon', 14)} ${getWeekdayLabel(s.cookDay)} Abend (Vorkochen)`
-                              : `${icon('cook', 14)} ${getWeekdayLabel(s.cookDay)} kochen`
+                            mealRows.length === 0
+                              ? `<small>Standard-Basis ${s.basePortions} Port. (markiere Essens-/Arbeitstage oben)</small>`
+                              : ''
                           }
-                        </strong>
-                        <small>
-                          ${
-                            detailParts.length > 0
-                              ? detailParts.join(' · ')
-                              : `Standard-Basis ${s.basePortions} Port. (markiere Essens-/Arbeitstage oben)`
-                          }
-                        </small>
-                      </div>
-                      <div class="cook-session-right">
-                        <div class="session-extra-control" aria-label="Extra-Portionen für ${getWeekdayLabel(s.cookDay)}">
-                          <span class="session-extra-label">Extra</span>
-                          <div class="stepper">
-                            <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-session-extra" data-day="${s.cookDay}" data-delta="-1" aria-label="Weniger Extra-Portionen für ${getWeekdayLabel(s.cookDay)}" ${s.extraPortions <= 0 ? 'disabled' : ''}>−</button>
-                            <span class="stepper-value tabular session-extra-val">${s.extraPortions}</span>
-                            <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-session-extra" data-day="${s.cookDay}" data-delta="1" aria-label="Mehr Extra-Portionen für ${getWeekdayLabel(s.cookDay)}">+</button>
-                          </div>
                         </div>
-                        <span class="chip chip-sm tabular ${s.extraPortions > 0 ? 'chip-ok' : ''}">
-                          ${
-                            s.extraPortions > 0
-                              ? `<strong>${s.basePortions} + ${s.extraPortions} = ${s.totalPortions} Port.</strong>`
-                              : `<strong>${s.basePortions} Port.</strong>`
-                          }
-                        </span>
+                        <div class="cook-session-right">
+                          <div class="session-extra-control" aria-label="Extra-Portionen für ${getWeekdayLabel(s.cookDay)} ${getMealLabel(s.meal)}">
+                            <span class="session-extra-label">Extra</span>
+                            <div class="stepper">
+                              <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-session-extra" data-day="${s.cookDay}" data-meal="${s.meal}" data-delta="-1" aria-label="Weniger Extra-Portionen" ${s.extraPortions <= 0 ? 'disabled' : ''}>−</button>
+                              <span class="stepper-value tabular session-extra-val">${s.extraPortions}</span>
+                              <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-session-extra" data-day="${s.cookDay}" data-meal="${s.meal}" data-delta="1" aria-label="Mehr Extra-Portionen">+</button>
+                            </div>
+                          </div>
+                          <span class="chip chip-sm tabular ${s.extraPortions > 0 ? 'chip-ok' : ''}">
+                            <strong>${s.totalPortions} Port.</strong>
+                          </span>
+                        </div>
                       </div>
+                      ${
+                        mealRows.length > 0
+                          ? `<div class="session-meals-list">
+                              ${mealRows
+                                .map(
+                                  (m) => `
+                                  <div class="session-meal-item">
+                                    <span class="session-meal-name">
+                                      <strong>${m.label}</strong>
+                                      <small>${m.kind}</small>
+                                    </span>
+                                    <div class="session-meal-stepper">
+                                      <div class="stepper">
+                                        <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-meal-portions" data-day="${m.day}" data-meal="${m.meal}" data-delta="-1" aria-label="Weniger für ${m.label}" ${m.portions <= 1 ? 'disabled' : ''}>−</button>
+                                        <span class="stepper-value tabular session-meal-val ${m.isCustom ? 'is-custom' : ''}">${m.portions}</span>
+                                        <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-meal-portions" data-day="${m.day}" data-meal="${m.meal}" data-delta="1" aria-label="Mehr für ${m.label}">+</button>
+                                      </div>
+                                      <span class="session-meal-unit">${m.unitShort}</span>
+                                    </div>
+                                  </div>
+                                `
+                                )
+                                .join('')}
+                            </div>`
+                          : ''
+                      }
                     </div>
                   `;
                 })
                 .join('')}
             </div>`
           : `<div class="notice-box" style="margin-top:12px;margin-bottom:0;">
-              Markiere oben mindestens 1 Tag bei <strong>${icon('cook', 14)} Kochen</strong>, damit dein Menüplan erstellt werden kann.
+              Markiere oben mindestens 1 Termin bei <strong>${icon('cook', 14)} Kochen</strong> (Mittag oder Abend), damit dein Menüplan erstellt werden kann.
             </div>`
       }
 
       ${
-        summary.unassignedEatDays.length > 0 || summary.unassignedWorkDays.length > 0
+        summary.unassignedEatMeals.length > 0 || summary.unassignedWorkDays.length > 0
           ? `<div class="notice-box" style="margin-top:10px;margin-bottom:0;">
               <ul>
                 ${
-                  summary.unassignedEatDays.length > 0
-                    ? `<li>Für <strong>Essen</strong> an ${summary.unassignedEatDays.map(getWeekdayShort).join(', ')} ist noch kein Kochtag davor markiert (z. B. am Vortag oder Sonntag).</li>`
+                  summary.unassignedEatMeals.length > 0
+                    ? `<li>Für <strong>Essen</strong> (${summary.unassignedEatMeals.map((m) => `${getWeekdayShort(m.day)} ${getMealLabel(m.meal)}`).join(', ')}) ist noch keine Kochsession davor markiert.</li>`
                     : ''
                 }
                 ${
                   summary.unassignedWorkDays.length > 0
-                    ? `<li>Für <strong>Reste zur Arbeit</strong> an ${summary.unassignedWorkDays.map(getWeekdayShort).join(', ')} gibt es keinen früheren Kochabend (gekocht wird abends — Reste können frühestens am Folgetag mitgenommen werden, z. B. am Vortag oder Sonntag kochen).</li>`
+                    ? `<li>Für <strong>Reste zur Arbeit</strong> (${summary.unassignedWorkDays.map(getWeekdayShort).join(', ')}) gibt es keine frühere Kochsession (z. B. am Vortag oder Sonntag kochen).</li>`
                     : ''
                 }
               </ul>
@@ -994,40 +1086,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       }
 
       ${
-        showPortionSteppers
-          ? `<div class="grid-2" style="margin-top:12px;">
-              <div class="stepper-box">
-                <div class="stepper-label">
-                  <strong>Personen beim Essen</strong>
-                  <small>Portionen pro markiertem Essenstag</small>
-                </div>
-                <div class="stepper">
-                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="-1" aria-label="Weniger Personen">−</button>
-                  <span class="stepper-value tabular">${portionsPerMeal}</span>
-                  <button type="button" class="stepper-btn" data-action="step-portions-per-meal" data-delta="1" aria-label="Mehr Personen">+</button>
-                </div>
-              </div>
-              <div class="stepper-box">
-                <div class="stepper-label">
-                  <strong>Reste für Arbeit</strong>
-                  <small>Portionen pro markiertem Arbeitstag</small>
-                </div>
-                <div class="stepper">
-                  <button type="button" class="stepper-btn" data-action="step-work-portions" data-delta="-1" aria-label="Weniger Arbeits-Portionen">−</button>
-                  <span class="stepper-value tabular">${workPortionsPerDay}</span>
-                  <button type="button" class="stepper-btn" data-action="step-work-portions" data-delta="1" aria-label="Mehr Arbeits-Portionen">+</button>
-                </div>
-              </div>
-            </div>
-
-            ${
-              cookCount > 0
-                ? `<div class="helper-banner tabular">
-                    <span>${icon('calendar', 16)}</span>
-                    <span><strong>${cookCount} ${cookCount === 1 ? 'Kochtag' : 'Kochtage'}</strong> (${escapeHtml(cookDaySummaryLabels)}) = <strong>${cookCount} ${cookCount === 1 ? 'Hauptgericht' : 'Hauptgerichte'}</strong> · <strong>${summary.totalPortions} Portionen</strong> total (${summary.totalHomePortions}× Essen${summary.totalWorkPortions > 0 ? ` · <strong>${summary.totalWorkPortions}× Arbeit</strong>` : ''}${summary.totalExtraPortions > 0 ? ` · <strong>+${summary.totalExtraPortions} Extra</strong>` : ''}).</span>
-                  </div>`
-                : ''
-            }`
+        showPortionSteppers && cookCount > 0
+          ? `<div class="helper-banner tabular" style="margin-top:12px;">
+              <span>${icon('calendar', 16)}</span>
+              <span><strong>${cookCount} ${cookCount === 1 ? 'Kochsession' : 'Kochsessions'}</strong> (${escapeHtml(cookSessionLabels)}) = <strong>${cookCount} ${cookCount === 1 ? 'Hauptgericht' : 'Hauptgerichte'}</strong> · <strong>${summary.totalPortions} Portionen</strong> total (${summary.totalHomePortions}× Essen${summary.totalWorkPortions > 0 ? ` · <strong>${summary.totalWorkPortions}× Arbeit</strong>` : ''}${summary.totalExtraPortions > 0 ? ` · <strong>+${summary.totalExtraPortions} Extra</strong>` : ''}).</span>
+            </div>`
           : ''
       }
     `;
@@ -1039,15 +1102,17 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const schedule = resolveWeekSchedule(planInput);
     const portionsPerMeal = Math.max(
       1,
-      Math.min(8, Number(planInput.portionsPerMeal || setup.defaultPortions || 2))
+      Math.min(12, Number(planInput.portionsPerMeal || setup.defaultPortions || 2))
     );
-    const workPortionsPerDay = Math.max(1, Math.min(4, Number(planInput.workPortionsPerDay || 1)));
+    const workPortionsPerDay = Math.max(1, Math.min(8, Number(planInput.workPortionsPerDay || 1)));
     const sessionSummary = computeCookingSessions(schedule, {
       portionsPerMeal,
       workPortionsPerDay
     });
     const cookCount = sessionSummary.sessions.length;
-    const cookDaysShort = sessionSummary.sessions.map((s) => getWeekdayShort(s.cookDay)).join(', ');
+    const cookDaysShort = sessionSummary.sessions
+      .map((s) => `${getWeekdayShort(s.cookDay)} ${getMealLabel(s.meal)}`)
+      .join(', ');
     const pantry = planInput.pantry || [];
     const sumTargets = Object.values(planInput.targets).reduce((acc, v) => acc + (Number(v) || 0), 0);
     const isFirstVisit = !setup.completed;
@@ -1388,10 +1453,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       ${orderedDayIds
         .map((dayId) => {
-          const items = resolvedEntries.filter((x) => x.entry.day === dayId);
+          const items = resolvedEntries
+            .filter((x) => x.entry.day === dayId)
+            .sort((a, b) => (a.entry.meal === 'lunch' ? 0 : 1) - (b.entry.meal === 'lunch' ? 0 : 1));
           const allPrepAhead = items.length > 0 && items.every((x) => x.entry.prepForNextDays);
           return `
-            <h2 class="day-group-title">${getWeekdayLabel(dayId)}${allPrepAhead ? ' · Abends vorkochen' : ''}</h2>
+            <h2 class="day-group-title">${getWeekdayLabel(dayId)}${allPrepAhead ? ' · Vorkochen' : ''}</h2>
             ${items
               .map(({ entry, recipe }) => {
                 const info = evaluatedMap.get(entry.entryId);
@@ -1432,20 +1499,29 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                               : ''
                           }
                           ${
-                            entry.prepForNextDays
-                              ? `<div class="prep-ahead-chip">${icon('moon', 13)} Vorgekocht am ${getWeekdayLabel(entry.day)} Abend</div>`
+                            entry.meal
+                              ? `<div class="chip chip-sm">${icon('cook', 12)} ${getMealLabel(entry.meal)}</div>`
                               : ''
                           }
                           ${
-                            Array.isArray(entry.eatDays) && entry.eatDays.length > 0
-                              ? `<div class="eat-days-chip">${icon('eat', 13)} Essen: ${entry.eatDays.map(getWeekdayShort).join(', ')}${entry.homePortions > 0 ? ` (${entry.homePortions} Port.)` : ''}</div>`
+                            entry.prepForNextDays
+                              ? `<div class="prep-ahead-chip">${icon('moon', 13)} Vorgekocht am ${getWeekdayLabel(entry.day)} ${getMealLabel(entry.meal)}</div>`
                               : ''
+                          }
+                          ${
+                            Array.isArray(entry.eatMeals) && entry.eatMeals.length > 0
+                              ? `<div class="eat-days-chip">${icon('eat', 13)} Essen: ${entry.eatMeals.map((m) => `${getWeekdayShort(m.day)} ${getMealLabel(m.meal)} (${m.portions})`).join(', ')}</div>`
+                              : Array.isArray(entry.eatDays) && entry.eatDays.length > 0
+                                ? `<div class="eat-days-chip">${icon('eat', 13)} Essen: ${entry.eatDays.map(getWeekdayShort).join(', ')}${entry.homePortions > 0 ? ` (${entry.homePortions} Port.)` : ''}</div>`
+                                : ''
                           }
                           ${
                             entry.workLunchPortions > 0
-                              ? Array.isArray(entry.workDays) && entry.workDays.length > 0
-                                ? `<div class="work-lunch-chip">${icon('work', 13)} Arbeit Reste: ${entry.workDays.map(getWeekdayShort).join(', ')} (${entry.workLunchPortions} Port.)</div>`
-                                : `<div class="work-lunch-chip">${icon('work', 13)} ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
+                              ? Array.isArray(entry.workMeals) && entry.workMeals.length > 0
+                                ? `<div class="work-lunch-chip">${icon('work', 13)} Arbeit Reste: ${entry.workMeals.map((m) => `${getWeekdayShort(m.day)} (${m.portions})`).join(', ')}</div>`
+                                : Array.isArray(entry.workDays) && entry.workDays.length > 0
+                                  ? `<div class="work-lunch-chip">${icon('work', 13)} Arbeit Reste: ${entry.workDays.map(getWeekdayShort).join(', ')} (${entry.workLunchPortions} Port.)</div>`
+                                  : `<div class="work-lunch-chip">${icon('work', 13)} ${entry.workLunchPortions} Portion zur Arbeit (${getWeekdayLabel(getNextDayId(entry.day))}) · ${Math.max(0, entry.portions - entry.workLunchPortions)} zu Hause</div>`
                               : ''
                           }
                           ${
@@ -1614,8 +1690,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               isAppleDevice()
                 ? `<h2 class="card-title" style="margin-bottom:2px;">An Apple Erinnerungen senden</h2>
                    <p class="card-sub" style="margin-bottom:0;">1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.</p>`
-                : `<h2 class="card-title" style="margin-bottom:2px;">Einkaufsliste exportieren & teilen</h2>
-                   <p class="card-sub" style="margin-bottom:0;">Direkt teilen (z. B. Google Keep, Notizen, WhatsApp), als PDF sichern oder kopieren.</p>`
+                : `<h2 class="card-title" style="margin-bottom:2px;">An Android-App senden</h2>
+                   <p class="card-sub" style="margin-bottom:0;">Direkt teilen an Google Keep, Bring!, Todoist, Samsung Notes oder WhatsApp (1 Artikel pro Zeile).</p>`
             }
           </div>
           <div style="text-align:right;" class="tabular">
@@ -1631,9 +1707,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                  <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
                  <button type="button" class="btn" data-action="copy-list">Liste kopieren</button>
                  ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="share-list">Teilen</button>` : ''}`
-              : `${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn btn-primary" data-action="share-list">Teilen (Keep / Notizen / App)</button>` : `<button type="button" class="btn btn-primary" data-action="copy-list">Liste kopieren</button>`}
-                 <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF exportieren</button>
-                 ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="copy-list">Liste kopieren</button>` : ''}`
+              : `${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn btn-primary" data-action="share-list">An Android-App teilen</button>` : `<button type="button" class="btn btn-primary" data-action="copy-list">Als Checkliste kopieren</button>`}
+                 <button type="button" class="btn" data-action="open-bring">In Bring! öffnen</button>
+                 ${typeof navigator !== 'undefined' && navigator.share ? `<button type="button" class="btn" data-action="copy-list">Als Checkliste kopieren</button>` : ''}
+                 <button type="button" class="btn" data-action="export-shopping-pdf">${icon('pdf', 14)} Als PDF</button>`
           }
         </div>
 
@@ -1661,7 +1738,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             <li>Danach genügt ein einziger Tipp auf <strong>«In Erinnerungen öffnen»</strong>.</li>
           </ol>
         </details>`
-            : ''
+            : `<details>
+          <summary>So übernimmst du die Liste auf Android (Google Keep, Bring!, Todoist, Notes)</summary>
+          <ol class="shortcut-steps">
+            <li><strong>Google Keep / Samsung Notes / Todoist / WhatsApp:</strong> Tippe auf <strong>«An Android-App teilen»</strong> und wähle deine App. Da jeder Artikel auf einer eigenen Zeile steht, erstellt Google Keep über <em>+ → Kästchen</em> sofort abhakbare Checkboxen.</li>
+            <li><strong>Bring!:</strong> Tippe auf <strong>«In Bring! öffnen»</strong> (die Liste wird automatisch kopiert) oder wähle Bring! im Android-Teilen-Menü.</li>
+          </ol>
+        </details>`
         }
       </div>
 
@@ -2690,14 +2773,31 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const field = actionEl.dataset.field;
       const currentSchedule = resolveWeekSchedule(state.planInput);
       const dayCfg = { ...currentSchedule[day] };
+
+      // Reste zur Arbeit ist gesperrt, sobald am selben Tag Mittag gekocht oder gegessen wird
+      if (field === 'workLeftover' && isWorkLeftoverBlockedForDay(dayCfg)) {
+        return;
+      }
+
       dayCfg[field] = !dayCfg[field];
-      if (field === 'cook' && !dayCfg.cook) {
+
+      if ((field === 'cookLunch' || field === 'eatLunch') && (dayCfg.cookLunch || dayCfg.eatLunch)) {
+        dayCfg.workLeftover = false;
+      }
+      if (field === 'cookLunch' && !dayCfg.cookLunch) {
+        dayCfg.extraPortionsLunch = 0;
+      }
+      if (field === 'cookDinner' && !dayCfg.cookDinner) {
         dayCfg.prepForNextDays = false;
+        dayCfg.extraPortionsDinner = 0;
         dayCfg.extraPortions = 0;
       }
-      if (field === 'eat' && !dayCfg.eat) {
+      if (field === 'eatDinner' && !dayCfg.eatDinner) {
         dayCfg.prepForNextDays = false;
       }
+      dayCfg.cook = Boolean(dayCfg.cookLunch || dayCfg.cookDinner);
+      dayCfg.eat = Boolean(dayCfg.eatLunch || dayCfg.eatDinner);
+
       const nextSchedule = { ...currentSchedule, [day]: dayCfg };
       const cookDays = WEEKDAYS.map((w) => w.id).filter((id) => nextSchedule[id].cook);
       const anyWork = WEEKDAYS.some((w) => nextSchedule[w.id].workLeftover);
@@ -2717,7 +2817,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const day = actionEl.dataset.day;
       const currentSchedule = resolveWeekSchedule(state.planInput);
       const dayCfg = { ...currentSchedule[day] };
-      if (!dayCfg.cook) return;
+      if (!dayCfg.cookDinner) return;
       dayCfg.prepForNextDays = !dayCfg.prepForNextDays;
       const nextSchedule = { ...currentSchedule, [day]: dayCfg };
       setState({
@@ -2732,11 +2832,55 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'step-session-extra') {
       const day = actionEl.dataset.day;
+      const meal = actionEl.dataset.meal || 'dinner';
       const delta = Number(actionEl.dataset.delta || 0);
       const currentSchedule = resolveWeekSchedule(state.planInput);
       const dayCfg = { ...currentSchedule[day] };
-      if (!dayCfg.cook) return;
-      dayCfg.extraPortions = Math.max(0, Math.min(12, Number(dayCfg.extraPortions || 0) + delta));
+      if (meal === 'lunch') {
+        if (!dayCfg.cookLunch) return;
+        dayCfg.extraPortionsLunch = Math.max(0, Math.min(12, Number(dayCfg.extraPortionsLunch || 0) + delta));
+      } else {
+        if (!dayCfg.cookDinner) return;
+        const nextVal = Math.max(0, Math.min(12, Number(dayCfg.extraPortionsDinner || 0) + delta));
+        dayCfg.extraPortionsDinner = nextVal;
+        dayCfg.extraPortions = nextVal;
+      }
+      const nextSchedule = { ...currentSchedule, [day]: dayCfg };
+      setState({
+        planInput: {
+          ...state.planInput,
+          weekSchedule: nextSchedule
+        }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'step-meal-portions') {
+      const day = actionEl.dataset.day;
+      const meal = actionEl.dataset.meal;
+      const delta = Number(actionEl.dataset.delta || 0);
+      const currentSchedule = resolveWeekSchedule(state.planInput);
+      const dayCfg = { ...currentSchedule[day] };
+      const defaultHome = Math.max(1, Math.min(12, Number(state.planInput.portionsPerMeal || state.setup.defaultPortions || 2)));
+      const defaultWork = Math.max(1, Math.min(8, Number(state.planInput.workPortionsPerDay || 1)));
+
+      if (meal === 'lunch') {
+        const cur = dayCfg.lunchPortions !== null ? dayCfg.lunchPortions : defaultHome;
+        const next = Math.max(1, Math.min(12, cur + delta));
+        dayCfg.lunchPortions = next === defaultHome ? null : next;
+      } else if (meal === 'dinner') {
+        const cur = dayCfg.dinnerPortions !== null ? dayCfg.dinnerPortions : defaultHome;
+        const next = Math.max(1, Math.min(12, cur + delta));
+        dayCfg.dinnerPortions = next === defaultHome ? null : next;
+      } else if (meal === 'work') {
+        const cur = dayCfg.workPortions !== null ? dayCfg.workPortions : defaultWork;
+        const next = Math.max(1, Math.min(8, cur + delta));
+        dayCfg.workPortions = next === defaultWork ? null : next;
+      } else {
+        return;
+      }
+
       const nextSchedule = { ...currentSchedule, [day]: dayCfg };
       setState({
         planInput: {
@@ -2750,7 +2894,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'step-portions-per-meal') {
       const current = Number(state.planInput.portionsPerMeal || state.setup.defaultPortions || 2);
-      const next = Math.max(1, Math.min(8, current + Number(actionEl.dataset.delta)));
+      const next = Math.max(1, Math.min(12, current + Number(actionEl.dataset.delta)));
       setState({
         setup: { ...state.setup, defaultPortions: next },
         planInput: {
@@ -2765,7 +2909,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'step-work-portions') {
       const current = Number(state.planInput.workPortionsPerDay || 1);
-      const next = Math.max(1, Math.min(4, current + Number(actionEl.dataset.delta)));
+      const next = Math.max(1, Math.min(8, current + Number(actionEl.dataset.delta)));
       setState({
         planInput: {
           ...state.planInput,
@@ -3298,8 +3442,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const ok = await shareShoppingList(text);
       if (!ok) {
         await copyToClipboard(text);
-        showToast('Teilen nicht verfügbar — Liste kopiert');
+        showToast('Teilen nicht verfügbar — Liste als Checkliste kopiert');
       }
+      return;
+    }
+
+    if (action === 'open-bring') {
+      const text = getExportPayload();
+      if (!text) {
+        showToast('Keine offenen Artikel');
+        return;
+      }
+      await copyToClipboard(text);
+      showToast('Checkliste kopiert — Bring! wird geöffnet...');
+      window.open('https://web.getbring.com/', '_blank', 'noopener,noreferrer');
       return;
     }
 

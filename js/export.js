@@ -116,9 +116,14 @@ export function buildMenuPlanPdfHtml({
   const weekdayShort = (id) => (WEEKDAYS.find((w) => w.id === id) || { short: id }).short;
   const sourceLabel = (id) => (SOURCES.find((s) => s.id === id) || { label: 'Eigenes Rezept' }).label;
 
-  const sortedEntries = [...entries].sort(
-    (a, b) => dayOrder.indexOf(a.entry.day) - dayOrder.indexOf(b.entry.day)
-  );
+  const mealOrder = (m) => (m === 'lunch' ? 0 : 1);
+  const mealLabel = (m) => (m === 'lunch' ? 'Mittag' : 'Abend');
+
+  const sortedEntries = [...entries].sort((a, b) => {
+    const dayDiff = dayOrder.indexOf(a.entry.day) - dayOrder.indexOf(b.entry.day);
+    if (dayDiff !== 0) return dayDiff;
+    return mealOrder(a.entry.meal) - mealOrder(b.entry.meal);
+  });
 
   const storeId = (plan && plan.store) || 'migros';
   let totalBuy = 0;
@@ -144,26 +149,42 @@ export function buildMenuPlanPdfHtml({
     if (byDay[entry.day]) {
       byDay[entry.day].cook.push({ entry, recipe });
     }
-    const eatDays = Array.isArray(entry.eatDays)
-      ? entry.eatDays
-      : entry.prepForNextDays
-        ? []
-        : [entry.day];
-    for (const d of eatDays) {
-      if (byDay[d]) byDay[d].eat.push({ entry, recipe });
+    if (Array.isArray(entry.eatMeals) && entry.eatMeals.length > 0) {
+      for (const m of entry.eatMeals) {
+        if (byDay[m.day]) {
+          byDay[m.day].eat.push({ entry, recipe, meal: m.meal, portions: m.portions });
+        }
+      }
+    } else {
+      const eatDays = Array.isArray(entry.eatDays)
+        ? entry.eatDays
+        : entry.prepForNextDays
+          ? []
+          : [entry.day];
+      for (const d of eatDays) {
+        if (byDay[d]) byDay[d].eat.push({ entry, recipe, meal: entry.meal || 'dinner', portions: null });
+      }
     }
 
-    const workDays = Array.isArray(entry.workDays)
-      ? entry.workDays
-      : Number(entry.workLunchPortions || 0) > 0
-        ? [getNextDayId(entry.day)]
-        : [];
-    const perWorkDay =
-      workDays.length > 0 && Number(entry.workLunchPortions || 0) > 0
-        ? Math.max(1, Math.round(Number(entry.workLunchPortions) / workDays.length))
-        : 1;
-    for (const d of workDays) {
-      if (byDay[d]) byDay[d].work.push({ entry, recipe, portions: perWorkDay });
+    if (Array.isArray(entry.workMeals) && entry.workMeals.length > 0) {
+      for (const wm of entry.workMeals) {
+        if (byDay[wm.day]) {
+          byDay[wm.day].work.push({ entry, recipe, portions: wm.portions });
+        }
+      }
+    } else {
+      const workDays = Array.isArray(entry.workDays)
+        ? entry.workDays
+        : Number(entry.workLunchPortions || 0) > 0
+          ? [getNextDayId(entry.day)]
+          : [];
+      const perWorkDay =
+        workDays.length > 0 && Number(entry.workLunchPortions || 0) > 0
+          ? Math.max(1, Math.round(Number(entry.workLunchPortions) / workDays.length))
+          : 1;
+      for (const d of workDays) {
+        if (byDay[d]) byDay[d].work.push({ entry, recipe, portions: perWorkDay });
+      }
     }
   }
 
@@ -189,6 +210,7 @@ export function buildMenuPlanPdfHtml({
         ? bucket.cook
             .map(({ entry, recipe }) => {
               const badges = [];
+              if (entry.meal) badges.push(`<span class="pdf-badge pdf-badge-muted">${mealLabel(entry.meal)}</span>`);
               if (entry.prepForNextDays) badges.push('<span class="pdf-badge pdf-badge-blue">Abends vorkochen</span>');
               if (entry.leftoverOfEntryId) badges.push('<span class="pdf-badge pdf-badge-muted">Left-Over</span>');
               return `
@@ -204,12 +226,17 @@ export function buildMenuPlanPdfHtml({
     const eatHtml =
       bucket.eat.length > 0
         ? bucket.eat
-            .map(({ entry, recipe }) => {
-              const fromPrev = entry.day !== w.id;
+            .map(({ entry, recipe, meal, portions }) => {
+              const fromPrev = entry.day !== w.id || (entry.meal && meal && entry.meal !== meal);
+              const metaParts = [
+                meal ? mealLabel(meal) : '',
+                portions ? `${portions} Pers.` : '',
+                fromPrev ? `vorgekocht am ${weekdayShort(entry.day)}${entry.meal ? ` ${mealLabel(entry.meal)}` : ''}` : ''
+              ].filter(Boolean);
               return `
                 <div class="pdf-cell-item">
                   <span>${escapePdfHtml(formatMealTitle(entry, recipe))}</span>
-                  ${fromPrev ? `<div class="pdf-cell-meta">vorgekocht am ${escapePdfHtml(weekdayShort(entry.day))}</div>` : ''}
+                  ${metaParts.length ? `<div class="pdf-cell-meta">${escapePdfHtml(metaParts.join(' · '))}</div>` : ''}
                 </div>
               `;
             })
@@ -252,10 +279,19 @@ export function buildMenuPlanPdfHtml({
           : [entry.day];
       const workDays = Array.isArray(entry.workDays) ? entry.workDays : [];
 
+      const eatSummary =
+        Array.isArray(entry.eatMeals) && entry.eatMeals.length > 0
+          ? entry.eatMeals.map((m) => `${weekdayShort(m.day)} ${mealLabel(m.meal)} (${m.portions})`).join(', ')
+          : eatDays.map(weekdayShort).join(', ');
+      const workSummary =
+        Array.isArray(entry.workMeals) && entry.workMeals.length > 0
+          ? entry.workMeals.map((m) => `${weekdayShort(m.day)} (${m.portions})`).join(', ')
+          : workDays.map(weekdayShort).join(', ');
+
       const scheduleMeta = [
-        `Kochen: ${weekdayLabel(entry.day)}${entry.prepForNextDays ? ' (Abends vorkochen)' : ''}`,
-        eatDays.length > 0 ? `Essen: ${eatDays.map(weekdayShort).join(', ')}` : '',
-        workDays.length > 0 ? `Reste Arbeit: ${workDays.map(weekdayShort).join(', ')}` : ''
+        `Kochen: ${weekdayLabel(entry.day)} ${mealLabel(entry.meal)}${entry.prepForNextDays ? ' (vorkochen)' : ''}`,
+        eatSummary ? `Essen: ${eatSummary}` : '',
+        workSummary ? `Reste Arbeit: ${workSummary}` : ''
       ]
         .filter(Boolean)
         .join(' · ');
