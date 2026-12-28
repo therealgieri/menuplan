@@ -74,22 +74,54 @@ function renderPriceSourceLink() {
   return `<a href="${escapeHtml(PRICE_SOURCE.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">${escapeHtml(PRICE_SOURCE.label)} ↗</a>`;
 }
 
-function renderPantryQuickAddGroups(pantry = []) {
-  return PANTRY_SUGGESTION_GROUPS.map(
-    (group) => `
-      <div class="pantry-quick-group">
-        <div class="pantry-quick-group-label">${escapeHtml(group.label)}</div>
-        <div class="chip-row">
-          ${group.items
-            .map((item) => {
-              const exists = pantry.some((p) => p.toLowerCase() === item.toLowerCase());
-              return `<button type="button" class="chip chip-sm ${exists ? 'selected' : ''}" data-action="${exists ? 'remove-pantry' : 'quick-pantry'}" data-tag="${escapeHtml(item)}">${exists ? '✓ ' : '+ '}${escapeHtml(item)}</button>`;
-            })
-            .join('')}
-        </div>
+const PANTRY_BASICS = ['Salz', 'Pfeffer', 'Olivenöl', 'Rapsöl', 'Bouillon'];
+
+function renderPantryQuickAddGroups(pantry = [], activeTab = 0) {
+  const pantryLower = new Set(pantry.map((p) => p.toLowerCase()));
+  const allBasicsPresent = PANTRY_BASICS.every((b) => pantryLower.has(b.toLowerCase()));
+  const isAll = activeTab === 'all';
+  const safeIdx = isAll
+    ? 0
+    : Math.max(0, Math.min(PANTRY_SUGGESTION_GROUPS.length - 1, Number(activeTab) || 0));
+
+  const visibleGroups = isAll
+    ? PANTRY_SUGGESTION_GROUPS
+    : [PANTRY_SUGGESTION_GROUPS[safeIdx]];
+
+  return `
+    <div class="pantry-quick-bar">
+      <div class="pantry-tabs" role="tablist" aria-label="Vorrat-Kategorie wählen">
+        ${PANTRY_SUGGESTION_GROUPS.map((group, idx) => {
+          const count = group.items.filter((item) => pantryLower.has(item.toLowerCase())).length;
+          const active = !isAll && safeIdx === idx;
+          return `<button type="button" role="tab" aria-selected="${active ? 'true' : 'false'}" class="pantry-tab-btn ${active ? 'active' : ''}" data-action="set-pantry-quick-tab" data-tab-idx="${idx}">${escapeHtml(group.short || group.label)}${count > 0 ? ` <span class="pantry-tab-count tabular">${count}</span>` : ''}</button>`;
+        }).join('')}
+        <button type="button" role="tab" aria-selected="${isAll ? 'true' : 'false'}" class="pantry-tab-btn ${isAll ? 'active' : ''}" data-action="set-pantry-quick-tab" data-tab-idx="all">Alle</button>
       </div>
-    `
-  ).join('');
+      ${
+        !allBasicsPresent
+          ? `<button type="button" class="btn btn-sm btn-link" data-action="add-pantry-basics" title="Salz, Pfeffer, Olivenöl, Rapsöl und Bouillon hinzufügen">+ Basis-Gewürze</button>`
+          : `<span class="chip chip-sm chip-ok">✓ Basis-Gewürze aktiv</span>`
+      }
+    </div>
+    ${visibleGroups
+      .map(
+        (group) => `
+          <div class="pantry-quick-group">
+            ${isAll ? `<div class="pantry-quick-group-label">${escapeHtml(group.label)}</div>` : ''}
+            <div class="chip-row">
+              ${group.items
+                .map((item) => {
+                  const exists = pantryLower.has(item.toLowerCase());
+                  return `<button type="button" class="chip chip-sm ${exists ? 'selected' : ''}" data-action="${exists ? 'remove-pantry' : 'quick-pantry'}" data-tag="${escapeHtml(item)}">${exists ? '✓ ' : '+ '}${escapeHtml(item)}</button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        `
+      )
+      .join('')}
+  `;
 }
 
 function getWeekdayLabel(id) {
@@ -122,6 +154,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
   let tutorialStep = null; // null | 0..4
   let openNoteEntryId = null;
+  let pantryQuickTab = 0; // 0 | 1 | 2 | 'all'
+  let appliancesExpanded = null; // null => auto (!setup.completed), sonst boolean
   let recipeViewMode = 'catalog'; // 'catalog' | 'pantry'
   let pantryFinder = {
     portions: null,
@@ -294,8 +328,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     {
       kicker: 'Schritt 2 von 5',
       iconName: 'cook',
-      title: 'Budget, Vorräte & Saisonalität',
-      body: 'Wähle deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi), dein Wochenbudget und vorhandene Vorräte. Der Planer bevorzugt automatisch saisonale Gerichte aus über 1\'400 verifizierten Rezept-Links (inkl. Betty Bossi & Mein Tiptopf).'
+      title: 'Vorhandene Lebensmittel, Budget & Küche',
+      body: 'Gib direkt im Planer an, welche Lebensmittel du schon zu Hause hast — sie werden automatisch vom Budget und der Einkaufsliste abgezogen. Dazu wählst du deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi) und deine Küchengeräte.'
     },
     {
       kicker: 'Schritt 3 von 5',
@@ -380,7 +414,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const step = TUTORIAL_STEPS[tutorialStep];
     const isLast = tutorialStep === TUTORIAL_STEPS.length - 1;
     const pct = Math.round(((tutorialStep + 1) / TUTORIAL_STEPS.length) * 100);
-    const setupDone = Boolean(getState().setup.completed);
 
     root.innerHTML = `
       <div class="tutorial-backdrop" data-action="tutorial-backdrop">
@@ -412,7 +445,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               ← Zurück
             </button>
             <button type="button" class="btn btn-primary" data-action="${isLast ? 'tutorial-finish' : 'tutorial-next'}">
-              ${isLast ? (setupDone ? 'Zur App' : 'Einrichtung starten') : 'Weiter →'}
+              ${isLast ? 'Jetzt loslegen' : 'Weiter →'}
             </button>
           </div>
         </div>
@@ -946,89 +979,86 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     `;
   }
 
-  function renderOnboarding(state) {
-    const { setup } = state;
-    return `
-      <section class="onboarding-hero">
-        <div class="page-intro">
-          <span class="kicker kicker-coral">Schnellstart</span>
-          <h1>Willkommen bei Menüplan</h1>
-          <p>Markiere zuerst deine Wochentage und richte kurz deine Küche ein — alles bleibt lokal auf deinem Gerät und ist jederzeit änderbar.</p>
-        </div>
-
-        <div class="card">
-          <span class="kicker kicker-coral">Schritt 1</span>
-          <h2 class="card-title">Wochentage: Kochen, Essen & Arbeit</h2>
-          <p class="card-sub">Markiere, wann du kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Du kannst auch z. B. am Dienstag Abend für Mittwoch & Donnerstag vorkochen.</p>
-          ${renderWeekScheduleMatrix(state, { showPortionSteppers: false })}
-        </div>
-
-        <div class="card">
-          <span class="kicker kicker-teal">Schritt 2</span>
-          <h2 class="card-title">Welche Küchengeräte stehen dir zur Verfügung?</h2>
-          <p class="card-sub">Wir zeigen dir bevorzugt Rezepte, die zu deiner Küche passen.</p>
-          <div class="appliance-grid">
-            ${APPLIANCES.map(
-              (a) => `
-              <button type="button" class="appliance-tile ${setup.appliances.includes(a.id) ? 'selected' : ''}" data-action="toggle-setup-appliance" data-id="${a.id}">
-                <strong>${setup.appliances.includes(a.id) ? '✓ ' : ''}${escapeHtml(a.label)}</strong>
-                <span>${escapeHtml(a.hint)}</span>
-              </button>`
-            ).join('')}
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="grid-2">
-            <div class="field">
-              <label for="setup-store">Bevorzugter Laden (CHF-Richtwert)</label>
-              <select id="setup-store" class="select" data-action="setup-store">
-                ${STORES.map(
-                  (s) => `<option value="${s.id}" ${setup.store === s.id ? 'selected' : ''}>${escapeHtml(s.label)} — ${escapeHtml(s.note)}</option>`
-                ).join('')}
-              </select>
-            </div>
-            <div class="field">
-              <label>Personen beim Essen</label>
-              <div class="stepper-box" style="padding: 6px 10px;">
-                <span style="font-size:0.86rem;color:var(--text-muted);">Portionen pro Mahlzeit</span>
-                <div class="stepper">
-                  <button type="button" class="stepper-btn" data-action="setup-portions" data-delta="-1" aria-label="Weniger">−</button>
-                  <span class="stepper-value tabular">${setup.defaultPortions}</span>
-                  <button type="button" class="stepper-btn" data-action="setup-portions" data-delta="1" aria-label="Mehr">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="sticky-cta">
-            <button type="button" class="btn btn-primary btn-block" data-action="complete-setup">
-              Einrichtung abschliessen & Menüplan starten
-            </button>
-          </div>
-          <p class="muted-note">
-            100 % kostenlos, kein Login, keine Cookies. Rezepte werden ausschliesslich mit Link und Metadaten geführt (keine Volltext-Kopien).
-          </p>
-        </div>
-      </section>
-    `;
-  }
-
   function renderPlannerView(state) {
     const { planInput, setup } = state;
     const store = getStore(planInput.store);
+    const schedule = resolveWeekSchedule(planInput);
+    const portionsPerMeal = Math.max(
+      1,
+      Math.min(8, Number(planInput.portionsPerMeal || setup.defaultPortions || 2))
+    );
+    const workPortionsPerDay = Math.max(1, Math.min(4, Number(planInput.workPortionsPerDay || 1)));
+    const sessionSummary = computeCookingSessions(schedule, {
+      portionsPerMeal,
+      workPortionsPerDay
+    });
+    const cookCount = sessionSummary.sessions.length;
+    const cookDaysShort = sessionSummary.sessions.map((s) => getWeekdayShort(s.cookDay)).join(', ');
+    const pantry = planInput.pantry || [];
     const sumTargets = Object.values(planInput.targets).reduce((acc, v) => acc + (Number(v) || 0), 0);
+    const isFirstVisit = !setup.completed;
+    const showAppliancesGrid = appliancesExpanded !== null ? appliancesExpanded : isFirstVisit;
+    const activeApplianceNames = APPLIANCES.filter((a) => setup.appliances.includes(a.id)).map((a) =>
+      a.label.split(' (')[0]
+    );
 
     return `
       <div class="page-intro">
-        <span class="kicker kicker-coral">Wochenplanung</span>
+        <span class="kicker">${isFirstVisit ? 'Menüplan Schweiz · Schnellstart' : 'Wochenplanung'}</span>
         <h1>Woche planen</h1>
-        <p>Markiere deine Tage für Kochen, Essen & Arbeit — dein Plan nutzt ${setup.appliances.length} aktive Küchengeräte und ${escapeHtml(store.label)}-Richtpreise.</p>
+        <p>Lege deine Kochtage, vorhandenen Lebensmittel, dein Budget und deine Essenswünsche fest — dein persönlicher Wochenplan und die Einkaufsliste entstehen in einem Schritt.</p>
       </div>
 
-      <div class="card">
-        <span class="kicker kicker-coral">Schritt 1</span>
-        <h2 class="card-title">Wochentage: Kochen, Essen & Arbeit</h2>
+      ${
+        isFirstVisit
+          ? `<div class="welcome-banner">
+              <div class="welcome-banner-body">
+                <strong>Neu hier? Alles in 4 logischen Schritten — ohne Login.</strong>
+                <span>Markiere unten deine Tage, gib vorhandene Lebensmittel an, prüfe kurz deine Küchengeräte und erstelle direkt deinen ersten Menüplan. Alles bleibt lokal auf deinem Gerät.</span>
+              </div>
+              <div class="welcome-banner-actions">
+                <button type="button" class="btn btn-sm btn-link" data-action="open-tutorial">Kurze Einführung</button>
+                <button type="button" class="btn btn-sm" data-action="go-pantry-finder">Einzelrezept aus Vorräten</button>
+                <button type="button" class="icon-btn welcome-dismiss-btn" data-action="dismiss-welcome" aria-label="Hinweis ausblenden" title="Hinweis ausblenden">×</button>
+              </div>
+            </div>`
+          : ''
+      }
+
+      <nav class="planner-steps-nav" aria-label="Planungsschritte">
+        <button type="button" class="planner-step-pill" data-action="scroll-step" data-target="step-schedule">
+          <span class="planner-step-num">1</span>
+          <span class="planner-step-text">
+            <strong>Kochtage</strong>
+            <small class="tabular">${cookCount > 0 ? `${cookCount} ${cookCount === 1 ? 'Tag' : 'Tage'} · ${sessionSummary.totalPortions} Port.` : 'Noch offen'}</small>
+          </span>
+        </button>
+        <button type="button" class="planner-step-pill ${pantry.length > 0 ? 'has-value' : ''}" data-action="scroll-step" data-target="step-pantry">
+          <span class="planner-step-num">2</span>
+          <span class="planner-step-text">
+            <strong>Vorräte</strong>
+            <small class="tabular">${pantry.length > 0 ? `${pantry.length} zu Hause` : 'Optional'}</small>
+          </span>
+        </button>
+        <button type="button" class="planner-step-pill" data-action="scroll-step" data-target="step-kitchen">
+          <span class="planner-step-num">3</span>
+          <span class="planner-step-text">
+            <strong>Küche & Budget</strong>
+            <small class="tabular">${Number(planInput.budgetChf) > 0 ? `CHF ${planInput.budgetChf}` : 'Offen'} · ${setup.appliances.length} Geräte</small>
+          </span>
+        </button>
+        <button type="button" class="planner-step-pill" data-action="scroll-step" data-target="step-targets">
+          <span class="planner-step-num">4</span>
+          <span class="planner-step-text">
+            <strong>Wünsche</strong>
+            <small class="tabular">${sumTargets > 0 ? `${sumTargets} ${sumTargets === 1 ? 'Wunsch' : 'Wünsche'}` : 'Auto-Mix'}</small>
+          </span>
+        </button>
+      </nav>
+
+      <div id="step-schedule" class="card planner-step-card">
+        <span class="kicker">Schritt 1 von 4</span>
+        <h2 class="card-title">Wochentage & Portionen</h2>
         <p class="card-sub">Markiere pro Wochentag, wann du abends kochst, zu Hause isst und am Folgetag Reste zur Arbeit mitnimmst. Tipp: Kochst du z. B. am Di Abend für Mi & Do vor, markiere Di bei Kochen und Mi/Do bei Essen.</p>
         ${renderWeekScheduleMatrix(state, { showPortionSteppers: true })}
 
@@ -1044,13 +1074,65 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </label>
       </div>
 
-      <div class="card">
-        <span class="kicker kicker-teal">Schritt 2</span>
-        <h2 class="card-title">Wochenbudget (nur Zukäufe)</h2>
-        <p class="card-sub">Schätzung in CHF exklusive bereits vorhandener Vorräte · Preisbasis: ${renderPriceSourceLink()}.</p>
+      <div id="step-pantry" class="card planner-step-card">
+        <div class="section-header" style="margin-bottom:4px;">
+          <div>
+            <span class="kicker">Schritt 2 von 4</span>
+            <h2 class="card-title" style="margin-bottom:4px;">Vorhandene Lebensmittel & Vorräte</h2>
+          </div>
+          ${
+            pantry.length >= 2
+              ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-pantry">Alle entfernen</button>`
+              : ''
+          }
+        </div>
+        <p class="card-sub">Gib an, was du bereits im Kühlschrank oder Vorratsschrank hast — Vorhandenes wird automatisch vom Budget und der Einkaufsliste abgezogen.</p>
+
+        <form class="inline-form" data-action="add-pantry-form">
+          <input id="pantry-input" class="input" type="text" placeholder="z. B. Eier, Rahm, Kartoffeln, Pasta (mit Komma trennbar)" />
+          <button type="submit" class="btn btn-primary btn-sm">Hinzufügen</button>
+        </form>
+
+        ${
+          pantry.length > 0
+            ? `<div class="tag-list">
+                ${pantry
+                  .map(
+                    (tag) => `<span class="tag-item">${escapeHtml(tag)} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`
+                  )
+                  .join('')}
+              </div>`
+            : `<p class="muted-note">Noch keine vorhandenen Lebensmittel erfasst — tippe oben etwas ein oder wähle direkt unten aus.</p>`
+        }
+
+        <div class="divider"></div>
+        <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;font-weight:600;">Schnell auswählen:</div>
+        ${renderPantryQuickAddGroups(pantry, pantryQuickTab)}
+
+        <label class="toggle-row">
+          <div>
+            <strong>«Aus Vorräten kochen»-Modus</strong>
+            <small>Priorisiert Gerichte, die möglichst viele deiner vorhandenen Lebensmittel verwerten</small>
+          </div>
+          <span class="switch">
+            <input type="checkbox" data-action="toggle-pantry-mode" ${planInput.pantryMode ? 'checked' : ''} />
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <div class="pantry-single-hint">
+          <span>Willst du keinen ganzen Wochenplan, sondern nur ein einzelnes Gericht aus diesen Zutaten?</span>
+          <button type="button" class="btn btn-sm btn-text-link" data-action="go-pantry-finder">Einzelrezept aus Vorräten finden →</button>
+        </div>
+      </div>
+
+      <div id="step-kitchen" class="card planner-step-card">
+        <span class="kicker">Schritt 3 von 4</span>
+        <h2 class="card-title">Budget, Laden & Küchengeräte</h2>
+        <p class="card-sub">Wochenbudget in CHF für reine Zukäufe (exkl. vorhandener Lebensmittel) · Preisbasis: ${renderPriceSourceLink()}.</p>
         <div class="grid-2">
           <div class="field">
-            <label for="budget-input">Budget in CHF</label>
+            <label for="budget-input">Wochenbudget in CHF</label>
             <input id="budget-input" type="number" min="0" max="1000" step="5" class="input tabular" value="${planInput.budgetChf}" data-action="set-budget" />
           </div>
           <div class="field">
@@ -1062,51 +1144,41 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             </select>
           </div>
         </div>
-      </div>
-
-      <div class="card">
-        <span class="kicker kicker-sage">Schritt 3</span>
-        <h2 class="card-title">Vorräte zu Hause</h2>
-        <p class="card-sub">Einfach eintippen oder antippen — Vorhandenes wird vom Budget und Einkaufszettel abgezogen.</p>
-        <form class="inline-form" data-action="add-pantry-form">
-          <input id="pantry-input" class="input" type="text" placeholder="z. B. Eier, Rahm, Pasta (mit Komma trennbar)" />
-          <button type="submit" class="btn btn-primary btn-sm">Hinzufügen</button>
-        </form>
-
-        ${
-          planInput.pantry.length > 0
-            ? `<div class="tag-list">
-                ${planInput.pantry
-                  .map(
-                    (tag) => `<span class="tag-item">${escapeHtml(tag)} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`
-                  )
-                  .join('')}
-              </div>`
-            : `<p class="muted-note">Noch keine Vorräte erfasst.</p>`
-        }
 
         <div class="divider"></div>
-        <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;font-weight:600;">Schnell hinzufügen:</div>
-        ${renderPantryQuickAddGroups(planInput.pantry)}
 
-        <label class="toggle-row">
-          <div>
-            <strong>«Aus Vorräten kochen»-Modus</strong>
-            <small>Priorisiert Gerichte mit möglichst wenigen Zukäufen</small>
+        <div class="kitchen-inline-section">
+          <div class="kitchen-inline-head">
+            <div>
+              <strong>Deine Küchengeräte <span class="tabular">(${setup.appliances.length} aktiv)</span></strong>
+              <small>${activeApplianceNames.length > 0 ? escapeHtml(activeApplianceNames.join(', ')) : 'Keine Einschränkung — alle Rezepte werden gezeigt'}</small>
+            </div>
+            <button type="button" class="btn btn-sm" data-action="toggle-appliances-panel">
+              ${showAppliancesGrid ? 'Zuklappen' : 'Anpassen'}
+            </button>
           </div>
-          <span class="switch">
-            <input type="checkbox" data-action="toggle-pantry-mode" ${planInput.pantryMode ? 'checked' : ''} />
-            <span class="slider"></span>
-          </span>
-        </label>
+          ${
+            showAppliancesGrid
+              ? `<div class="appliance-grid" style="margin-top:14px;">
+                  ${APPLIANCES.map(
+                    (a) => `
+                    <button type="button" class="appliance-tile ${setup.appliances.includes(a.id) ? 'selected' : ''}" data-action="toggle-setup-appliance" data-id="${a.id}">
+                      <strong>${setup.appliances.includes(a.id) ? '✓ ' : ''}${escapeHtml(a.label)}</strong>
+                      <span>${escapeHtml(a.hint)}</span>
+                    </button>`
+                  ).join('')}
+                </div>`
+              : ''
+          }
+        </div>
       </div>
 
-      <div class="card">
+      <div id="step-targets" class="card planner-step-card">
         <div class="section-header">
           <div>
-            <span class="kicker kicker-orange">Schritt 4</span>
-            <h2 class="card-title" style="margin-bottom:2px;">Zählwerte nach Kategorie</h2>
-            <p class="card-sub" style="margin-bottom:0;">Überschneidungen sind erlaubt (z. B. vegetarisch & proteinreich).</p>
+            <span class="kicker">Schritt 4 von 4</span>
+            <h2 class="card-title" style="margin-bottom:4px;">Essenswünsche nach Kategorie</h2>
+            <p class="card-sub" style="margin-bottom:0;">Optional für deine ${cookCount > 0 ? `${cookCount} ${cookCount === 1 ? 'geplanten Kochtag' : 'geplanten Kochtage'}` : 'Woche'}: Überschneidungen sind erlaubt (z. B. Vegetarisch & Proteinreich). Bleibt alles auf 0, wählt der Planer einen ausgewogenen Saison-Mix.</p>
           </div>
           ${sumTargets > 0 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="reset-targets">Auf 0</button>` : ''}
         </div>
@@ -1126,11 +1198,34 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           }).join('')}
         </div>
 
+        <div class="plan-summary-bar tabular">
+          <div class="plan-summary-item">
+            <small>Kochtage</small>
+            <strong>${cookCount > 0 ? `${cookCount} (${escapeHtml(cookDaysShort)}) · ${sessionSummary.totalPortions} Port.` : 'Mind. 1 Tag wählen'}</strong>
+          </div>
+          <div class="plan-summary-item">
+            <small>Vorhandene Lebensmittel</small>
+            <strong>${pantry.length > 0 ? `${pantry.length} erfasst${planInput.pantryMode ? ' · Vorrats-Modus' : ''}` : 'Keine angegeben'}</strong>
+          </div>
+          <div class="plan-summary-item">
+            <small>Budget & Laden</small>
+            <strong>${Number(planInput.budgetChf) > 0 ? `CHF ${planInput.budgetChf}` : 'Offen'} · ${escapeHtml(store.label)}</strong>
+          </div>
+        </div>
+
         <div class="sticky-cta">
           <button type="button" class="btn btn-primary btn-block" data-action="generate-plan">
             Menüplan erstellen
           </button>
         </div>
+
+        ${
+          isFirstVisit
+            ? `<p class="muted-note" style="text-align:center;">
+                100 % kostenlos, kein Login, keine Cookies. Alle Angaben bleiben lokal auf deinem Gerät und lassen sich jederzeit anpassen.
+              </p>`
+            : ''
+        }
       </div>
     `;
   }
@@ -1694,8 +1789,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         }
 
         <div class="divider"></div>
-        <div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;font-weight:600;">Schnell hinzufügen:</div>
-        ${renderPantryQuickAddGroups(pantry)}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div style="font-size:0.8rem;color:var(--ink-muted);font-weight:600;">Schnell auswählen:</div>
+          ${pantry.length >= 2 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-pantry">Alle entfernen</button>` : ''}
+        </div>
+        ${renderPantryQuickAddGroups(pantry, pantryQuickTab)}
 
         <div class="divider"></div>
 
@@ -2093,7 +2191,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:14px;">
           <strong style="font-size:0.9rem;display:flex;align-items:center;gap:6px;">${icon('share', 15)} Mit Freunden teilen (inkl. Kurztutorial)</strong>
           <p style="margin:4px 0 10px;font-size:0.8rem;color:var(--text-muted);">
-            Über diesen Link erhalten deine Freunde zuerst eine kurze 5-Schritte-Einführung und können danach direkt ihre eigene Küche einrichten.
+            Über diesen Link erhalten deine Freunde zuerst eine kurze 5-Schritte-Einführung und können danach direkt ihre Woche planen.
           </p>
           <div class="share-url-box tabular">${escapeHtml(getShareTourUrl())}</div>
           <div class="chip-row" style="margin-top:10px;">
@@ -2336,11 +2434,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     updateThemeIcon();
     syncNav();
 
-    if (!state.setup.completed) {
-      mainEl.innerHTML = renderOnboarding(state);
-      return;
-    }
-
     if (activeTab === 'planner') {
       mainEl.innerHTML = renderPlannerView(state);
     } else if (activeTab === 'plan') {
@@ -2481,33 +2574,66 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'setup-portions') {
-      const delta = Number(actionEl.dataset.delta);
-      const next = Math.max(1, Math.min(8, state.setup.defaultPortions + delta));
-      setState({
-        setup: { ...state.setup, defaultPortions: next },
-        planInput: {
-          ...state.planInput,
-          portionsPerMeal: next,
-          portionsPerRecipe: next
-        }
-      });
+    if (action === 'toggle-appliances-panel') {
+      const currentlyOpen = appliancesExpanded !== null ? appliancesExpanded : !state.setup.completed;
+      appliancesExpanded = !currentlyOpen;
       render();
       return;
     }
 
-    if (action === 'complete-setup') {
+    if (action === 'dismiss-welcome') {
+      setState({ setup: { ...state.setup, completed: true } });
+      render();
+      return;
+    }
+
+    if (action === 'scroll-step') {
+      const targetEl = document.getElementById(actionEl.dataset.target);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    if (action === 'go-pantry-finder') {
+      recipeViewMode = 'pantry';
+      setTab('recipes');
+      return;
+    }
+
+    if (action === 'set-pantry-quick-tab') {
+      const rawIdx = actionEl.dataset.tabIdx;
+      pantryQuickTab = rawIdx === 'all' ? 'all' : Number(rawIdx) || 0;
+      render();
+      return;
+    }
+
+    if (action === 'add-pantry-basics') {
+      const existingLower = new Set((state.planInput.pantry || []).map((p) => p.toLowerCase()));
+      const additions = PANTRY_BASICS.filter((b) => !existingLower.has(b.toLowerCase()));
+      if (additions.length === 0) return;
       setState({
-        setup: { ...state.setup, completed: true },
         planInput: {
           ...state.planInput,
-          store: state.setup.store,
-          portionsPerMeal: state.setup.defaultPortions,
-          portionsPerRecipe: state.setup.defaultPortions
-        }
+          pantry: [...state.planInput.pantry, ...additions]
+        },
+        checkedItems: {}
       });
-      showToast('Küche gespeichert — viel Spass beim Planen!');
-      setTab('planner');
+      showToast('Basis-Gewürze hinzugefügt');
+      render();
+      return;
+    }
+
+    if (action === 'clear-pantry') {
+      setState({
+        planInput: {
+          ...state.planInput,
+          pantry: []
+        },
+        checkedItems: {}
+      });
+      showToast('Alle Vorräte entfernt');
+      render();
       return;
     }
 
@@ -2713,7 +2839,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         state.recentRecipeIds,
         plan.entries.map((e) => e.recipeId)
       );
-      setState({ currentPlan: plan, checkedItems: {}, recentRecipeIds: updatedRecent });
+      setState({
+        setup: { ...state.setup, completed: true },
+        currentPlan: plan,
+        checkedItems: {},
+        recentRecipeIds: updatedRecent
+      });
+      appliancesExpanded = false;
       openNoteEntryId = null;
       showToast(isReroll ? 'Menüplan komplett neu gewürfelt!' : 'Menüplan erstellt!');
       setTab('plan');
@@ -3343,6 +3475,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     if (action === 'reset-all') {
       if (confirm('Wirklich alle gespeicherten Daten (Geräte, Vorräte, Plan, eigene Rezepte) löschen?')) {
         resetAll();
+        appliancesExpanded = null;
+        pantryQuickTab = 0;
         closeModal();
         activeTab = 'planner';
         showToast('Daten zurückgesetzt');
@@ -3392,17 +3526,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'setup-store') {
-      setState({
-        setup: { ...state.setup, store: el.value },
-        planInput: { ...state.planInput, store: el.value }
-      });
-      return;
-    }
-
     if (action === 'set-store') {
       const nextStore = el.value;
       setState({
+        setup: { ...state.setup, store: nextStore },
         planInput: { ...state.planInput, store: nextStore },
         currentPlan: state.currentPlan ? { ...state.currentPlan, store: nextStore } : null
       });
@@ -3416,11 +3543,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         planInput: { ...state.planInput, budgetChf: val },
         currentPlan: state.currentPlan ? { ...state.currentPlan, budgetChf: val } : null
       });
+      render();
       return;
     }
 
     if (action === 'toggle-pantry-mode') {
       setState({ planInput: { ...state.planInput, pantryMode: el.checked } });
+      render();
       return;
     }
 
@@ -3599,8 +3728,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'add-pantry-form') {
       const input = form.querySelector('input');
+      const inputId = input ? input.id : '';
       if (input && input.value.trim()) {
         addPantryTags(input.value);
+        if (inputId) {
+          const nextInput = document.getElementById(inputId);
+          if (nextInput) nextInput.focus();
+        }
       }
       return;
     }

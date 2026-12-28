@@ -1,9 +1,24 @@
 import { CATALOG } from './data/catalog.js';
-import { loadState, saveState, clearAllState } from './storage.js';
+import { createInitialState, loadState, saveState, clearAllState } from './storage.js';
 import { initPhotoStore, clearAllPhotos } from './photos.js';
 import { createUI } from './ui.js';
 
-let state = loadState();
+const isFreshPreview = (() => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.has('neu') || params.has('fresh') || params.has('first');
+  } catch {
+    return false;
+  }
+})();
+
+let state = isFreshPreview ? createInitialState() : loadState();
+
+function persistState(nextState) {
+  if (!isFreshPreview) {
+    saveState(nextState);
+  }
+}
 
 function resolveTheme() {
   if (state.theme === 'light' || state.theme === 'dark') {
@@ -21,7 +36,7 @@ function applyTheme() {
 function toggleTheme() {
   const next = resolveTheme() === 'dark' ? 'light' : 'dark';
   state = { ...state, theme: next };
-  saveState(state);
+  persistState(state);
   applyTheme();
 }
 
@@ -31,7 +46,7 @@ function getState() {
 
 function setState(patch) {
   state = { ...state, ...patch };
-  saveState(state);
+  persistState(state);
 }
 
 function getAllRecipes() {
@@ -39,8 +54,10 @@ function getAllRecipes() {
 }
 
 function resetAll() {
-  state = clearAllState();
-  clearAllPhotos();
+  state = isFreshPreview ? createInitialState() : clearAllState();
+  if (!isFreshPreview) {
+    clearAllPhotos();
+  }
   applyTheme();
 }
 
@@ -57,23 +74,19 @@ const ui = createUI({
 
 ui.render();
 
-initPhotoStore().then((count) => {
-  if (count > 0) {
-    ui.render();
-  }
-});
+if (!isFreshPreview) {
+  initPhotoStore().then((count) => {
+    if (count > 0) {
+      ui.render();
+    }
+  });
+}
 
 if (window.matchMedia) {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (!state.theme) {
       applyTheme();
       ui.render();
-
-initPhotoStore().then((count) => {
-  if (count > 0) {
-    ui.render();
-  }
-});
     }
   });
 }

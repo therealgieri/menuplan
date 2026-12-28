@@ -1841,9 +1841,257 @@ body.cook-mode-open {
   color: var(--ink);
 }
 
-.onboarding-hero {
-  max-width: 720px;
-  margin: 18px auto 0;
+/* ===== Einheitliche Planer-Ansicht (Erstbesuch, Schnell-Navigation, Vorräte & Küche) ===== */
+.welcome-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 18px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  border-radius: var(--rounded-lg);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--hairline-soft));
+  box-shadow: var(--shadow-hairline);
+}
+
+.welcome-banner-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 280px;
+}
+
+.welcome-banner-body strong {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.welcome-banner-body span {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+.welcome-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-dismiss-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.planner-steps-nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.planner-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--rounded-md);
+  border: 1px solid var(--hairline-soft);
+  background: var(--surface);
+  box-shadow: var(--shadow-hairline);
+  transition: transform 0.14s var(--ease-apple), border-color 0.18s var(--ease-apple), background 0.18s var(--ease-apple);
+}
+
+.planner-step-pill:hover {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--hairline-soft));
+  transform: translateY(-1px);
+}
+
+.planner-step-pill:active {
+  transform: scale(0.985);
+}
+
+.planner-step-pill.has-value {
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--hairline-soft));
+  background: color-mix(in srgb, var(--tint-mint) 48%, var(--surface));
+}
+
+.planner-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--rounded-full);
+  background: var(--tint-mint);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.planner-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.planner-step-text strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.planner-step-text small {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planner-step-card {
+  scroll-margin-top: calc(var(--header-h) + 18px);
+}
+
+/* Vorräte Schnellauswahl Tabs */
+.pantry-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pantry-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--rounded-full);
+  background: var(--fill-subtle);
+}
+
+.pantry-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 6px 12px;
+  border-radius: var(--rounded-full);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background 0.18s var(--ease-apple), color 0.18s var(--ease-apple), box-shadow 0.18s var(--ease-apple);
+}
+
+.pantry-tab-btn:hover {
+  color: var(--ink);
+}
+
+.pantry-tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.pantry-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--rounded-full);
+  background: var(--tint-mint);
+  color: var(--primary);
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.pantry-single-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline-soft);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Integrierte Küchengeräte im Planer */
+.kitchen-inline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.kitchen-inline-head strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.kitchen-inline-head small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Plan-Zusammenfassung über dem Haupt-CTA */
+.plan-summary-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--rounded-md);
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+}
+
+.plan-summary-item small {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.plan-summary-item strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (min-width: 720px) {
+  .planner-steps-nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .plan-summary-bar {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
 }
 
 /* ===== Wochenplan-Matrix (Kochen / Essen / Reste Arbeit) ===== */

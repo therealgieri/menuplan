@@ -1117,7 +1117,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
   );
 
   // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte und ohne reine Dips/Saucen/Apéros)
@@ -1430,7 +1430,7 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
   );
 
   const others = plan.entries
@@ -1943,7 +1943,7 @@ export function parseIngredientLines(text) {
 }
 
 /**
- * Erkennt automatisch eine der 5 bekannten Schweizer Rezeptquellen aus einer URL.
+ * Erkennt automatisch eine der 7 bekannten Schweizer Rezeptquellen aus einer URL.
  */
 export function detectSourceFromUrl(url) {
   const lower = String(url || '').toLowerCase();
@@ -1953,5 +1953,6 @@ export function detectSourceFromUrl(url) {
   if (lower.includes('gaultmillau.ch')) return 'gaultmillau';
   if (lower.includes('guide.michelin.com') || lower.includes('michelin.com')) return 'michelin';
   if (lower.includes('bettybossi.ch')) return 'bettybossi';
+  if (lower.includes('schweizerfleisch.ch')) return 'schweizerfleisch';
   return 'custom';
 }

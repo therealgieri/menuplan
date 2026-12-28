@@ -101,6 +101,13 @@ export const SOURCES = [
     color: '#b91c1c'
   },
   {
+    id: 'schweizerfleisch',
+    label: 'Schweizer Fleisch',
+    domain: 'schweizerfleisch.ch',
+    homeUrl: 'https://schweizerfleisch.ch/rezepte',
+    color: '#9e2a2b'
+  },
+  {
     id: 'custom',
     label: 'Eigenes Rezept',
     domain: 'lokal',
@@ -120,30 +127,8 @@ export const AISLES = [
 
 export const PANTRY_SUGGESTION_GROUPS = [
   {
-    label: 'Grundzutaten & Vorrat',
-    items: [
-      'Pasta',
-      'Reis',
-      'Kartoffeln',
-      'Mehl',
-      'Pelati',
-      'Tomatenpüree',
-      'Kokosmilch',
-      'Linsen',
-      'Kichererbsen',
-      'Polenta',
-      'Couscous',
-      'Quinoa',
-      'Paniermehl',
-      'Zucker',
-      'Honig',
-      'Senf',
-      'Sojasauce',
-      'Weisswein'
-    ]
-  },
-  {
     label: 'Frisches & Kühlschrank',
+    short: 'Kühlschrank',
     items: [
       'Zwiebeln',
       'Knoblauch',
@@ -169,7 +154,32 @@ export const PANTRY_SUGGESTION_GROUPS = [
     ]
   },
   {
+    label: 'Grundzutaten & Vorrat',
+    short: 'Vorrat',
+    items: [
+      'Pasta',
+      'Reis',
+      'Kartoffeln',
+      'Mehl',
+      'Pelati',
+      'Tomatenpüree',
+      'Kokosmilch',
+      'Linsen',
+      'Kichererbsen',
+      'Polenta',
+      'Couscous',
+      'Quinoa',
+      'Paniermehl',
+      'Zucker',
+      'Honig',
+      'Senf',
+      'Sojasauce',
+      'Weisswein'
+    ]
+  },
+  {
     label: 'Gewürze, Kräuter & Öle',
+    short: 'Gewürze & Öle',
     items: [
       'Salz',
       'Pfeffer',
@@ -415,7 +425,7 @@ export const DEFAULT_PLAN_INPUT = {
     lowcarb: 0,
     gourmet: 0
   },
-  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'custom']
+  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
 };
 
 /**

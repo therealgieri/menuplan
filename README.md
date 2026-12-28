@@ -9,12 +9,14 @@ Schlanke, kostenlose Web-App für die intelligente Menüplanung in der Schweiz �
 - **Zählwerte mit Überschneidungen:** Vegetarisch, Proteinreich, Gesund / ausgewogen, Vegan, Schnell (< 30 Min.), Low-Carb, Fisch / Fleisch, Gourmet / Spezial und Familienfreundlich.
 - **Budget & Schweizer Laden-Richtpreise:** Wähle Migros, Coop, Lidl / Aldi oder Denner. Nur Zukäufe (ohne Vorräte) werden gegen das Wochenbudget gerechnet.
 - **Vorräte & «Aus Vorräten kochen»-Modus:** Schnelle Tag-Eingabe für Vorräte zu Hause; reduziert Zukäufe automatisch und priorisiert im Vorrats-Modus Rezepte mit maximaler Abdeckung.
-- **5 Schweizer Rezeptquellen (nur Links & Metadaten):**
+- **7 Schweizer Rezeptquellen (2'500 verifizierte Rezepte — nur Links & Metadaten):**
   - `swissmilk.ch`
   - `fooby.ch`
   - `meintiptopf.ch/rezepte`
   - `gaultmillau.ch/rezepte`
   - `guide.michelin.com/ch/de/tags/Rezepte`
+  - `bettybossi.ch/de/rezepte`
+  - `schweizerfleisch.ch/rezepte`
   - *(Es werden keine urheberrechtlich geschützten Volltext-Anleitungen gespeichert — nur Titel, Tags, Zutaten-Richtwerte, ungefähre CHF-Werte und Links auf die Originalquellen.)*
 - **Korrekturen nach dem Plan:** Einzelnes Gericht tauschen (mit Alternativen-Vorschlägen), neu würfeln, Portionen/Kochtag anpassen, Notizen pro Menü speichern, Artikel auf der Einkaufsliste abhaken/entfernen, eigene Rezepte oder URLs ergänzen.
 - **Apple Erinnerungen Export (1-Tap):** Übergibt die Einkaufsliste über den Apple-Kurzbefehl `Einkaufsliste Erinnerungen` (`shortcuts://run-shortcut?...`) inklusive Zwischenablage-Fallback und Teilen-Button.

@@ -119,9 +119,12 @@ export function loadState() {
     let enabledSources = Array.isArray(parsedInput.enabledSources) && parsedInput.enabledSources.length > 0
       ? [...parsedInput.enabledSources]
       : [...base.planInput.enabledSources];
-    // Neue Quelle Betty Bossi automatisch aktivieren, sofern alte Standardquellen aktiv waren
+    // Neue Quellen Betty Bossi & Schweizer Fleisch automatisch aktivieren, sofern alte Standardquellen aktiv waren
     if (!enabledSources.includes('bettybossi') && enabledSources.length >= 4) {
       enabledSources.push('bettybossi');
+    }
+    if (!enabledSources.includes('schweizerfleisch') && enabledSources.length >= 4) {
+      enabledSources.push('schweizerfleisch');
     }
 
     return {

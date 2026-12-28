@@ -70,7 +70,7 @@ function assert(cond, msg) {
 }
 
 // Katalog-Integrität prüfen
-assert(Array.isArray(CATALOG) && CATALOG.length >= 1400, 'Katalog hat >= 1400 Rezepte (ist ' + CATALOG.length + ')');
+assert(Array.isArray(CATALOG) && CATALOG.length >= 2500, 'Katalog hat >= 2500 Rezepte (ist ' + CATALOG.length + ')');
 const ids = new Set();
 const sourceIds = new Set(SOURCES.map(s => s.id));
 const catIds = new Set(CATEGORIES.map(c => c.id));
@@ -90,7 +90,7 @@ for (const r of CATALOG) {
   for (const a of r.appliances) assert(appIds.has(a), 'Unbekanntes Gerät ' + a + ' in ' + r.id);
 }
 
-for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi']) {
+for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch']) {
   assert(usedSources.has(needed), 'Quelle fehlt im Katalog: ' + needed);
 }
 
@@ -378,6 +378,7 @@ assert(detectSourceFromUrl('https://meintiptopf.ch/rezepte/317') === 'meintiptop
 assert(detectSourceFromUrl('https://www.gaultmillau.ch/rezepte/hackbraten-mit-stock-122677') === 'gaultmillau', 'Erkennt gaultmillau');
 assert(detectSourceFromUrl('https://guide.michelin.com/de/de/article/dining-in/rezept-dinkelrisotto-baerlauch-confiertes-eigelb') === 'michelin', 'Erkennt michelin');
 assert(detectSourceFromUrl('https://www.bettybossi.ch/de/rezepte/rezept/zwiebel-im-pouletmantel-10002343/') === 'bettybossi', 'Erkennt bettybossi');
+assert(detectSourceFromUrl('https://schweizerfleisch.ch/rezepte/gerstensuppe-mit-siedfleisch-und-speck') === 'schweizerfleisch', 'Erkennt schweizerfleisch');
 
 const parsed = parseIngredientLines('400 g Spaghetti\n2 Stk. Eier\n2 dl Rahm');
 assert(parsed.length === 3 && parsed[0].amount === 400 && parsed[0].unit === 'g', 'Zutaten-Parser funktioniert');
