@@ -1526,15 +1526,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                         <div class="meta-row">
                           <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
                           <span class="pill tabular">${recipe.prepMinutes} Min.</span>
+                          <span class="pill tabular">${entry.portions} Port.</span>
                           ${seasonInfo.status === 'seasonal' ? `<span class="chip chip-sm chip-ok">Saisonal</span>` : ''}
                           ${(recipe.categories || [])
                             .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
                             .join('')}
                         </div>
-                      </div>
-                      <div class="meal-price tabular">
-                        <strong>${formatChf(info.buyCost)}</strong>
-                        <small>${recipe.isLeftover ? 'Zusatz-Zukauf' : 'Zukauf'} · ${entry.portions} Port.</small>
                       </div>
                     </div>
 
@@ -1584,7 +1581,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
                     ${
                       info.matchedPantry.length > 0
-                        ? `<div class="pantry-hit">✓ Vorhanden: ${escapeHtml(info.matchedPantry.join(', '))} (spart ca. ${formatChf(info.savedCost)})</div>`
+                        ? `<div class="pantry-hit">✓ Vorhanden: ${escapeHtml(info.matchedPantry.join(', '))}</div>`
                         : ''
                     }
 
