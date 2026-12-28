@@ -1396,12 +1396,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     const season = getCurrentSeason();
     const store = getStore(plan.store);
-    let totalBuy = 0;
-    let totalSaved = 0;
-    let totalPortions = 0;
-    let totalWorkLunch = 0;
-    let totalExtra = 0;
-
     const evaluatedMap = new Map();
     for (const { entry, recipe } of resolvedEntries) {
       const info = evaluateRecipeCost(
@@ -1413,16 +1407,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         entry.vegSideId || null
       );
       evaluatedMap.set(entry.entryId, info);
-      totalBuy += info.buyCost;
-      totalSaved += info.savedCost;
-      totalPortions += Number(entry.portions || 0);
-      totalWorkLunch += Number(entry.workLunchPortions || 0);
-      totalExtra += Number(entry.extraPortions || 0);
     }
-
-    const budget = Number(plan.budgetChf || 0);
-    const ratio = budget > 0 ? Math.min(100, (totalBuy / budget) * 100) : 0;
-    const barClass = budget > 0 && totalBuy > budget ? 'over' : ratio > 85 ? 'warn' : '';
 
     // Nach Wochentag-Reihenfolge gruppieren
     const orderedDayIds = WEEKDAYS.map((w) => w.id).filter((id) =>
@@ -1436,31 +1421,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       </div>
 
       <div class="card">
-        <div class="stats-grid tabular">
-          <div class="stat-tile">
-            <small>Zukäufe (ca.)</small>
-            <strong style="color:${budget > 0 && totalBuy > budget ? 'var(--danger)' : 'var(--text)'};">${formatChf(totalBuy)}</strong>
-          </div>
-          <div class="stat-tile">
-            <small>Wochenbudget</small>
-            <strong>${budget > 0 ? formatChf(budget) : 'offen'}</strong>
-          </div>
-          <div class="stat-tile">
-            <small>Durch Vorräte gespart</small>
-            <strong style="color:var(--ok);">${formatChf(totalSaved)}</strong>
-          </div>
-          <div class="stat-tile">
-            <small>Portionen total</small>
-            <strong>${totalPortions}${totalWorkLunch > 0 || totalExtra > 0 ? ` <span style="font-size:0.74rem;font-weight:500;color:var(--ink-muted);">(${[totalWorkLunch > 0 ? `${totalWorkLunch}× Arbeit` : '', totalExtra > 0 ? `+${totalExtra} Extra` : ''].filter(Boolean).join(' · ')})</span>` : ''}</strong>
-          </div>
-        </div>
-
-        ${
-          budget > 0
-            ? `<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${ratio}%;"></div></div>`
-            : ''
-        }
-
         ${
           plan.notices && plan.notices.length > 0
             ? `<div class="notice-box"><ul>${plan.notices.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul></div>`
