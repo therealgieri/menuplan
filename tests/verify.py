@@ -378,6 +378,14 @@ assert(pantryPlan.entries.length === 2, 'Vorratsplan enthält 2 Hauptgerichte');
 assert(getStoreFactor('discounter') < getStoreFactor('migros'), 'Discounter günstiger als Migros');
 assert(getStoreFactor('coop') > getStoreFactor('migros'), 'Coop teurer als Migros');
 
+// Test: Vollständige Zutaten ohne Abschneiden (z. B. Emmentaler-Knöpfli-Pfanne enthält Emmentaler, Bauernschinken & Halbrahm auf der Einkaufsliste!)
+const emmRecipe = CATALOG.find(r => r.title === 'Emmentaler-Knöpfli-Pfanne');
+assert(emmRecipe && emmRecipe.ingredients.length >= 12, 'Emmentaler-Knöpfli-Pfanne hat vollständige ungekürzte Zutaten (' + (emmRecipe ? emmRecipe.ingredients.length : 0) + ')');
+const emmList = buildShoppingList(CATALOG, { store: 'migros', entries: [{ entryId: 'e-emm', recipeId: emmRecipe.id, day: 'mo', portions: 4 }] }, [], []);
+assert(emmList.some(i => /emmentaler/i.test(i.name)), 'Emmentaler landet auf der Einkaufsliste für Emmentaler-Knöpfli-Pfanne');
+assert(emmList.some(i => /schinken/i.test(i.name)), 'Bauernschinken landet auf der Einkaufsliste für Emmentaler-Knöpfli-Pfanne');
+assert(emmList.some(i => /rahm/i.test(i.name)), 'Halbrahm landet auf der Einkaufsliste für Emmentaler-Knöpfli-Pfanne');
+
 // Test: Einkaufsliste Aggregation & Export
 const shopping = buildShoppingList(CATALOG, plan, DEFAULT_PLAN_INPUT.pantry, []);
 assert(shopping.length >= 5, 'Einkaufsliste hat Artikel');
