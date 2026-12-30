@@ -1,4 +1,4 @@
-const CACHE_NAME = 'menuplan-ch-v44';
+const CACHE_NAME = 'menuplan-ch-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -11,11 +11,9 @@ const ASSETS = [
   './js/data/catalog.js',
   './js/storage.js',
   './js/planner.js',
+  './js/stock.js',
   './js/export.js',
   './js/icons.js',
-  './js/cookmode.js',
-  './js/photos.js',
-  './js/ocr.js',
   './js/ui.js',
   './js/app.js'
 ];

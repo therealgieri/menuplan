@@ -40,7 +40,7 @@ for m in re.findall(r"'(\./[^']+)'", sw_text):
 
 # 3. Schweizer Rechtschreibung (kein 'ß') & keine Emojis in UI/Daten
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\U00002300-\U000023FF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\uFE0F]")
-for rel in ["index.html", "README.md", "js/config.js", "js/icons.js", "js/ui.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/ocr.js", "js/data/catalog.js"]:
+for rel in ["index.html", "README.md", "js/config.js", "js/icons.js", "js/ui.js", "js/planner.js", "js/stock.js", "js/export.js", "js/data/catalog.js"]:
     content = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     # Ignoriere die Replace-Regel in normalizeText
     cleaned = content.replace("replace(/ß/g, 'ss')", "")
@@ -58,7 +58,7 @@ def strip_esm(code):
     return code
 
 bundle_parts = []
-for rel in ["js/config.js", "js/icons.js", "js/data/catalog.js", "js/planner.js", "js/export.js", "js/cookmode.js", "js/photos.js", "js/ocr.js"]:
+for rel in ["js/config.js", "js/icons.js", "js/data/catalog.js", "js/planner.js", "js/stock.js", "js/export.js"]:
     raw = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     bundle_parts.append(f"// === {rel} ===\n" + strip_esm(raw))
 
@@ -603,74 +603,104 @@ assert(mfRecipes.some(r => r.categories.includes('fisch')), 'Plan erfüllt separ
 const pumpkinCount = mfRecipes.filter(r => /kuerbis|hokkaido|butternut/.test(normalizeText(r.title))).length;
 assert(pumpkinCount <= 1, 'Im Winter enthält eine 4-Tage-Woche höchstens 1 Kürbisgericht (gefunden: ' + pumpkinCount + ')');
 
-// Test: Kochmodus Helfer (Timer-Format & Schritt-Parser)
-assert(formatTimerSeconds(0) === '00:00', 'Timer 0s');
-assert(formatTimerSeconds(65) === '01:05', 'Timer 65s');
-assert(formatTimerSeconds(900) === '15:00', 'Timer 15min');
-const stepsParsed = parseStepLines('1. Zwiebeln hacken\n2) Reis anrösten\n\nBouillon beigeben');
-assert(stepsParsed.length === 3 && stepsParsed[0] === 'Zwiebeln hacken' && stepsParsed[1] === 'Reis anrösten', 'Schritt-Parser entfernt Nummerierung');
+// Test: Rezept-Datenbanken Auswahl (kein 'custom' mehr, Filterung nach ausgewählten Quellen)
+assert(!SOURCES.some(s => s.id === 'custom'), 'Keine custom-Quelle mehr in SOURCES');
+assert(SOURCES.length === 7, 'Genau 7 Schweizer Rezept-Datenbanken in SOURCES (ist ' + SOURCES.length + ')');
+const onlySwissmilkBetty = generateMenuPlan(CATALOG, {
+  ...DEFAULT_PLAN_INPUT,
+  includeLeftovers: false,
+  enabledSources: ['swissmilk', 'bettybossi']
+}, ['kochherd', 'backofen', 'stabmixer'], { seasonId: 'winter' });
+assert(onlySwissmilkBetty.entries.length === 2, 'Plan mit nur Swissmilk & Betty Bossi hat 2 Einträge');
+assert(onlySwissmilkBetty.entries.every(e => {
+  const r = CATALOG.find(x => x.id === e.recipeId);
+  return r && (r.source === 'swissmilk' || r.source === 'bettybossi');
+}), 'Plan enthält ausschliesslich Rezepte aus den gewählten Datenbanken');
 
-// Test: Foto-Skalierung & Inline-Fallback für eigene Kochbuch-Fotos
-const scaledLandscape = computeScaledDimensions(4032, 3024, 1400);
-assert(scaledLandscape.width === 1400 && scaledLandscape.height === 1050, 'Querformat wird exakt auf 1400x1050 skaliert');
-const scaledPortrait = computeScaledDimensions(1500, 3000, 1400);
-assert(scaledPortrait.height === 1400 && scaledPortrait.width === 700, 'Hochformat wird exakt auf 700x1400 skaliert');
-const scaledSmall = computeScaledDimensions(800, 600, 1400);
-assert(scaledSmall.width === 800 && scaledSmall.height === 600, 'Kleine Bilder werden nicht hochskaliert');
-const inlinePhotos = getPhotosForRecipe({ photos: [{ id: 'p1', dataUrl: 'data:image/jpeg;base64,abc' }] });
-assert(inlinePhotos.length === 1 && inlinePhotos[0].id === 'p1', 'getPhotosForRecipe liefert Fotos korrekt zurück');
+const filteredPantrySearch = findRecipesByPantry(CATALOG, ['Eier', 'Rahm', 'Butter'], {
+  enabledSources: ['swissmilk'],
+  limit: 15
+});
+assert(filteredPantrySearch.items.length > 0 && filteredPantrySearch.items.every(x => x.recipe.source === 'swissmilk'), 'Vorrats-Suche respektiert enabledSources');
 
-// Test: OCR Rezept-Parser (Kochbuchseite mit Titel, Portionen, Zeit, Zutaten & umbrochener Anleitung)
-const sampleOcr = `Älplermagronen klassisch
-Für 4 Personen · ca. 35 Min.
+// Test: Exakter & intelligenter Vorrat (Umrechnung, Abzug beim Kochen, Rückgängig, Warnungen, Einkaufsliste)
+assert(convertStockAmount(500, 'g', 'kg', 'Kartoffeln') === 0.5, '500 g -> 0.5 kg');
+assert(convertStockAmount(2.5, 'dl', 'ml', 'Halbrahm') === 250, '2.5 dl -> 250 ml');
+assert(convertStockAmount(2, 'Stk.', 'g', 'Rüebli') === 180, '2 Stk. Rüebli -> 180 g');
+assert(convertStockAmount(1, 'Dose', 'g', 'Pelati') === 400, '1 Dose Pelati -> 400 g');
 
-Zutaten
-400 g Magronen oder Penne
-500 g Kartoffeln festkochend
-2 dl Halbrahm
-150 g Gruyère gerieben
-2 Zwiebeln
-1 ½ EL Bratbutter
-
-Zubereitung
-1. Kartoffeln schälen, würfeln und zusammen mit den Magronen in Salzwasser al dente ko-
-chen.
-2. Zwiebeln in Ringe schneiden und in der Bratbutter goldbraun rösten.
-3. Alles lagenweise mit Käse mischen, Rahm dazugiessen und im Backofen bei 180 °C kurz
-überbacken.`;
-const ocrParsed = parseRecipeFromOcrText(sampleOcr);
-assert(ocrParsed.title === 'Älplermagronen klassisch', 'OCR-Titel erkannt: ' + ocrParsed.title);
-assert(ocrParsed.basePortions === 4, 'OCR-Portionen erkannt: ' + ocrParsed.basePortions);
-assert(ocrParsed.prepMinutes === 35, 'OCR-Zeit erkannt: ' + ocrParsed.prepMinutes);
-assert(ocrParsed.ingredientLines.length === 6, 'OCR-Zutaten erkannt: ' + ocrParsed.ingredientLines.length);
-assert(ocrParsed.ingredientLines[5].includes('1.5 EL'), 'Bruchzahl 1 ½ korrekt zu 1.5 normalisiert: ' + ocrParsed.ingredientLines[5]);
-assert(ocrParsed.steps.length === 3, 'OCR-Schritte zusammengeführt: ' + ocrParsed.steps.length);
-assert(ocrParsed.steps[0].includes('kochen.'), 'Silbentrennung ko-\\nchen sauber verbunden');
-assert(ocrParsed.categories.includes('vegetarisch') && ocrParsed.appliances.includes('backofen'), 'Kategorien & Backofen automatisch erkannt');
-
-// Test: OCR-Typo-Korrektur & 2-Spalten-Kochbuch-Rekonstruktion
-assert(fixOcrTypos('l00 g Mehl') === '100 g Mehl', 'l00 g -> 100 g korrigiert');
-assert(fixOcrTypos('40O g Spaghetti') === '400 g Spaghetti', '40O g -> 400 g korrigiert');
-assert(fixOcrTypos('2 El Olivenöl') === '2 EL Olivenöl', '2 El -> 2 EL korrigiert');
-assert(fixOcrTypos('2 dI Halbrahm') === '2 dl Halbrahm', '2 dI -> 2 dl korrigiert');
-assert(fixOcrTypos('l/2 TL Salz') === '1/2 TL Salz', 'l/2 -> 1/2 korrigiert');
-
-const twoColLines = [
-  { text: 'Zürcher Geschnetzeltes', bbox: { x0: 60, y0: 40, x1: 720, y1: 80 }, confidence: 95 },
-  { text: 'Zutaten', bbox: { x0: 60, y0: 130, x1: 220, y1: 160 }, confidence: 94 },
-  { text: '500 g Kalbsgeschnetzeltes', bbox: { x0: 60, y0: 180, x1: 350, y1: 210 }, confidence: 92 },
-  { text: '200 g Champignons', bbox: { x0: 60, y0: 220, x1: 330, y1: 250 }, confidence: 91 },
-  { text: '2 dl Halbrahm', bbox: { x0: 60, y0: 260, x1: 300, y1: 290 }, confidence: 90 },
-  { text: 'Zubereitung', bbox: { x0: 460, y0: 130, x1: 660, y1: 160 }, confidence: 95 },
-  { text: '1. Fleisch heiss anbraten und warmstellen.', bbox: { x0: 460, y0: 180, x1: 920, y1: 210 }, confidence: 92 },
-  { text: '2. Champignons in derselben Pfanne dünsten.', bbox: { x0: 460, y0: 220, x1: 930, y1: 250 }, confidence: 91 },
-  { text: '3. Mit Rahm ablöschen und servieren.', bbox: { x0: 460, y0: 260, x1: 900, y1: 290 }, confidence: 93 }
+const mockEggRecipe = {
+  id: 'test-omelette',
+  title: 'Test-Omelette',
+  basePortions: 2,
+  ingredients: [
+    { name: 'Eier', amount: 3, unit: 'Stk.', aisle: 'Milchprodukte & Eier', chf: 2.1 },
+    { name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier', chf: 1.2 },
+    { name: 'Butter', amount: 30, unit: 'g', aisle: 'Milchprodukte & Eier', chf: 0.5 }
+  ]
+};
+const initialStock = [
+  { id: 'stk-eier', name: 'Eier', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  { id: 'stk-rahm', name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier' },
+  { id: 'stk-butter', name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier' }
 ];
-const reconText = reconstructColumnText(twoColLines, 1000);
-const twoColParsed = parseRecipeFromOcrText(reconText);
-assert(twoColParsed.title === 'Zürcher Geschnetzeltes', '2-Spalten Titel korrekt erkannt: ' + twoColParsed.title);
-assert(twoColParsed.ingredientLines.length === 3, '2-Spalten Zutaten sauber getrennt: ' + twoColParsed.ingredientLines.length);
-assert(twoColParsed.steps.length === 3, '2-Spalten Anleitung sauber getrennt: ' + twoColParsed.steps.length);
+
+// Beispiel aus User-Anfrage: 6 Eier im Vorrat, 3 Eier im Rezept -> exakt 3 Eier übrig!
+const cookedRes = applyRecipeCookedToStock(initialStock, mockEggRecipe, 2);
+const eggsAfter = cookedRes.nextStock.find(s => s.id === 'stk-eier');
+const rahmAfter = cookedRes.nextStock.find(s => s.id === 'stk-rahm');
+const butterAfter = cookedRes.nextStock.find(s => s.id === 'stk-butter');
+assert(eggsAfter.amount === 3, '6 Eier minus 3 Eier = exakt 3 Eier (ist ' + eggsAfter.amount + ')');
+assert(rahmAfter.amount === 0, '1.5 dl Rahm minus 1.5 dl = 0 dl');
+assert(butterAfter.amount === 220, '250 g Butter minus 30 g = 220 g');
+
+// Rückgängig stellt exakten Ausgangsbestand wieder her
+const revertedStock = revertRecipeCookedOnStock(cookedRes.nextStock, cookedRes.deducted);
+assert(revertedStock.find(s => s.id === 'stk-eier').amount === 6, 'Rückgängig stellt 6 Eier wieder her');
+assert(revertedStock.find(s => s.id === 'stk-rahm').amount === 1.5, 'Rückgängig stellt 1.5 dl Rahm wieder her');
+assert(revertedStock.find(s => s.id === 'stk-butter').amount === 250, 'Rückgängig stellt 250 g Butter wieder her');
+
+// Warnungen: NUR bei leer (0), nicht ausreichend oder nach Plan auf 0 — KEINE Warnung wenn genug übrig bleibt!
+const stockForForecast = [
+  { id: 'stk-eier', name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },      // 2 da, 3 gebraucht -> short!
+  { id: 'stk-rahm', name: 'Halbrahm', amount: 1.5, unit: 'dl', aisle: 'Milchprodukte & Eier' }, // 1.5 da, 1.5 gebraucht -> will_empty!
+  { id: 'stk-butter', name: 'Butter', amount: 250, unit: 'g', aisle: 'Milchprodukte & Eier' },  // 250 da, 30 gebraucht -> ok (keine Warnung!)
+  { id: 'stk-milch', name: 'Milch', amount: 0, unit: 'dl', aisle: 'Milchprodukte & Eier' }      // 0 da -> empty!
+];
+const mockStockPlan = {
+  store: 'migros',
+  entries: [{ entryId: 'me1', recipeId: 'test-omelette', day: 'mo', portions: 2, cooked: false }]
+};
+const forecast = computePlanStockForecast([mockEggRecipe], mockStockPlan, stockForForecast);
+assert(forecast.byStockId['stk-eier'].status === 'short' && forecast.byStockId['stk-eier'].shortage === 1, 'Eier (2 da, 3 gebraucht) meldet 1 Stk. Fehlmenge');
+assert(forecast.byStockId['stk-rahm'].status === 'will_empty' && forecast.byStockId['stk-rahm'].remainingAfterPlan === 0, 'Halbrahm meldet will_empty nach Plan');
+assert(forecast.byStockId['stk-butter'].status === 'ok' && forecast.byStockId['stk-butter'].remainingAfterPlan === 220, 'Butter (220 g übrig) meldet KEINE Warnung');
+assert(forecast.byStockId['stk-milch'].status === 'empty', 'Milch (0 dl) meldet leer');
+assert(forecast.alerts.length === 3 && !forecast.alerts.some(a => a.stockId === 'stk-butter'), 'Exakt 3 Warnungen (empty, short, will_empty), keine für Butter');
+
+// Einkaufsliste zieht Teilbestände exakt ab (z. B. 2 Eier im Vorrat, 3 gebraucht -> nur 1 Stk. zukaufen!)
+const rawMockShop = buildShoppingList([mockEggRecipe], mockStockPlan, syncPantryTagsFromStock(stockForForecast), []);
+const exactMockShop = applyExactStockToShoppingList(rawMockShop, stockForForecast);
+const eggShopItem = exactMockShop.find(i => i.name === 'Eier');
+const butterShopItem = exactMockShop.find(i => i.name === 'Butter');
+assert(eggShopItem && eggShopItem.inPantry === false && eggShopItem.amount === 1, 'Einkaufsliste reduziert Eier auf exakt 1 Stk. Fehlmenge (ist ' + (eggShopItem ? eggShopItem.amount : 'missing') + ')');
+assert(butterShopItem && butterShopItem.inPantry === true, 'Ausreichend vorhandene Butter ist als vorrätig markiert');
+
+// Bereits gekochte Gerichte erscheinen nicht mehr auf der Einkaufsliste
+const cookedPlanShop = buildShoppingList([mockEggRecipe], {
+  store: 'migros',
+  entries: [{ entryId: 'me1', recipeId: 'test-omelette', day: 'mo', portions: 2, cooked: true }]
+}, [], []);
+assert(cookedPlanShop.length === 0, 'Gekochtes Gericht wird von der Einkaufsliste entfernt');
+
+// Gekaufte Artikel in den Vorrat übernehmen
+const replenished = addPurchasedItemsToStock(stockForForecast, [
+  { name: 'Eier', amount: 6, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+  { name: 'Pasta', amount: 500, unit: 'g', aisle: 'Trockenwaren & Konserven' }
+]);
+assert(replenished.addedCount === 2, '2 gekaufte Artikel in Vorrat übernommen');
+assert(replenished.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Eier wurden von 2 auf 8 Stk. aufgestockt');
+assert(replenished.nextStock.some(s => s.name === 'Pasta' && s.amount === 500 && s.unit === 'g'), 'Neue Pasta (500 g) im Vorrat angelegt');
 
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);
 """

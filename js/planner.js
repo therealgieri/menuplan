@@ -1268,7 +1268,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch']
   );
 
   // Hauptgerichte-Pool (ohne reine Left-Over-Rezepte und ohne reine Dips/Saucen/Apéros)
@@ -1589,7 +1589,7 @@ export function getSwapAlternatives(allRecipes, plan, entryId, planInput, applia
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
       ? planInput.enabledSources
-      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
+      : ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch']
   );
 
   const others = plan.entries
@@ -1699,10 +1699,15 @@ export function findRecipesByPantry(allRecipes, pantryTags, options = {}) {
   const sortBy = options.sortBy || 'coverage';
   const seasonId = options.seasonId || getCurrentSeason().id;
   const limit = Math.max(1, Math.min(100, Number(options.limit || 30)));
+  const enabledSources =
+    Array.isArray(options.enabledSources) && options.enabledSources.length > 0
+      ? new Set(options.enabledSources)
+      : null;
 
   const matched = [];
   for (const recipe of allRecipes || []) {
     if (!recipe || recipe.isLeftover) continue;
+    if (enabledSources && !enabledSources.has(recipe.source)) continue;
     if (!isStandaloneMainMeal(recipe)) continue;
     if (category !== 'all' && !(recipe.categories || []).includes(category)) continue;
 
@@ -1811,6 +1816,7 @@ export function buildShoppingList(allRecipes, plan, pantryTags, customItems = []
   const map = new Map();
 
   for (const entry of (plan && plan.entries) || []) {
+    if (entry.cooked) continue;
     const recipe = allRecipes.find((r) => r.id === entry.recipeId);
     if (!recipe) continue;
     const scale = (entry.portions || recipe.basePortions || 2) / (recipe.basePortions || 2);

@@ -8,8 +8,8 @@ Schlanke, kostenlose Web-App für die intelligente Menüplanung in der Schweiz �
 - **Kochtage & Portionen getrennt:** Wähle beliebige Kochtage (z. B. Montag & Donnerstag) und stelle **Anzahl Gerichte** sowie **Portionen pro Gericht** (Standard: 2) unabhängig ein.
 - **Zählwerte mit Überschneidungen:** Vegetarisch, Proteinreich, Gesund / ausgewogen, Vegan, Schnell (< 30 Min.), Low-Carb, Fisch / Fleisch, Gourmet / Spezial und Familienfreundlich.
 - **Budget & Schweizer Laden-Richtpreise:** Wähle Migros, Coop, Lidl / Aldi oder Denner. Nur Zukäufe (ohne Vorräte) werden gegen das Wochenbudget gerechnet.
-- **Vorräte & «Aus Vorräten kochen»-Modus:** Schnelle Tag-Eingabe für Vorräte zu Hause; reduziert Zukäufe automatisch und priorisiert im Vorrats-Modus Rezepte mit maximaler Abdeckung.
-- **7 Schweizer Rezeptquellen (2'500 verifizierte Rezepte — nur Links & Metadaten):**
+- **Exakter Vorrat & Bestands-Warnungen:** Eigener Tab «Vorrat» mit genauen Mengen und Einheiten (inkl. Einheiten-Umrechnung). Zeigt im Menüplan die Vorausschau («nach Kochen übrig»), zieht verbrauchte Zutaten per 1-Tap «✓ Gekocht» exakt ab (z. B. 6 Eier − 3 Eier = 3 Eier, jederzeit rückgängig machbar), warnt bei leeren oder für den Plan unzureichenden Artikeln und übernimmt abgehakte Einkäufe direkt in den Vorrat.
+- **7 wählbare Schweizer Rezept-Datenbanken (2'500 verifizierte Rezepte — in den Einstellungen einzeln aktivierbar):**
   - `swissmilk.ch`
   - `fooby.ch`
   - `meintiptopf.ch/rezepte`
@@ -18,7 +18,7 @@ Schlanke, kostenlose Web-App für die intelligente Menüplanung in der Schweiz �
   - `bettybossi.ch/de/rezepte`
   - `schweizerfleisch.ch/rezepte`
   - *(Es werden keine urheberrechtlich geschützten Volltext-Anleitungen gespeichert — nur Titel, Tags, Zutaten-Richtwerte, ungefähre CHF-Werte und Links auf die Originalquellen.)*
-- **Korrekturen nach dem Plan:** Einzelnes Gericht tauschen (mit Alternativen-Vorschlägen), neu würfeln, Portionen/Kochtag anpassen, Notizen pro Menü speichern, Artikel auf der Einkaufsliste abhaken/entfernen, eigene Rezepte oder URLs ergänzen.
+- **Korrekturen nach dem Plan:** Einzelnes Gericht tauschen (mit Alternativen-Vorschlägen), neu würfeln, Portionen/Kochtag anpassen, Beilagen & Gemüse-Option wählen, Notizen pro Menü speichern, Artikel auf der Einkaufsliste abhaken/entfernen.
 - **Apple Erinnerungen Export (1-Tap):** Übergibt die Einkaufsliste über den Apple-Kurzbefehl `Einkaufsliste Erinnerungen` (`shortcuts://run-shortcut?...`) inklusive Zwischenablage-Fallback und Teilen-Button.
 - **Hell / Dunkel-Modus** und **Offline-PWA-Support** (`manifest.webmanifest` + `sw.js`).
 

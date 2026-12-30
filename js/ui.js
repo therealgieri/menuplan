@@ -47,16 +47,21 @@ import {
   buildMenuPlanPdfHtml,
   buildShoppingListPdfHtml
 } from './export.js';
-import { createCookModeController, parseStepLines } from './cookmode.js';
-import { icon } from './icons.js';
 import {
-  compressImageFile,
-  rotateAndCropDataUrl,
-  savePhotoRecord,
-  deletePhotos,
-  getPhotosForRecipe
-} from './photos.js';
-import { recognizeRecipeFromPhotos } from './ocr.js';
+  STOCK_UNITS,
+  getDefaultStockSpec,
+  getStockStep,
+  roundQty,
+  formatStockAmount,
+  applyRecipeCookedToStock,
+  revertRecipeCookedOnStock,
+  computePlanStockForecast,
+  addPurchasedItemsToStock,
+  syncPantryTagsFromStock,
+  applyExactStockToShoppingList,
+  normalizeStockUnit
+} from './stock.js';
+import { icon } from './icons.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -150,7 +155,7 @@ function getCategoryLabel(id) {
 }
 
 export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTheme, getTheme }) {
-  const VALID_TABS = new Set(['planner', 'plan', 'shopping', 'recipes', 'custom']);
+  const VALID_TABS = new Set(['planner', 'plan', 'shopping', 'recipes', 'stock']);
   const TAB_STORAGE_KEY = 'menuplan_ch_active_tab';
 
   function isFreshPreviewMode() {
@@ -193,12 +198,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   }
 
   let activeTab = resolveInitialTab();
-  let modalState = null; // { type: 'settings' | 'swap' | 'addRecipe' | 'addToPlan', entryId?, editRecipeId? }
-  let modalDraftPhotos = []; // [{ id, dataUrl, thumbUrl, isNew? }]
-  let modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
-  let modalOcrRunId = 0;
-  let cropState = null; // { photoIdx, rotationDeg, top, bottom, left, right }
-  let lightboxState = null; // { photos: [], index: 0, title: '', zoomed: false }
+  let modalState = null; // { type: 'settings' | 'swap' | 'addToPlan', entryId? }
   let tutorialStep = null; // null | 0..4
   let openNoteEntryId = null;
   let pantryQuickTab = 0; // 0 | 1 | 2 | 'all'
@@ -222,91 +222,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   const modalRoot = document.getElementById('modal-root');
   const toastRoot = document.getElementById('toast-root');
   const themeIconEl = document.getElementById('theme-icon');
-  let lightboxRoot = null;
-
-  function ensureLightboxRoot() {
-    if (!lightboxRoot) {
-      lightboxRoot = document.getElementById('lightbox-root');
-      if (!lightboxRoot) {
-        lightboxRoot = document.createElement('div');
-        lightboxRoot.id = 'lightbox-root';
-        document.body.appendChild(lightboxRoot);
-      }
-    }
-    return lightboxRoot;
-  }
-
-  function openLightbox(photos, index = 0, title = '') {
-    if (!Array.isArray(photos) || photos.length === 0) return;
-    lightboxState = {
-      photos,
-      index: Math.max(0, Math.min(photos.length - 1, Number(index) || 0)),
-      title: title || 'Rezept-Foto',
-      zoomed: false
-    };
-    renderLightbox();
-  }
-
-  function closeLightbox() {
-    lightboxState = null;
-    if (lightboxRoot) lightboxRoot.innerHTML = '';
-  }
-
-  function renderLightbox() {
-    const root = ensureLightboxRoot();
-    if (!lightboxState || lightboxState.photos.length === 0) {
-      root.innerHTML = '';
-      return;
-    }
-    const { photos, index, title, zoomed } = lightboxState;
-    const current = photos[index];
-    root.innerHTML = `
-      <div class="lightbox-backdrop" data-action="lightbox-backdrop">
-        <header class="lightbox-header">
-          <div class="lightbox-title">
-            <strong>${escapeHtml(title)}</strong>
-            <span class="tabular">${photos.length > 1 ? `Seite ${index + 1} von ${photos.length}` : 'Rezept-Foto'}</span>
-          </div>
-          <div class="lightbox-actions">
-            <button type="button" class="btn btn-sm" data-action="lightbox-zoom">
-              ${zoomed ? `${icon('zoomOut', 14)} Anpassen` : `${icon('zoomIn', 14)} Vergrössern`}
-            </button>
-            <button type="button" class="icon-btn" data-action="lightbox-close" aria-label="Schliessen">×</button>
-          </div>
-        </header>
-        <div class="lightbox-stage ${zoomed ? 'zoomed' : ''}">
-          <img src="${current.dataUrl}" alt="${escapeHtml(title)} — Seite ${index + 1}" />
-        </div>
-        ${
-          photos.length > 1
-            ? `<footer class="lightbox-footer">
-                <button type="button" class="btn btn-sm" data-action="lightbox-prev" ${index === 0 ? 'disabled' : ''}>← Vorherige</button>
-                <div class="chip-row">
-                  ${photos
-                    .map(
-                      (_, idx) => `
-                      <button type="button" class="chip chip-sm ${idx === index ? 'selected' : ''}" data-action="lightbox-goto" data-idx="${idx}">
-                        ${idx + 1}
-                      </button>`
-                    )
-                    .join('')}
-                </div>
-                <button type="button" class="btn btn-sm" data-action="lightbox-next" ${index >= photos.length - 1 ? 'disabled' : ''}>Nächste →</button>
-              </footer>`
-            : ''
-        }
-      </div>
-    `;
-  }
-
-  const cookMode = createCookModeController({
-    getState,
-    setState,
-    getSource,
-    showToast,
-    getPhotosForRecipe,
-    openLightbox
-  });
 
   function showToast(message) {
     const el = document.createElement('div');
@@ -324,8 +239,23 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   }
 
   function syncNav() {
+    const state = getState();
+    const { alerts } = computePlanStockForecast(getAllRecipes(), state.currentPlan, state.stock || []);
     document.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      if (btn.dataset.tab === 'stock') {
+        let badge = btn.querySelector('.nav-alert-badge');
+        if (alerts.length > 0) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'nav-alert-badge tabular';
+            btn.appendChild(badge);
+          }
+          badge.textContent = String(alerts.length);
+        } else if (badge) {
+          badge.remove();
+        }
+      }
     });
   }
 
@@ -350,30 +280,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   function openModal(next) {
     modalState = next;
-    modalOcrRunId += 1;
-    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '' };
-    if (next && next.type === 'addRecipe') {
-      if (next.editRecipeId) {
-        const existing = getState().customRecipes.find((r) => r.id === next.editRecipeId);
-        modalDraftPhotos = existing
-          ? getPhotosForRecipe(existing).map((p) => ({ ...p, isNew: false }))
-          : [];
-      } else {
-        modalDraftPhotos = Array.isArray(next.initialPhotos) ? [...next.initialPhotos] : [];
-      }
-    } else {
-      modalDraftPhotos = [];
-    }
     renderModal();
   }
 
   function closeModal() {
     modalState = null;
-    modalDraftPhotos = [];
-    cropState = null;
-    renderCropOverlay();
-    modalOcrRunId += 1;
-    modalOcrState = { running: false, progress: 0, label: '', done: false, error: '', rawText: '', engine: '' };
     modalRoot.innerHTML = '';
   }
 
@@ -381,32 +292,32 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     {
       kicker: 'Schritt 1 von 5',
       iconName: 'calendar',
-      title: 'Wochentage & Vorkochen markieren',
-      body: 'Wähle direkt zu Beginn, an welchen Tagen du kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Du kannst auch am Vorabend vorkochen (z. B. Dienstag Abend für Mittwoch & Donnerstag) und pro Kochtag Extra-Portionen für Gäste angeben.'
+      title: 'Mittag, Abend & Portionen planen',
+      body: 'Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Portionen lassen sich für jede aktive Mahlzeit individuell anpassen.'
     },
     {
       kicker: 'Schritt 2 von 5',
       iconName: 'cook',
-      title: 'Vorhandene Lebensmittel, Budget & Küche',
-      body: 'Gib direkt im Planer an, welche Lebensmittel du schon zu Hause hast — sie werden automatisch vom Budget und der Einkaufsliste abgezogen. Dazu wählst du deinen Schweizer Laden (Migros, Coop, Denner oder Lidl/Aldi) und deine Küchengeräte.'
+      title: 'Exakter Vorrat & Bestands-Warnungen',
+      body: 'Im Tab «Vorrat» pflegst du deinen genauen Bestand (z. B. 6 Stk. Eier, 500 g Pasta). Der Menüplan zeigt dir vorausschauend, was übrig bleibt, und warnt sofort, wenn etwas knapp oder leer wird.'
     },
     {
       kicker: 'Schritt 3 von 5',
       iconName: 'refresh',
-      title: 'Neu würfeln & Reste-Ideen',
-      body: 'Passt dir ein Gericht nicht, würfle einzelne Menüs oder den gesamten Plan mit einem Klick neu. Gibt es eine passende Reste-Idee (z. B. Risotto zu Arancini), wird sie direkt am Folgekochtag angewendet.'
+      title: 'Neu würfeln, Beilagen & Reste-Ideen',
+      body: 'Würfle einzelne Menüs oder den ganzen Plan neu, wähle zu jedem Gericht eine Stärke- und Gemüse-Beilage und hake gekochte Gerichte mit «Gekocht ✓» ab — verbrauchte Zutaten werden exakt vom Vorrat abgezogen.'
     },
     {
       kicker: 'Schritt 4 von 5',
       iconName: 'check',
-      title: 'Einkaufsliste & Kochmodus',
-      body: 'Alle Mengen werden automatisch berechnet, nach Abteilungen sortiert und lassen sich per 1-Tap an Apple Erinnerungen senden. Im Kochmodus bleibt dein Display wach und der Küchentimer läuft direkt mit.'
+      title: 'Einkaufsliste für iOS & Android',
+      body: 'Fehlende Mengen werden automatisch berechnet, nach Abteilungen sortiert und lassen sich an Apple Erinnerungen oder Android-Apps (Google Keep, Bring!, Todoist) senden — und nach dem Einkauf direkt in den Vorrat übernehmen.'
     },
     {
       kicker: 'Schritt 5 von 5',
-      iconName: 'camera',
-      title: 'Eigene Kochbuch-Rezepte per Foto',
-      body: 'Unter «Eigene Rezepte» fotografierst du einfach eine Kochbuchseite ab — die Texterkennung liest Titel, Mengen und Anleitung automatisch aus. Alles bleibt kostenlos, ohne Login und lokal auf deinem Gerät.'
+      iconName: 'star',
+      title: '7 Schweizer Rezept-Datenbanken',
+      body: 'In den Einstellungen wählst du aus 2\'500 verifizierten Rezepten von Betty Bossi, Schweizer Fleisch, Swissmilk, Fooby, Mein Tiptopf, GaultMillau und Guide MICHELIN. Alles bleibt kostenlos, ohne Login und lokal auf deinem Gerät.'
     }
   ];
 
@@ -522,310 +433,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     } catch {
       // optional
     }
-  }
-
-  let cropRoot = null;
-  function ensureCropRoot() {
-    if (!cropRoot) {
-      cropRoot = document.getElementById('crop-root');
-      if (!cropRoot) {
-        cropRoot = document.createElement('div');
-        cropRoot.id = 'crop-root';
-        document.body.appendChild(cropRoot);
-      }
-    }
-    return cropRoot;
-  }
-
-  function openCropOverlay(photoIdx) {
-    if (photoIdx < 0 || photoIdx >= modalDraftPhotos.length) return;
-    cropState = { photoIdx, rotationDeg: 0, top: 0, bottom: 0, left: 0, right: 0 };
-    renderCropOverlay();
-  }
-
-  function closeCropOverlay() {
-    cropState = null;
-    renderCropOverlay();
-  }
-
-  function updateCropFrameLive() {
-    const box = document.getElementById('crop-frame-box');
-    if (!box || !cropState) return;
-    box.style.top = `${cropState.top}%`;
-    box.style.bottom = `${cropState.bottom}%`;
-    box.style.left = `${cropState.left}%`;
-    box.style.right = `${cropState.right}%`;
-  }
-
-  function renderCropOverlay() {
-    const root = ensureCropRoot();
-    if (!cropState || !modalDraftPhotos[cropState.photoIdx]) {
-      root.innerHTML = '';
-      return;
-    }
-    const photo = modalDraftPhotos[cropState.photoIdx];
-    const { rotationDeg, top, bottom, left, right } = cropState;
-    root.innerHTML = `
-      <div class="crop-overlay" role="dialog" aria-modal="true" aria-label="Foto drehen und zuschneiden">
-        <header class="lightbox-header">
-          <div class="lightbox-title">
-            <strong>Foto drehen & zuschneiden</strong>
-            <span>Nur den Rezepttext im blauen Rahmen lassen</span>
-          </div>
-          <button type="button" class="icon-btn" data-action="crop-close" aria-label="Abbrechen">×</button>
-        </header>
-
-        <div class="crop-stage">
-          <div class="crop-frame-wrap">
-            <img
-              src="${photo.dataUrl}"
-              alt="Foto zuschneiden"
-              style="transform:rotate(${rotationDeg}deg);"
-            />
-            <div
-              id="crop-frame-box"
-              class="crop-frame-box"
-              style="top:${top}%;bottom:${bottom}%;left:${left}%;right:${right}%;"
-            ></div>
-          </div>
-        </div>
-
-        <footer class="crop-controls">
-          <div class="chip-row" style="justify-content:center;margin-bottom:10px;">
-            <button type="button" class="btn btn-sm" data-action="crop-rotate" data-delta="-90">
-              ${icon('rotateLeft', 14)} 90° links
-            </button>
-            <button type="button" class="btn btn-sm" data-action="crop-rotate" data-delta="90">
-              ${icon('rotateRight', 14)} 90° rechts
-            </button>
-            <button type="button" class="btn btn-sm" data-action="crop-reset">Zurücksetzen</button>
-          </div>
-
-          <div class="crop-sliders">
-            <label><span>Oben</span><input type="range" min="0" max="42" value="${top}" data-action="crop-slider" data-edge="top" /></label>
-            <label><span>Unten</span><input type="range" min="0" max="42" value="${bottom}" data-action="crop-slider" data-edge="bottom" /></label>
-            <label><span>Links</span><input type="range" min="0" max="42" value="${left}" data-action="crop-slider" data-edge="left" /></label>
-            <label><span>Rechts</span><input type="range" min="0" max="42" value="${right}" data-action="crop-slider" data-edge="right" /></label>
-          </div>
-
-          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-            <button type="button" class="btn btn-sm" data-action="crop-close">Abbrechen</button>
-            <button type="button" class="btn btn-sm btn-primary" data-action="crop-apply">
-              ${icon('crop', 14)} Übernehmen & Text erkennen
-            </button>
-          </div>
-        </footer>
-      </div>
-    `;
-  }
-
-  function renderModalOcrStatusHtml() {
-    if (modalOcrState.running) {
-      return `
-        <div class="ocr-banner ocr-banner-active">
-          <div class="ocr-banner-head">
-            <span>${icon('note', 14)} <strong>${escapeHtml(modalOcrState.label || 'Texterkennung läuft...')}</strong></span>
-            <span class="tabular">${modalOcrState.progress} %</span>
-          </div>
-          <div class="progress-track" style="margin:6px 0 0;">
-            <div class="progress-fill" style="width:${modalOcrState.progress}%;"></div>
-          </div>
-        </div>
-      `;
-    }
-    if (modalOcrState.error) {
-      return `
-        <div class="ocr-banner ocr-banner-error">
-          ${icon('alert', 14)} ${escapeHtml(modalOcrState.error)}
-        </div>
-      `;
-    }
-    if (modalOcrState.done) {
-      const modeLabel =
-        modalOcrState.engine === 'gemini'
-          ? 'KI-Texterkennung (Gemini)'
-          : 'Lokale Texterkennung';
-      return `
-        <div class="ocr-banner ocr-banner-done">
-          <div class="ocr-banner-head">
-            <span>${icon('check', 14)} <strong>${modeLabel} abgeschlossen</strong> — bitte kurz prüfen.</span>
-          </div>
-          ${
-            modalOcrState.engine !== 'gemini'
-              ? `<div style="font-size:0.76rem;color:var(--ink-muted);margin-top:4px;">Tipp: Bei unruhigem Rand Foto zuschneiden/drehen oder optional einen kostenlosen Gemini API-Key in den Einstellungen hinterlegen.</div>`
-              : ''
-          }
-          ${
-            modalOcrState.rawText
-              ? `<details class="ocr-raw-details">
-                  <summary>Erkannten Rohtext anzeigen</summary>
-                  <pre class="ocr-raw-pre">${escapeHtml(modalOcrState.rawText)}</pre>
-                </details>`
-              : ''
-          }
-        </div>
-      `;
-    }
-    return '';
-  }
-
-  function refreshModalOcrStatus() {
-    const el = document.getElementById('cr-ocr-status');
-    if (el) el.innerHTML = renderModalOcrStatusHtml();
-    const runBtn = document.getElementById('cr-ocr-run-btn');
-    if (runBtn) {
-      runBtn.disabled = modalOcrState.running || modalDraftPhotos.length === 0;
-    }
-  }
-
-  function applyOcrResultToForm(parsed, { forceOverwrite = false } = {}) {
-    const form = document.getElementById('custom-recipe-form');
-    if (!form || !parsed) return;
-
-    const titleEl = document.getElementById('cr-title');
-    if (titleEl && parsed.title && (forceOverwrite || !titleEl.value.trim())) {
-      titleEl.value = parsed.title;
-    }
-
-    const portionsEl = document.getElementById('cr-portions');
-    if (portionsEl && parsed.basePortions) {
-      portionsEl.value = String(parsed.basePortions);
-    }
-
-    const timeEl = document.getElementById('cr-time');
-    if (timeEl && parsed.prepMinutes) {
-      timeEl.value = String(parsed.prepMinutes);
-    }
-
-    const ingEl = document.getElementById('cr-ingredients');
-    if (ingEl && parsed.ingredientsText && (forceOverwrite || !ingEl.value.trim())) {
-      ingEl.value = parsed.ingredientsText;
-    }
-
-    const stepsEl = document.getElementById('cr-steps');
-    if (stepsEl && parsed.stepsText && (forceOverwrite || !stepsEl.value.trim())) {
-      stepsEl.value = parsed.stepsText;
-    }
-
-    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
-      const catSet = new Set(parsed.categories);
-      form.querySelectorAll('input[name="cr-cat"]').forEach((cb) => {
-        if (catSet.has(cb.value)) cb.checked = true;
-      });
-    }
-
-    if (Array.isArray(parsed.appliances) && parsed.appliances.length > 0) {
-      const appSet = new Set(parsed.appliances);
-      form.querySelectorAll('input[name="cr-app"]').forEach((cb) => {
-        if (appSet.has(cb.value)) cb.checked = true;
-      });
-    }
-  }
-
-  async function runModalOcr({ forceOverwrite = false } = {}) {
-    if (modalDraftPhotos.length === 0) return;
-    const runId = ++modalOcrRunId;
-    modalOcrState = {
-      running: true,
-      progress: 4,
-      label: 'Texterkennung wird gestartet...',
-      done: false,
-      error: '',
-      rawText: ''
-    };
-    refreshModalOcrStatus();
-
-    try {
-      const geminiApiKey = (getState().setup && getState().setup.geminiApiKey) || '';
-      const parsed = await recognizeRecipeFromPhotos(
-        modalDraftPhotos,
-        ({ progress, label }) => {
-          if (runId !== modalOcrRunId) return;
-          modalOcrState = { ...modalOcrState, running: true, progress, label };
-          refreshModalOcrStatus();
-        },
-        { geminiApiKey }
-      );
-      if (runId !== modalOcrRunId) return;
-
-      applyOcrResultToForm(parsed, { forceOverwrite });
-      modalOcrState = {
-        running: false,
-        progress: 100,
-        label: 'Fertig',
-        done: true,
-        error: '',
-        rawText: parsed.rawText || '',
-        engine: parsed.engine || 'local'
-      };
-      refreshModalOcrStatus();
-      showToast(
-        parsed.engine === 'gemini'
-          ? 'Rezept per KI-Texterkennung vorausgefüllt'
-          : 'Rezepttext lokal erkannt und vorausgefüllt'
-      );
-    } catch (err) {
-      if (runId !== modalOcrRunId) return;
-      modalOcrState = {
-        running: false,
-        progress: 0,
-        label: '',
-        done: false,
-        error:
-          (err && err.message) ||
-          'Texterkennung fehlgeschlagen — du kannst die Felder auch direkt ausfüllen und das Foto behalten.',
-        rawText: ''
-      };
-      refreshModalOcrStatus();
-    }
-  }
-
-  function renderModalPhotoGalleryHtml() {
-    if (modalDraftPhotos.length === 0) {
-      return `<p class="muted-note" style="margin-top:6px;">Noch keine Fotos gewählt — z. B. eine oder mehrere Seiten aus einem Kochbuch abfotografieren.</p>`;
-    }
-    return `
-      <div class="photo-thumb-grid">
-        ${modalDraftPhotos
-          .map(
-            (photo, idx) => `
-            <div class="photo-thumb-item">
-              <button type="button" class="photo-thumb-btn" data-action="preview-draft-photo" data-idx="${idx}" aria-label="Foto ${idx + 1} ansehen">
-                <img src="${photo.thumbUrl || photo.dataUrl}" alt="Rezept-Foto ${idx + 1}" />
-                <span class="photo-page-badge">Seite ${idx + 1}</span>
-              </button>
-              <button type="button" class="photo-crop-btn" data-action="open-crop-photo" data-idx="${idx}" aria-label="Foto ${idx + 1} drehen oder zuschneiden" title="Drehen / Zuschneiden">${icon('crop', 12)}</button>
-              <button type="button" class="photo-remove-btn" data-action="remove-draft-photo" data-idx="${idx}" aria-label="Foto entfernen">×</button>
-            </div>`
-          )
-          .join('')}
-      </div>
-    `;
-  }
-
-  function refreshModalPhotoGallery() {
-    const container = document.getElementById('cr-photo-gallery');
-    if (container) {
-      container.innerHTML = renderModalPhotoGalleryHtml();
-    }
-  }
-
-  function renderPhotoStripHtml(recipe) {
-    const photos = getPhotosForRecipe(recipe);
-    if (photos.length === 0) return '';
-    return `
-      <div class="recipe-photo-strip">
-        ${photos
-          .map(
-            (photo, idx) => `
-            <button type="button" class="recipe-photo-thumb" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="${idx}" aria-label="Rezept-Foto ${idx + 1} öffnen">
-              <img src="${photo.thumbUrl || photo.dataUrl}" alt="${escapeHtml(recipe.title)} — Seite ${idx + 1}" loading="lazy" />
-              ${photos.length > 1 ? `<span class="photo-page-badge">${idx + 1}/${photos.length}</span>` : ''}
-            </button>`
-          )
-          .join('')}
-      </div>
-    `;
   }
 
   // ==================== VIEWS ====================
@@ -1203,13 +810,16 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             <span class="kicker">Schritt 2 von 4</span>
             <h2 class="card-title" style="margin-bottom:4px;">Vorhandene Lebensmittel & Vorräte</h2>
           </div>
-          ${
-            pantry.length >= 2
-              ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-pantry">Alle entfernen</button>`
-              : ''
-          }
+          <div class="chip-row">
+            <button type="button" class="btn btn-sm btn-link" data-action="go-tab" data-tab="stock">Bestand verwalten →</button>
+            ${
+              pantry.length >= 2
+                ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-pantry">Alle entfernen</button>`
+                : ''
+            }
+          </div>
         </div>
-        <p class="card-sub">Gib an, was du bereits im Kühlschrank oder Vorratsschrank hast — Vorhandenes wird automatisch vom Budget und der Einkaufsliste abgezogen.</p>
+        <p class="card-sub">Synchronisiert mit deinem Tab «Vorrat» — vorhandene Mengen werden automatisch von der Einkaufsliste abgezogen.</p>
 
         <form class="inline-form" data-action="add-pantry-form">
           <input id="pantry-input" class="input" type="text" placeholder="z. B. Eier, Rahm, Kartoffeln, Pasta (mit Komma trennbar)" />
@@ -1220,12 +830,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           pantry.length > 0
             ? `<div class="tag-list">
                 ${pantry
-                  .map(
-                    (tag) => `<span class="tag-item">${escapeHtml(tag)} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`
-                  )
+                  .map((tag) => {
+                    const stk = (state.stock || []).find((s) => s.name.toLowerCase() === tag.toLowerCase());
+                    const qtyText = stk ? ` · ${formatStockAmount(stk.amount, stk.unit)}` : '';
+                    return `<span class="tag-item">${escapeHtml(tag)}${qtyText ? `<small class="tag-qty tabular">${escapeHtml(qtyText)}</small>` : ''} <button type="button" class="tag-remove" data-action="remove-pantry" data-tag="${escapeHtml(tag)}" aria-label="Entfernen">×</button></span>`;
+                  })
                   .join('')}
               </div>`
-            : `<p class="muted-note">Noch keine vorhandenen Lebensmittel erfasst — tippe oben etwas ein oder wähle direkt unten aus.</p>`
+            : `<p class="muted-note">Noch keine vorhandenen Lebensmittel erfasst — tippe oben etwas ein, wähle unten aus oder verwalte genaue Mengen im Tab «Vorrat».</p>`
         }
 
         <div class="divider"></div>
@@ -1396,6 +1008,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     const season = getCurrentSeason();
     const store = getStore(plan.store);
+    const stockForecast = computePlanStockForecast(allRecipes, plan, state.stock || []);
     const evaluatedMap = new Map();
     for (const { entry, recipe } of resolvedEntries) {
       const info = evaluateRecipeCost(
@@ -1419,6 +1032,28 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <h1>Dein Menüplan</h1>
         <p>Saison: ${escapeHtml(season.label)} · ${escapeHtml(store.label)}-Richtpreise (Basis: ${renderPriceSourceLink()}) · ${plan.pantryMode ? 'Vorrats-Modus aktiv · ' : ''}Alle Korrekturen werden sofort gespeichert.</p>
       </div>
+
+      ${
+        stockForecast.alerts.length > 0
+          ? `<div class="card stock-alert-card">
+              <div class="stock-alert-head">
+                <strong>${icon('alert', 16)} Vorrats-Hinweis (${stockForecast.alerts.length})</strong>
+                <button type="button" class="btn btn-sm btn-link" data-action="go-tab" data-tab="stock">Vorrat öffnen →</button>
+              </div>
+              <ul class="stock-alert-list">
+                ${stockForecast.alerts
+                  .slice(0, 4)
+                  .map((a) => `<li>${escapeHtml(a.message)}</li>`)
+                  .join('')}
+              </ul>
+              ${
+                stockForecast.alerts.length > 4
+                  ? `<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:6px;">+ ${stockForecast.alerts.length - 4} weitere im Tab «Vorrat»</div>`
+                  : ''
+              }
+            </div>`
+          : ''
+      }
 
       <div class="card">
         ${
@@ -1455,10 +1090,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 const linkUrl = recipe.url || src.homeUrl;
                 const linkLabel = hasDirect
                   ? `Zum Rezept ↗`
-                  : recipe.source === 'custom'
-                    ? ''
-                    : `Bei ${src.label} suchen ↗`;
+                  : `Bei ${src.label} suchen ↗`;
                 const noteOpen = openNoteEntryId === entry.entryId;
+                const isCooked = Boolean(entry.cooked);
+                const entryStockImpacts = stockForecast.entryImpacts[entry.entryId] || [];
+                const cookedDeductions = Array.isArray(entry.stockDeductions) ? entry.stockDeductions : [];
                 const parentEntry = entry.leftoverOfEntryId
                   ? resolvedEntries.find((x) => x.entry.entryId === entry.leftoverOfEntryId)
                   : null;
@@ -1481,10 +1117,15 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     : [];
 
                 return `
-                  <article class="meal-card ${recipe.isLeftover ? 'meal-card-leftover' : ''}">
+                  <article class="meal-card ${recipe.isLeftover ? 'meal-card-leftover' : ''} ${isCooked ? 'meal-card-cooked' : ''}">
                     <div class="meal-top">
                       <div>
                         <div class="meal-schedule-badges">
+                          ${
+                            isCooked
+                              ? `<div class="chip chip-sm chip-ok">✓ Gekocht</div>`
+                              : ''
+                          }
                           ${
                             recipe.isLeftover
                               ? `<div class="leftover-chip">${icon('recycle', 13)} Left-Over${parentEntry ? ` aus: ${escapeHtml(parentEntry.recipe.title)}` : recipe.leftoverBaseLabel ? ` (${escapeHtml(recipe.leftoverBaseLabel)}-Reste)` : ''}</div>`
@@ -1580,13 +1221,37 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     }
 
                     ${
-                      info.matchedPantry.length > 0
-                        ? `<div class="pantry-hit">✓ Vorhanden: ${escapeHtml(info.matchedPantry.join(', '))}</div>`
-                        : ''
+                      isCooked
+                        ? `<div class="meal-stock-forecast is-deducted">
+                            ${
+                              cookedDeductions.length > 0
+                                ? `✓ Vom Vorrat abgezogen: ${cookedDeductions
+                                    .map((d) => `${escapeHtml(d.name)} −${escapeHtml(formatStockAmount(d.delta, d.unit))}`)
+                                    .join(' · ')}`
+                                : '✓ Als gekocht markiert (nicht mehr auf der Einkaufsliste)'
+                            }
+                          </div>`
+                        : entryStockImpacts.length > 0
+                          ? `<div class="meal-stock-forecast tabular">
+                              <span class="meal-stock-label">Vorrat nach Kochen:</span>
+                              ${entryStockImpacts
+                                .map((imp) => {
+                                  const cls = imp.insufficient
+                                    ? 'is-short'
+                                    : imp.after <= 0
+                                      ? 'is-empty'
+                                      : '';
+                                  return `<span class="stock-impact-pill ${cls}">${escapeHtml(imp.name)}: ${escapeHtml(formatStockAmount(imp.before, imp.unit))} → ${escapeHtml(formatStockAmount(imp.after, imp.unit))}${imp.insufficient ? ` (${escapeHtml(formatStockAmount(imp.shortage, imp.unit))} fehlen)` : ''}</span>`;
+                                })
+                                .join('')}
+                            </div>`
+                          : info.matchedPantry.length > 0
+                            ? `<div class="pantry-hit">✓ Vorhanden: ${escapeHtml(info.matchedPantry.join(', '))}</div>`
+                            : ''
                     }
 
                     ${
-                      !hasDirect && recipe.searchQuery && recipe.source !== 'custom'
+                      !hasDirect && recipe.searchQuery
                         ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Suchbegriff auf ${escapeHtml(src.domain)}: <strong>«${escapeHtml(recipe.searchQuery)}»</strong></div>`
                         : ''
                     }
@@ -1594,8 +1259,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
                       Geräte: ${(recipe.appliances || []).map(getApplianceLabel).join(', ') || 'Keine Angabe'}
                     </div>
-
-                    ${renderPhotoStripHtml(recipe)}
 
                     ${entry.note && !noteOpen ? `<div class="saved-note">${icon('note', 14)} ${escapeHtml(entry.note)}</div>` : ''}
 
@@ -1608,14 +1271,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                     }
 
                     <div class="meal-actions">
-                      <button type="button" class="btn btn-primary btn-sm" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${entry.portions}">
-                        Kochmodus starten
+                      <button type="button" class="btn btn-sm ${isCooked ? 'btn-cooked-done' : 'btn-primary'}" data-action="toggle-entry-cooked" data-entry="${entry.entryId}">
+                        ${isCooked ? '✓ Gekocht (Rückgängig)' : '✓ Gekocht'}
                       </button>
-                      ${
-                        getPhotosForRecipe(recipe).length > 0
-                          ? `<button type="button" class="btn btn-link btn-sm" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos (${getPhotosForRecipe(recipe).length})</button>`
-                          : ''
-                      }
                       ${
                         linkUrl && linkLabel
                           ? `<a class="btn btn-link btn-sm" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkLabel)}</a>`
@@ -1653,12 +1311,26 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     `;
   }
 
+  function getResolvedShoppingItems(state) {
+    const raw = buildShoppingList(
+      getAllRecipes(),
+      state.currentPlan,
+      state.planInput.pantry,
+      state.customShoppingItems
+    );
+    const exact = applyExactStockToShoppingList(raw, state.stock || []);
+    return exact.map((item) => {
+      const override = state.checkedItems[item.key];
+      const done = override !== undefined ? Boolean(override) : item.inPantry;
+      return { ...item, done };
+    });
+  }
+
   function renderShoppingView(state) {
     const plan = state.currentPlan;
-    const allRecipes = getAllRecipes();
-    const rawItems = buildShoppingList(allRecipes, plan, state.planInput.pantry, state.customShoppingItems);
+    const items = getResolvedShoppingItems(state);
 
-    if (rawItems.length === 0) {
+    if (items.length === 0) {
       return `
         <div class="card empty-state">
           <h2>Einkaufsliste ist leer</h2>
@@ -1670,14 +1342,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       `;
     }
 
-    const items = rawItems.map((item) => {
-      const override = state.checkedItems[item.key];
-      const done = override !== undefined ? Boolean(override) : item.inPantry;
-      return { ...item, done };
-    });
-
     const openItems = items.filter((i) => !i.done);
     const doneItems = items.filter((i) => i.done);
+    const checkedBuyItems = items.filter((i) => i.done && !i.inPantry);
     const openTotal = openItems.reduce((sum, i) => sum + i.chf, 0);
     const doneTotal = doneItems.reduce((sum, i) => sum + i.chf, 0);
     const store = getStore((plan && plan.store) || state.planInput.store);
@@ -1762,6 +1429,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </form>
       </div>
 
+      ${
+        checkedBuyItems.length > 0
+          ? `<div class="card stock-transfer-card">
+              <div>
+                <strong>${checkedBuyItems.length} ${checkedBuyItems.length === 1 ? 'eingekaufter Artikel' : 'eingekaufte Artikel'} abgehakt</strong>
+                <small>Mit einem Tipp direkt deinem Vorrat gutschreiben.</small>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-action="transfer-checked-to-stock">
+                ✓ Abgehakte in Vorrat übernehmen
+              </button>
+            </div>`
+          : ''
+      }
+
       ${AISLES.map((aisle) => {
         const group = items.filter((i) => i.aisle === aisle);
         if (group.length === 0) return '';
@@ -1776,7 +1457,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                 </button>
                 <div class="shopping-body">
                   <div class="shopping-name">${item.amountLabel ? `<span class="tabular">${escapeHtml(item.amountLabel)}</span> ` : ''}${escapeHtml(item.name)}</div>
-                  <div class="shopping-meta">${item.inPantry ? 'Vorrätig · ' : ''}${escapeHtml(item.sources.join(', '))}</div>
+                  <div class="shopping-meta">${item.stockNote ? `${escapeHtml(item.stockNote)} · ` : item.inPantry ? 'Vorrätig · ' : ''}${escapeHtml(item.sources.join(', '))}</div>
                 </div>
                 <span class="shopping-price tabular">${item.chf > 0 ? formatChf(item.chf) : '–'}</span>
                 ${
@@ -1793,11 +1474,18 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       ${
         doneItems.length > 0
-          ? `<div class="card" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          ? `<div class="card" style="margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
               <div style="font-size:0.86rem;color:var(--text-muted);">
                 Erledigt / vorrätig: <strong class="tabular">${formatChf(doneTotal)}</strong>
               </div>
-              <button type="button" class="btn btn-sm" data-action="reset-checks">Häkchen zurücksetzen</button>
+              <div class="chip-row">
+                ${
+                  checkedBuyItems.length > 0
+                    ? `<button type="button" class="btn btn-primary btn-sm" data-action="transfer-checked-to-stock">✓ In Vorrat übernehmen (${checkedBuyItems.length})</button>`
+                    : ''
+                }
+                <button type="button" class="btn btn-sm" data-action="reset-checks">Häkchen zurücksetzen</button>
+              </div>
             </div>`
           : ''
       }
@@ -1821,7 +1509,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       category: pantryFinder.category,
       sortBy: pantryFinder.sortBy,
       seasonId: season.id,
-      limit: pantryFinder.limit
+      limit: pantryFinder.limit,
+      enabledSources: state.planInput.enabledSources
     });
 
     const spotlightItem = pantryFinder.spotlightId
@@ -1885,15 +1574,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
               : ''
           }
 
-          ${renderPhotoStripHtml(recipe)}
-
           <div class="meal-actions">
-            <button type="button" class="btn btn-sm btn-primary" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${portions}">
-              Kochmodus starten
-            </button>
             ${
               recipe.url
-                ? `<a class="btn btn-sm btn-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
+                ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
                 : ''
             }
             <button type="button" class="btn btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}" data-portions="${portions}">+ In Menüplan</button>
@@ -2006,10 +1690,17 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   function renderRecipesView(state) {
     const allRecipes = getAllRecipes();
+    const enabledSet = new Set(
+      state.planInput.enabledSources && state.planInput.enabledSources.length > 0
+        ? state.planInput.enabledSources
+        : SOURCES.map((s) => s.id)
+    );
+    const activeSourcesCount = enabledSet.size;
     const pantryCount = (state.planInput.pantry || []).length;
     const q = recipeFilter.query.trim().toLowerCase();
 
     const filtered = allRecipes.filter((r) => {
+      if (!enabledSet.has(r.source)) return false;
       if (recipeFilter.source !== 'all' && r.source !== recipeFilter.source) return false;
       if (recipeFilter.category !== 'all' && !(r.categories || []).includes(recipeFilter.category)) return false;
       if (recipeFilter.onlyCompatible && !isRecipeCompatibleWithAppliances(r, state.setup.appliances)) return false;
@@ -2025,9 +1716,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       <div class="page-intro">
         <div class="section-header" style="margin-bottom:4px;">
           <h1 style="margin:0;">Rezepte</h1>
-          <button type="button" class="btn btn-primary btn-sm" data-action="open-add-recipe">+ Eigenes Rezept</button>
+          ${
+            activeSourcesCount < SOURCES.length
+              ? `<button type="button" class="btn btn-sm btn-link" data-action="open-settings">${activeSourcesCount}/${SOURCES.length} Datenbanken aktiv</button>`
+              : ''
+          }
         </div>
-        <p>${allRecipes.length} verifizierte Rezepte & Links (nur Metadaten, keine Volltext-Kopien).</p>
+        <p>${allRecipes.length} verifizierte Rezepte & Links aus ${SOURCES.length} Schweizer Datenbanken (Auswahl in den Einstellungen).</p>
       </div>
 
       <div class="segmented-control" role="tablist" aria-label="Rezepte-Ansicht wählen" style="margin-bottom:18px;">
@@ -2108,28 +1803,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                       </div>`
                     : ''
                 }
-                ${renderPhotoStripHtml(recipe)}
                 <div class="meal-actions">
-                  <button type="button" class="btn btn-sm btn-primary" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${state.planInput.portionsPerRecipe}">
-                    Kochmodus starten
-                  </button>
-                  ${
-                    getPhotosForRecipe(recipe).length > 0
-                      ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos (${getPhotosForRecipe(recipe).length})</button>`
-                      : ''
-                  }
                   ${
                     recipe.url
-                      ? `<a class="btn btn-sm btn-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
+                      ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Bei ${escapeHtml(src.label)} ↗`}</a>`
                       : ''
                   }
                   <button type="button" class="btn btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}">+ In Menüplan</button>
-                  ${
-                    recipe.isCustom
-                      ? `<button type="button" class="btn btn-sm" data-action="open-edit-recipe" data-id="${recipe.id}">Bearbeiten</button>
-                         <button type="button" class="btn btn-sm btn-danger" data-action="delete-custom-recipe" data-id="${recipe.id}">Löschen</button>`
-                      : ''
-                  }
                 </div>
               </article>
             `;
@@ -2149,119 +1829,141 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     `;
   }
 
-  function renderCustomRecipesView(state) {
-    const customRecipes = state.customRecipes || [];
-    const totalPhotos = customRecipes.reduce(
-      (acc, r) => acc + getPhotosForRecipe(r).length,
-      0
-    );
+  function renderStockView(state) {
+    const stock = state.stock || [];
+    const allRecipes = getAllRecipes();
+    const forecast = computePlanStockForecast(allRecipes, state.currentPlan, stock);
+    const alerts = forecast.alerts || [];
+    const pantry = state.planInput.pantry || [];
 
     return `
       <div class="page-intro">
-        <span class="kicker kicker-coral">Mein Kochbuch</span>
-        <h1>Eigene Rezepte</h1>
-        <p>Fotografiere Rezepte aus Kochbüchern ab, lade Fotos hoch oder speichere eigene Lieblingsgerichte — alles bleibt lokal auf deinem Gerät.</p>
-      </div>
-
-      <div class="card photo-capture-card">
-        <span class="kicker kicker-teal">Automatische Texterkennung (lokal)</span>
-        <h2 class="card-title">${icon('camera', 18)} Kochbuch-Rezept per Foto erfassen</h2>
-        <p class="card-sub">Foto aufnehmen oder hochladen — die lokale Texterkennung liest Titel, Zutaten mit Mengenangaben und Anleitung automatisch aus. Das Foto bleibt zusätzlich als Referenz gespeichert.</p>
-        <div class="photo-capture-actions">
-          <label class="btn btn-primary photo-file-label">
-            <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="quick-photo-capture" />
-            ${icon('camera', 15)} Mit Kamera aufnehmen
-          </label>
-          <label class="btn btn-link photo-file-label">
-            <input type="file" accept="image/*" multiple class="sr-file-input" data-action="quick-photo-capture" />
-            ${icon('image', 15)} Foto hochladen
-          </label>
-          <button type="button" class="btn btn-ghost" data-action="open-add-recipe">
-            + Manuell ohne Foto
-          </button>
-        </div>
+        <h1>Vorrat</h1>
+        <p>${stock.length} ${stock.length === 1 ? 'Artikel' : 'Artikel'} im Bestand${alerts.length > 0 ? ` · ${alerts.length} ${alerts.length === 1 ? 'Warnung' : 'Warnungen'}` : ''} · Synchronisiert mit Planer, Menüplan und Einkaufsliste.</p>
       </div>
 
       ${
-        customRecipes.length === 0
-          ? `<div class="card empty-state" style="margin-top:14px;">
-              <h2>Noch keine eigenen Rezepte</h2>
-              <p>Fotografiere dein erstes Rezept aus einem Kochbuch ab oder erfasse es manuell — es steht danach automatisch auch für den Wochenplaner bereit.</p>
+        alerts.length > 0
+          ? `<div class="card stock-alert-card">
+              <div class="stock-alert-head">
+                <strong>${icon('alert', 16)} Bestands-Warnungen (${alerts.length})</strong>
+                <span class="chip chip-sm chip-warn">Nachkaufen</span>
+              </div>
+              <div class="stock-alert-rows">
+                ${alerts
+                  .map((a) => {
+                    const badgeLabel =
+                      a.status === 'empty'
+                        ? 'Leer'
+                        : a.status === 'short'
+                          ? 'Reicht nicht'
+                          : 'Nach Plan leer';
+                    return `
+                      <div class="stock-alert-row">
+                        <div class="stock-alert-info">
+                          <span class="stock-status-badge is-${a.status === 'empty' ? 'empty' : 'short'}">${badgeLabel}</span>
+                          <span>${escapeHtml(a.message)}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm" data-action="stock-to-shopping" data-id="${escapeHtml(a.stockId)}">+ Einkaufsliste</button>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
             </div>`
-          : `<div class="section-header" style="margin:20px 0 10px;">
-              <h2 class="card-title" style="margin:0;">Gespeicherte Rezepte (${customRecipes.length})</h2>
-              ${totalPhotos > 0 ? `<span class="chip chip-sm chip-ok tabular">${icon('camera', 13)} ${totalPhotos} ${totalPhotos === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
-            </div>
-            ${customRecipes
-              .map((recipe) => {
-                const src = getSource(recipe.source);
-                const photos = getPhotosForRecipe(recipe);
-                const hasIngredients = (recipe.ingredients || []).length > 0;
-                const info = evaluateRecipeCost(
-                  recipe,
-                  state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe,
-                  state.planInput.store,
-                  state.planInput.pantry
-                );
-                const hasDirect = recipe.linkType === 'direct' && recipe.url;
+          : ''
+      }
 
-                return `
-                  <article class="meal-card">
-                    <div class="meal-top">
-                      <div>
-                        <h3 class="meal-title">${escapeHtml(recipe.title)}</h3>
-                        <div class="meta-row">
-                          <span class="source-badge"><span class="source-dot" style="background:${src.color};"></span>${escapeHtml(src.label)}</span>
-                          <span class="pill tabular">${recipe.prepMinutes} Min.</span>
-                          ${photos.length > 0 ? `<span class="chip chip-sm chip-ok">${icon('camera', 12)} ${photos.length} ${photos.length === 1 ? 'Foto' : 'Fotos'}</span>` : ''}
-                          ${(recipe.categories || [])
-                            .map((c) => `<span class="pill">${escapeHtml(getCategoryLabel(c))}</span>`)
-                            .join('')}
+      <div class="card">
+        <h2 class="card-title">Artikel zum Vorrat hinzufügen</h2>
+        <p class="card-sub">Gib Name, genaue Menge und Einheit an — beim Kochen wird der Verbrauch exakt abgezogen (z. B. 6 Eier − 3 Eier = 3 Eier).</p>
+
+        <form class="stock-add-form" data-action="add-stock-item">
+          <input id="stock-add-name" class="input stock-add-name" type="text" placeholder="Lebensmittel (z. B. Eier, Halbrahm, Butter)" required />
+          <input id="stock-add-amount" class="input tabular stock-add-amount" type="number" min="0" step="any" placeholder="Menge" />
+          <select id="stock-add-unit" class="select stock-add-unit" aria-label="Einheit wählen">
+            ${STOCK_UNITS.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('')}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">+ Hinzufügen</button>
+        </form>
+
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div style="font-size:0.8rem;color:var(--ink-muted);font-weight:600;">Schnell hinzufügen (mit Richtmenge):</div>
+          ${stock.length >= 2 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="clear-pantry">Vorrat leeren</button>` : ''}
+        </div>
+        ${renderPantryQuickAddGroups(pantry, pantryQuickTab)}
+      </div>
+
+      ${
+        stock.length === 0
+          ? `<div class="card empty-state" style="margin-top:14px;">
+              <h2>Dein Vorrat ist noch leer</h2>
+              <p>Erfasse oben deine vorhandenen Lebensmittel oder übernehme abgehakte Artikel direkt aus der Einkaufsliste.</p>
+            </div>`
+          : AISLES.map((aisle) => {
+              const group = stock
+                .filter((s) => (s.aisle || 'Sonstiges') === aisle)
+                .sort((a, b) => a.name.localeCompare(b.name, 'de-CH'));
+              if (group.length === 0) return '';
+              return `
+                <h2 class="aisle-heading">${escapeHtml(aisle)}</h2>
+                ${group
+                  .map((item) => {
+                    const rec = forecast.byStockId[item.id];
+                    const status = rec ? rec.status : item.amount <= 0 ? 'empty' : 'ok';
+                    const statusBadge =
+                      status === 'empty'
+                        ? `<span class="stock-status-badge is-empty">Leer</span>`
+                        : status === 'short'
+                          ? `<span class="stock-status-badge is-short">Reicht nicht</span>`
+                          : status === 'will_empty'
+                            ? `<span class="stock-status-badge is-will-empty">Nach Plan leer</span>`
+                            : '';
+                    const planLine =
+                      rec && rec.plannedUse > 0
+                        ? `<div class="stock-row-meta tabular">Plan braucht ${escapeHtml(formatStockAmount(rec.plannedUse, item.unit))} → ${
+                            rec.shortage > 0
+                              ? `<strong>${escapeHtml(formatStockAmount(rec.shortage, item.unit))} fehlen</strong>`
+                              : `${escapeHtml(formatStockAmount(rec.remainingAfterPlan, item.unit))} übrig`
+                          }</div>`
+                        : '';
+
+                    return `
+                      <div class="stock-row ${status !== 'ok' ? `is-${status}` : ''}">
+                        <div class="stock-row-main">
+                          <div class="stock-row-title">
+                            <strong>${escapeHtml(item.name)}</strong>
+                            ${statusBadge}
+                          </div>
+                          ${planLine}
+                        </div>
+                        <div class="stock-row-controls">
+                          <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-stock-amount" data-id="${escapeHtml(item.id)}" data-delta="-1" aria-label="Weniger ${escapeHtml(item.name)}" ${item.amount <= 0 ? 'disabled' : ''}>−</button>
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            class="input stock-qty-input tabular"
+                            value="${roundQty(item.amount)}"
+                            data-action="set-stock-amount"
+                            data-id="${escapeHtml(item.id)}"
+                            aria-label="Menge für ${escapeHtml(item.name)}"
+                          />
+                          <select class="select select-compact stock-unit-select" data-action="set-stock-unit" data-id="${escapeHtml(item.id)}" aria-label="Einheit für ${escapeHtml(item.name)}">
+                            ${STOCK_UNITS.map(
+                              (u) => `<option value="${escapeHtml(u)}" ${normalizeStockUnit(item.unit) === u ? 'selected' : ''}>${escapeHtml(u)}</option>`
+                            ).join('')}
+                          </select>
+                          <button type="button" class="stepper-btn stepper-btn-xs" data-action="step-stock-amount" data-id="${escapeHtml(item.id)}" data-delta="1" aria-label="Mehr ${escapeHtml(item.name)}">+</button>
+                          <button type="button" class="tag-remove" data-action="remove-stock-item" data-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.name)} löschen">×</button>
                         </div>
                       </div>
-                      <div class="meal-price tabular">
-                        ${
-                          hasIngredients
-                            ? `<strong>${formatChf(info.buyCost)}</strong><small>für ${state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe} Port.</small>`
-                            : `<strong>Foto</strong><small>${recipe.basePortions || 2} Basis-Port.</small>`
-                        }
-                      </div>
-                    </div>
-
-                    ${renderPhotoStripHtml(recipe)}
-
-                    ${
-                      hasIngredients
-                        ? `<div style="font-size:0.79rem;color:var(--text-muted);margin-top:6px;">
-                            Zutaten: ${(recipe.ingredients || []).map((i) => escapeHtml(i.name)).join(', ')}
-                          </div>`
-                        : `<div style="font-size:0.79rem;color:var(--text-muted);margin-top:6px;">
-                            Keine Text-Zutaten hinterlegt — tippe auf «Bearbeiten», um Zutaten für die Einkaufsliste zu ergänzen.
-                          </div>`
-                    }
-
-                    <div class="meal-actions">
-                      <button type="button" class="btn btn-sm btn-primary" data-action="start-cook-mode" data-recipe="${recipe.id}" data-portions="${state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe}">
-                        Kochmodus starten
-                      </button>
-                      ${
-                        photos.length > 0
-                          ? `<button type="button" class="btn btn-sm btn-link" data-action="open-recipe-lightbox" data-recipe="${recipe.id}" data-idx="0">${icon('camera', 14)} Fotos ansehen</button>`
-                          : ''
-                      }
-                      ${
-                        recipe.url
-                          ? `<a class="btn btn-sm btn-link" href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer">${hasDirect ? 'Zum Rezept ↗' : `Link ↗`}</a>`
-                          : ''
-                      }
-                      <button type="button" class="btn btn-sm" data-action="quick-add-to-plan" data-id="${recipe.id}">+ In Menüplan</button>
-                      <button type="button" class="btn btn-sm" data-action="open-edit-recipe" data-id="${recipe.id}">Bearbeiten</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-action="delete-custom-recipe" data-id="${recipe.id}">Löschen</button>
-                    </div>
-                  </article>
-                `;
-              })
-              .join('')}`
+                    `;
+                  })
+                  .join('')}
+              `;
+            }).join('')
       }
     `;
   }
@@ -2278,12 +1980,54 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     let content = '';
 
     if (modalState.type === 'settings') {
+      const allRecipes = getAllRecipes();
+      const sourceCounts = {};
+      for (const r of allRecipes) {
+        sourceCounts[r.source] = (sourceCounts[r.source] || 0) + 1;
+      }
+      const enabledSources =
+        Array.isArray(state.planInput.enabledSources) && state.planInput.enabledSources.length > 0
+          ? state.planInput.enabledSources
+          : SOURCES.map((s) => s.id);
+
       content = `
         <div class="modal-header">
           <h2>Einstellungen & Küche</h2>
           <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
         </div>
 
+        <div class="section-header" style="margin-bottom:4px;">
+          <h3 class="card-title" style="margin:0;">Rezept-Datenbanken</h3>
+          ${
+            enabledSources.length < SOURCES.length
+              ? `<button type="button" class="btn btn-sm btn-link" data-action="enable-all-sources">Alle aktivieren</button>`
+              : `<span class="chip chip-sm chip-ok">Alle aktiv</span>`
+          }
+        </div>
+        <p class="card-sub">Wähle aus, welche Schweizer Rezept-Datenbanken für Planung, Suche und Tausch verwendet werden.</p>
+        <div class="source-toggle-grid">
+          ${SOURCES.map((s) => {
+            const active = enabledSources.includes(s.id);
+            const count = sourceCounts[s.id] || 0;
+            return `
+              <button
+                type="button"
+                class="source-toggle-chip ${active ? 'selected' : ''}"
+                data-action="toggle-source"
+                data-id="${s.id}"
+                aria-pressed="${active ? 'true' : 'false'}"
+              >
+                <span class="source-toggle-name">
+                  <span class="source-dot" style="background:${s.color};"></span>
+                  <strong>${active ? '✓ ' : ''}${escapeHtml(s.label)}</strong>
+                </span>
+                <small class="tabular">${count} Rezepte</small>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="divider"></div>
         <h3 class="card-title">Verfügbare Küchengeräte</h3>
         <p class="card-sub">Aktiviere alle Geräte, die du nutzen möchtest.</p>
         <div class="appliance-grid">
@@ -2300,28 +2044,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <div class="field">
           <label for="shortcut-name-input">Name des Apple Kurzbefehls</label>
           <input id="shortcut-name-input" class="input" type="text" value="${escapeHtml(state.setup.shortcutName || DEFAULT_SHORTCUT_NAME)}" data-action="set-shortcut-name" />
-        </div>
-
-        <div class="divider"></div>
-        <div class="field">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <label for="gemini-key-input">KI-Texterkennung: Google Gemini API-Key (optional)</label>
-            <span class="chip chip-sm ${state.setup.geminiApiKey ? 'chip-ok' : ''}">
-              ${state.setup.geminiApiKey ? 'KI aktiv' : 'Lokal (Standard)'}
-            </span>
-          </div>
-          <input
-            id="gemini-key-input"
-            class="input"
-            type="password"
-            autocomplete="off"
-            placeholder="Optional: AIza... (leer lassen für lokales OCR)"
-            value="${escapeHtml(state.setup.geminiApiKey || '')}"
-            data-action="set-gemini-key"
-          />
-          <small style="font-size:0.76rem;color:var(--ink-muted);">
-            Ohne Key läuft 100 % lokales OCR im Browser. Mit einem kostenlosen Key von aistudio.google.com werden auch 2-spaltige Kochbücher und Handschrift nahezu perfekt erkannt. Der Key bleibt ausschliesslich lokal auf deinem Gerät.
-          </small>
         </div>
 
         <div class="divider"></div>
@@ -2350,7 +2072,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         <div class="card" style="background:var(--surface-muted);box-shadow:none;padding:12px;">
           <strong style="font-size:0.86rem;">Datenschutz & Urheberrecht</strong>
           <p style="margin:4px 0 0;font-size:0.8rem;color:var(--text-muted);">
-            Alle Daten (Geräte, Vorräte, Menüplan, eigene Rezepte) liegen ausschliesslich lokal im Browser (localStorage). Kein Login, kein Server, kein Tracking. Rezept-Einträge verweisen per Link auf die 7 Originalquellen ohne Volltext-Kopien.
+            Alle Daten (Geräte, Vorrat, Menüplan, Datenbank-Auswahl) liegen ausschliesslich lokal im Browser (localStorage). Kein Login, kein Server, kein Tracking. Rezept-Einträge verweisen per Link auf die 7 Originalquellen ohne Volltext-Kopien.
           </p>
         </div>
 
@@ -2396,9 +2118,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       `;
     } else if (modalState.type === 'addToPlan') {
       const used = new Set((state.currentPlan?.entries || []).map((e) => e.recipeId));
+      const enabledSet = new Set(
+        state.planInput.enabledSources && state.planInput.enabledSources.length > 0
+          ? state.planInput.enabledSources
+          : SOURCES.map((s) => s.id)
+      );
       const qAdd = addToPlanQuery.trim().toLowerCase();
       const available = getAllRecipes().filter((r) => {
-        if (used.has(r.id)) return false;
+        if (used.has(r.id) || !enabledSet.has(r.source)) return false;
         if (!qAdd) return true;
         const hay = `${r.title} ${(r.ingredients || []).map((i) => i.name).join(' ')}`.toLowerCase();
         return hay.includes(qAdd);
@@ -2428,120 +2155,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           })
           .join('')}
         ${available.length > 40 ? `<p class="muted-note">Zeige erste 40 von ${available.length} Gerichten — nutze die Suche oben zum Filtern.</p>` : ''}
-      `;
-    } else if (modalState.type === 'addRecipe') {
-      const editRecipe = modalState.editRecipeId
-        ? state.customRecipes.find((r) => r.id === modalState.editRecipeId)
-        : null;
-      const existingSteps = editRecipe
-        ? (state.recipeSteps && state.recipeSteps[editRecipe.id]) || editRecipe.steps || []
-        : [];
-      const existingIngLines = editRecipe
-        ? (editRecipe.ingredients || [])
-            .map((i) => [i.amount || '', i.unit || '', i.name || ''].filter(Boolean).join(' '))
-            .join('\n')
-        : '';
-      const selectedCats = new Set((editRecipe && editRecipe.categories) || []);
-      const selectedApps = new Set(
-        editRecipe && Array.isArray(editRecipe.appliances) && editRecipe.appliances.length > 0
-          ? editRecipe.appliances
-          : ['kochherd']
-      );
-
-      content = `
-        <div class="modal-header">
-          <h2>${editRecipe ? 'Eigenes Rezept bearbeiten' : 'Eigenes Rezept hinzufügen'}</h2>
-          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
-        </div>
-        <form id="custom-recipe-form" data-action="submit-custom-recipe">
-          <div class="field" style="margin-bottom:12px;">
-            <label for="cr-title">Titel *</label>
-            <input id="cr-title" class="input" required placeholder="z. B. Omas Älplermagronen / Tiptopf S. 142" value="${escapeHtml(editRecipe ? editRecipe.title : '')}" />
-          </div>
-
-          <div class="photo-upload-box" style="margin-bottom:12px;">
-            <div class="photo-upload-head">
-              <strong>${icon('camera', 15)} Fotos & Texterkennung</strong>
-              <small>Lokal auf deinem Gerät — inkl. Foto-Referenz</small>
-            </div>
-            <div class="photo-capture-actions" style="margin-top:8px;">
-              <label class="btn btn-sm btn-primary photo-file-label">
-                <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="modal-photo-input" />
-                ${icon('camera', 14)} Kamera
-              </label>
-              <label class="btn btn-sm btn-link photo-file-label">
-                <input type="file" accept="image/*" multiple class="sr-file-input" data-action="modal-photo-input" />
-                ${icon('image', 14)} Foto wählen
-              </label>
-              <button
-                type="button"
-                id="cr-ocr-run-btn"
-                class="btn btn-sm"
-                data-action="run-modal-ocr"
-                ${modalDraftPhotos.length === 0 || modalOcrState.running ? 'disabled' : ''}
-              >
-                ${icon('note', 14)} Text erkennen
-              </button>
-            </div>
-            <div id="cr-ocr-status">
-              ${renderModalOcrStatusHtml()}
-            </div>
-            <div id="cr-photo-gallery">
-              ${renderModalPhotoGalleryHtml()}
-            </div>
-          </div>
-
-          <div class="field" style="margin-bottom:10px;">
-            <label for="cr-url">Rezept-URL (optional — Quelle wird automatisch erkannt)</label>
-            <input id="cr-url" class="input" type="url" placeholder="https://fooby.ch/de/rezepte/..." value="${escapeHtml(editRecipe ? editRecipe.url || '' : '')}" />
-          </div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div class="field">
-              <label for="cr-portions">Basis-Portionen</label>
-              <input id="cr-portions" class="input tabular" type="number" min="1" max="12" value="${editRecipe ? editRecipe.basePortions || 2 : state.planInput.portionsPerMeal || state.planInput.portionsPerRecipe}" />
-            </div>
-            <div class="field">
-              <label for="cr-time">Zeit (Min.)</label>
-              <input id="cr-time" class="input tabular" type="number" min="5" max="300" value="${editRecipe ? editRecipe.prepMinutes || 30 : 30}" />
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label for="cr-ingredients">Zutaten (optional, 1 pro Zeile — für Einkaufsliste & CHF-Schätzung)</label>
-            <textarea id="cr-ingredients" class="textarea" placeholder="400 g Spaghetti&#10;200 g Hackfleisch&#10;1 Dose Pelati">${escapeHtml(existingIngLines)}</textarea>
-          </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label for="cr-steps">Kochanleitung / Schritte für den Kochmodus (optional, 1 Schritt pro Zeile)</label>
-            <textarea id="cr-steps" class="textarea" placeholder="Wasser salzen und Pasta al dente kochen.&#10;Hackfleisch anbraten, Pelati beigeben und würzen.&#10;Alles mischen und servieren.">${escapeHtml(existingSteps.join('\n'))}</textarea>
-          </div>
-          <div class="field" style="margin-bottom:10px;">
-            <label>Kategorien</label>
-            <div class="chip-row">
-              ${CATEGORIES.map(
-                (c) => `<label class="chip chip-sm" style="cursor:pointer;"><input type="checkbox" name="cr-cat" value="${c.id}" ${selectedCats.has(c.id) ? 'checked' : ''} style="margin-right:4px;" />${escapeHtml(c.short)}</label>`
-              ).join('')}
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:14px;">
-            <label>Benötigte Geräte</label>
-            <div class="chip-row">
-              ${APPLIANCES.map(
-                (a) => `<label class="chip chip-sm" style="cursor:pointer;"><input type="checkbox" name="cr-app" value="${a.id}" ${selectedApps.has(a.id) ? 'checked' : ''} style="margin-right:4px;" />${escapeHtml(a.label.split(' (')[0])}</label>`
-              ).join('')}
-            </div>
-          </div>
-          ${
-            !editRecipe
-              ? `<label style="display:flex;align-items:center;gap:7px;font-size:0.85rem;margin-bottom:14px;cursor:pointer;">
-                  <input type="checkbox" id="cr-add-now" />
-                  Direkt in den aktuellen Menüplan aufnehmen
-                </label>`
-              : ''
-          }
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" class="btn" data-action="close-modal">Abbrechen</button>
-            <button type="submit" class="btn btn-primary">${editRecipe ? 'Änderungen speichern' : 'Speichern'}</button>
-          </div>
-        </form>
       `;
     }
 
@@ -2579,8 +2192,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       mainEl.innerHTML = renderShoppingView(state);
     } else if (activeTab === 'recipes') {
       mainEl.innerHTML = renderRecipesView(state);
-    } else if (activeTab === 'custom') {
-      mainEl.innerHTML = renderCustomRecipesView(state);
+    } else if (activeTab === 'stock') {
+      mainEl.innerHTML = renderStockView(state);
     }
   }
 
@@ -2641,13 +2254,34 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       .filter(Boolean);
     if (parts.length === 0) return;
     const state = getState();
-    const existingLower = new Set(state.planInput.pantry.map((p) => p.toLowerCase()));
-    const additions = parts.filter((p) => !existingLower.has(p.toLowerCase()));
-    if (additions.length === 0) return;
+    const nextStock = (state.stock || []).map((s) => ({ ...s }));
+    let changed = false;
+
+    for (const part of parts) {
+      const existing = nextStock.find((s) => s.name.toLowerCase() === part.toLowerCase());
+      if (existing) {
+        if (Number(existing.amount) <= 0) {
+          existing.amount = getDefaultStockSpec(part).amount;
+          changed = true;
+        }
+      } else {
+        const spec = getDefaultStockSpec(part);
+        nextStock.push({
+          id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: part,
+          amount: spec.amount,
+          unit: spec.unit,
+          aisle: spec.aisle
+        });
+        changed = true;
+      }
+    }
+    if (!changed) return;
     setState({
+      stock: nextStock,
       planInput: {
         ...state.planInput,
-        pantry: [...state.planInput.pantry, ...additions]
+        pantry: syncPantryTagsFromStock(nextStock)
       },
       checkedItems: {}
     });
@@ -2656,17 +2290,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
   function getExportPayload() {
     const state = getState();
-    const rawItems = buildShoppingList(
-      getAllRecipes(),
-      state.currentPlan,
-      state.planInput.pantry,
-      state.customShoppingItems
-    );
-    const items = rawItems.map((item) => {
-      const override = state.checkedItems[item.key];
-      const done = override !== undefined ? Boolean(override) : item.inPantry;
-      return { ...item, done };
-    });
+    const items = getResolvedShoppingItems(state);
     return formatShoppingListText(items, {
       includePrices: state.setup.includePricesInExport
     });
@@ -2698,6 +2322,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'go-tab') {
       setTab(actionEl.dataset.tab);
+      return;
+    }
+
+    if (action === 'open-settings') {
+      openModal({ type: 'settings' });
       return;
     }
 
@@ -2747,13 +2376,31 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'add-pantry-basics') {
-      const existingLower = new Set((state.planInput.pantry || []).map((p) => p.toLowerCase()));
-      const additions = PANTRY_BASICS.filter((b) => !existingLower.has(b.toLowerCase()));
-      if (additions.length === 0) return;
+      const nextStock = (state.stock || []).map((s) => ({ ...s }));
+      let added = 0;
+      for (const b of PANTRY_BASICS) {
+        const existing = nextStock.find((s) => s.name.toLowerCase() === b.toLowerCase());
+        if (!existing) {
+          const spec = getDefaultStockSpec(b);
+          nextStock.push({
+            id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: b,
+            amount: spec.amount,
+            unit: spec.unit,
+            aisle: spec.aisle
+          });
+          added += 1;
+        } else if (Number(existing.amount) <= 0) {
+          existing.amount = getDefaultStockSpec(b).amount;
+          added += 1;
+        }
+      }
+      if (added === 0) return;
       setState({
+        stock: nextStock,
         planInput: {
           ...state.planInput,
-          pantry: [...state.planInput.pantry, ...additions]
+          pantry: syncPantryTagsFromStock(nextStock)
         },
         checkedItems: {}
       });
@@ -2764,13 +2411,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'clear-pantry') {
       setState({
+        stock: [],
         planInput: {
           ...state.planInput,
           pantry: []
         },
         checkedItems: {}
       });
-      showToast('Alle Vorräte entfernt');
+      showToast('Vorrat geleert');
       render();
       return;
     }
@@ -2976,11 +2624,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'remove-pantry') {
-      const tag = actionEl.dataset.tag;
+      const tag = String(actionEl.dataset.tag || '');
+      const nextStock = (state.stock || []).filter((s) => s.name.toLowerCase() !== tag.toLowerCase());
       setState({
+        stock: nextStock,
         planInput: {
           ...state.planInput,
-          pantry: state.planInput.pantry.filter((p) => p !== tag)
+          pantry: syncPantryTagsFromStock(nextStock)
         },
         checkedItems: {}
       });
@@ -2988,14 +2638,188 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'step-stock-amount') {
+      const id = actionEl.dataset.id;
+      const dir = Number(actionEl.dataset.delta || 0);
+      const nextStock = (state.stock || []).map((item) => {
+        if (item.id !== id) return item;
+        const step = getStockStep(item.unit);
+        const nextAmt = roundQty(Math.max(0, (Number(item.amount) || 0) + dir * step));
+        return { ...item, amount: nextAmt };
+      });
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
+        }
+      });
+      render();
+      return;
+    }
+
+    if (action === 'remove-stock-item') {
+      const id = actionEl.dataset.id;
+      const nextStock = (state.stock || []).filter((s) => s.id !== id);
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
+        },
+        checkedItems: {}
+      });
+      showToast('Artikel aus Vorrat entfernt');
+      render();
+      return;
+    }
+
+    if (action === 'stock-to-shopping') {
+      const id = actionEl.dataset.id;
+      const item = (state.stock || []).find((s) => s.id === id);
+      if (!item) return;
+      const forecast = computePlanStockForecast(getAllRecipes(), state.currentPlan, state.stock || []);
+      const rec = forecast.byStockId[id];
+      const spec = getDefaultStockSpec(item.name);
+      const buyAmount =
+        rec && rec.shortage > 0
+          ? rec.shortage
+          : rec && rec.plannedUse > 0 && rec.current <= 0
+            ? rec.plannedUse
+            : spec.amount;
+      const customItem = {
+        id: `ci-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: item.name,
+        amount: roundQty(buyAmount),
+        unit: item.unit,
+        aisle: item.aisle || spec.aisle,
+        chf: 0
+      };
+      setState({
+        customShoppingItems: [...state.customShoppingItems, customItem]
+      });
+      showToast(`${item.name} (${formatStockAmount(buyAmount, item.unit)}) auf die Einkaufsliste gesetzt`);
+      render();
+      return;
+    }
+
+    if (action === 'toggle-entry-cooked') {
+      const entryId = actionEl.dataset.entry;
+      const plan = state.currentPlan;
+      if (!plan) return;
+      const entry = plan.entries.find((e) => e.entryId === entryId);
+      if (!entry) return;
+      const recipe = getAllRecipes().find((r) => r.id === entry.recipeId);
+      if (!recipe) return;
+
+      if (!entry.cooked) {
+        const { nextStock, deducted } = applyRecipeCookedToStock(
+          state.stock || [],
+          recipe,
+          entry.portions,
+          entry.sideId || null,
+          entry.vegSideId || null
+        );
+        const entries = plan.entries.map((item) =>
+          item.entryId === entryId
+            ? { ...item, cooked: true, stockDeductions: deducted }
+            : item
+        );
+        setState({
+          stock: nextStock,
+          planInput: {
+            ...state.planInput,
+            pantry: syncPantryTagsFromStock(nextStock)
+          },
+          currentPlan: { ...plan, entries }
+        });
+        if (deducted.length > 0) {
+          const summary = deducted
+            .slice(0, 3)
+            .map((d) => `${d.name} −${formatStockAmount(d.delta, d.unit)}`)
+            .join(', ');
+          showToast(`Gekocht: ${summary}${deducted.length > 3 ? ` (+${deducted.length - 3})` : ''}`);
+        } else {
+          showToast('Als gekocht markiert');
+        }
+      } else {
+        const nextStock = revertRecipeCookedOnStock(state.stock || [], entry.stockDeductions || []);
+        const entries = plan.entries.map((item) =>
+          item.entryId === entryId
+            ? { ...item, cooked: false, stockDeductions: [] }
+            : item
+        );
+        setState({
+          stock: nextStock,
+          planInput: {
+            ...state.planInput,
+            pantry: syncPantryTagsFromStock(nextStock)
+          },
+          currentPlan: { ...plan, entries }
+        });
+        showToast('Rückgängig — Vorrat wiederhergestellt');
+      }
+      render();
+      return;
+    }
+
+    if (action === 'transfer-checked-to-stock') {
+      const resolved = getResolvedShoppingItems(state);
+      const checkedBuy = resolved.filter((i) => i.done && !i.inPantry);
+      if (checkedBuy.length === 0) {
+        showToast('Keine abgehakten Einkäufe zum Übernehmen');
+        return;
+      }
+      const { nextStock, addedCount } = addPurchasedItemsToStock(state.stock || [], checkedBuy);
+      const transferredCustomIds = new Set(checkedBuy.filter((i) => i.isCustom).map((i) => i.customId));
+      const nextCustomItems = state.customShoppingItems.filter((c) => !transferredCustomIds.has(c.id));
+      const nextChecked = { ...state.checkedItems };
+      for (const item of checkedBuy) {
+        delete nextChecked[item.key];
+      }
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
+        },
+        customShoppingItems: nextCustomItems,
+        checkedItems: nextChecked
+      });
+      showToast(`${addedCount} ${addedCount === 1 ? 'Artikel' : 'Artikel'} in den Vorrat übernommen`);
+      render();
+      return;
+    }
+
     if (action === 'toggle-source') {
       const id = actionEl.dataset.id;
-      const list = state.planInput.enabledSources.includes(id)
-        ? state.planInput.enabledSources.filter((s) => s !== id)
-        : [...state.planInput.enabledSources, id];
-      if (list.length === 0) return;
+      const current =
+        Array.isArray(state.planInput.enabledSources) && state.planInput.enabledSources.length > 0
+          ? state.planInput.enabledSources
+          : SOURCES.map((s) => s.id);
+      const list = current.includes(id)
+        ? current.filter((s) => s !== id)
+        : [...current, id];
+      if (list.length === 0) {
+        showToast('Mindestens eine Rezept-Datenbank muss aktiv bleiben');
+        return;
+      }
       setState({ planInput: { ...state.planInput, enabledSources: list } });
       render();
+      if (modalState?.type === 'settings') renderModal();
+      return;
+    }
+
+    if (action === 'enable-all-sources') {
+      setState({
+        planInput: {
+          ...state.planInput,
+          enabledSources: SOURCES.map((s) => s.id)
+        }
+      });
+      render();
+      if (modalState?.type === 'settings') renderModal();
+      showToast('Alle 7 Datenbanken aktiviert');
       return;
     }
 
@@ -3095,6 +2919,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ...item,
             recipeId: picked.id,
             sideId: nextSideId,
+            cooked: false,
+            stockDeductions: [],
             leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
           };
         }
@@ -3138,6 +2964,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ...item,
             recipeId: recipe,
             sideId: nextSideId,
+            cooked: false,
+            stockDeductions: [],
             leftoverOfEntryId: isNewLeftover ? item.leftoverOfEntryId : null
           };
         }
@@ -3189,6 +3017,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         onlyCompatible: pantryFinder.onlyCompatible,
         category: pantryFinder.category,
         sortBy: pantryFinder.sortBy,
+        enabledSources: state.planInput.enabledSources,
         limit: 12
       });
       if (res.items.length === 0) {
@@ -3297,14 +3126,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'toggle-item') {
       const key = actionEl.dataset.key;
-      const rawItems = buildShoppingList(
-        getAllRecipes(),
-        state.currentPlan,
-        state.planInput.pantry,
-        state.customShoppingItems
-      );
-      const item = rawItems.find((i) => i.key === key);
-      const current = state.checkedItems[key] !== undefined ? Boolean(state.checkedItems[key]) : Boolean(item?.inPantry);
+      const items = getResolvedShoppingItems(state);
+      const item = items.find((i) => i.key === key);
+      const current = item ? Boolean(item.done) : false;
       setState({
         checkedItems: { ...state.checkedItems, [key]: !current }
       });
@@ -3365,21 +3189,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     if (action === 'export-shopping-pdf') {
       const allRecipes = getAllRecipes();
       const plan = state.currentPlan;
-      const rawItems = buildShoppingList(
-        allRecipes,
-        plan,
-        state.planInput.pantry,
-        state.customShoppingItems
-      );
-      if (rawItems.length === 0) {
+      const items = getResolvedShoppingItems(state);
+      if (items.length === 0) {
         showToast('Einkaufsliste ist leer');
         return;
       }
-      const items = rawItems.map((item) => {
-        const override = state.checkedItems[item.key];
-        const done = override !== undefined ? Boolean(override) : item.inPantry;
-        return { ...item, done };
-      });
       const printRoot = document.getElementById('pdf-print-root');
       if (!printRoot) return;
       const store = getStore((plan && plan.store) || state.planInput.store);
@@ -3466,168 +3280,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'open-add-recipe') {
-      openModal({ type: 'addRecipe' });
-      return;
-    }
-
-    if (action === 'open-edit-recipe') {
-      openModal({ type: 'addRecipe', editRecipeId: actionEl.dataset.id });
-      return;
-    }
-
-    if (action === 'open-recipe-lightbox') {
-      const recipe = getAllRecipes().find((r) => r.id === actionEl.dataset.recipe);
-      if (!recipe) return;
-      const photos = getPhotosForRecipe(recipe);
-      if (photos.length > 0) {
-        openLightbox(photos, Number(actionEl.dataset.idx || 0), recipe.title);
-      }
-      return;
-    }
-
-    if (action === 'preview-draft-photo') {
-      const idx = Number(actionEl.dataset.idx || 0);
-      if (modalDraftPhotos.length > 0) {
-        openLightbox(modalDraftPhotos, idx, 'Vorschau Rezept-Foto');
-      }
-      return;
-    }
-
-    if (action === 'remove-draft-photo') {
-      const idx = Number(actionEl.dataset.idx);
-      if (idx >= 0 && idx < modalDraftPhotos.length) {
-        modalDraftPhotos.splice(idx, 1);
-        refreshModalPhotoGallery();
-        refreshModalOcrStatus();
-      }
-      return;
-    }
-
-    if (action === 'run-modal-ocr') {
-      runModalOcr({ forceOverwrite: true });
-      return;
-    }
-
-    if (action === 'open-crop-photo') {
-      openCropOverlay(Number(actionEl.dataset.idx || 0));
-      return;
-    }
-
-    if (action === 'crop-close') {
-      closeCropOverlay();
-      return;
-    }
-
-    if (action === 'crop-rotate') {
-      if (!cropState) return;
-      cropState.rotationDeg = (cropState.rotationDeg + Number(actionEl.dataset.delta || 90) + 360) % 360;
-      renderCropOverlay();
-      return;
-    }
-
-    if (action === 'crop-reset') {
-      if (!cropState) return;
-      cropState = { photoIdx: cropState.photoIdx, rotationDeg: 0, top: 0, bottom: 0, left: 0, right: 0 };
-      renderCropOverlay();
-      return;
-    }
-
-    if (action === 'crop-apply') {
-      if (!cropState || !modalDraftPhotos[cropState.photoIdx]) return;
-      const idx = cropState.photoIdx;
-      const orig = modalDraftPhotos[idx];
-      try {
-        const edited = await rotateAndCropDataUrl(orig.dataUrl, cropState);
-        modalDraftPhotos[idx] = {
-          ...orig,
-          id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          dataUrl: edited.dataUrl,
-          thumbUrl: edited.thumbUrl,
-          width: edited.width,
-          height: edited.height,
-          isNew: true
-        };
-        closeCropOverlay();
-        refreshModalPhotoGallery();
-        runModalOcr({ forceOverwrite: true });
-      } catch {
-        showToast('Foto konnte nicht zugeschnitten werden');
-      }
-      return;
-    }
-
-    if (action === 'lightbox-close') {
-      closeLightbox();
-      return;
-    }
-
-    if (action === 'lightbox-backdrop') {
-      if (e.target === actionEl) closeLightbox();
-      return;
-    }
-
-    if (action === 'lightbox-zoom') {
-      if (lightboxState) {
-        lightboxState.zoomed = !lightboxState.zoomed;
-        renderLightbox();
-      }
-      return;
-    }
-
-    if (action === 'lightbox-prev') {
-      if (lightboxState && lightboxState.index > 0) {
-        lightboxState.index -= 1;
-        lightboxState.zoomed = false;
-        renderLightbox();
-      }
-      return;
-    }
-
-    if (action === 'lightbox-next') {
-      if (lightboxState && lightboxState.index < lightboxState.photos.length - 1) {
-        lightboxState.index += 1;
-        lightboxState.zoomed = false;
-        renderLightbox();
-      }
-      return;
-    }
-
-    if (action === 'lightbox-goto') {
-      if (lightboxState) {
-        lightboxState.index = Number(actionEl.dataset.idx || 0);
-        lightboxState.zoomed = false;
-        renderLightbox();
-      }
-      return;
-    }
-
-    if (action === 'start-cook-mode') {
-      const recipe = getAllRecipes().find((r) => r.id === actionEl.dataset.recipe);
-      if (!recipe) return;
-      cookMode.open(recipe, Number(actionEl.dataset.portions || state.planInput.portionsPerRecipe));
-      return;
-    }
-
-    if (action === 'delete-custom-recipe') {
-      const id = actionEl.dataset.id;
-      const target = state.customRecipes.find((r) => r.id === id);
-      if (target && Array.isArray(target.photoIds) && target.photoIds.length > 0) {
-        deletePhotos(target.photoIds);
-      }
-      const customRecipes = state.customRecipes.filter((r) => r.id !== id);
-      const entries = state.currentPlan
-        ? state.currentPlan.entries.filter((e) => e.recipeId !== id)
-        : [];
-      setState({
-        customRecipes,
-        currentPlan: state.currentPlan ? { ...state.currentPlan, entries } : null
-      });
-      showToast('Eigenes Rezept gelöscht');
-      render();
-      return;
-    }
-
     if (action === 'open-tutorial') {
       closeModal();
       openTutorial(0);
@@ -3691,7 +3343,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'reset-all') {
-      if (confirm('Wirklich alle gespeicherten Daten (Geräte, Vorräte, Plan, eigene Rezepte) löschen?')) {
+      if (confirm('Wirklich alle gespeicherten Daten (Geräte, Vorrat, Plan, Einstellungen) löschen?')) {
         resetAll();
         appliancesExpanded = null;
         pantryQuickTab = 0;
@@ -3709,44 +3361,38 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
   });
 
-  document.addEventListener('change', async (e) => {
+  document.addEventListener('change', (e) => {
     const el = e.target;
     const action = el.dataset.action;
     if (!action) return;
     const state = getState();
 
-    if (action === 'quick-photo-capture' || action === 'modal-photo-input') {
-      const files = Array.from(el.files || []);
-      el.value = '';
-      if (files.length === 0) return;
-
-      showToast(files.length === 1 ? 'Foto wird verarbeitet…' : `${files.length} Fotos werden verarbeitet…`);
-      const processed = [];
-      for (const file of files) {
-        try {
-          const rec = await compressImageFile(file);
-          processed.push({ ...rec, isNew: true });
-        } catch {
-          showToast(`Bild «${file.name || 'Foto'}» konnte nicht gelesen werden`);
+    if (action === 'set-stock-amount') {
+      const id = el.dataset.id;
+      const raw = String(el.value || '').replace(',', '.');
+      const val = roundQty(Math.max(0, Number(raw) || 0));
+      const nextStock = (state.stock || []).map((item) =>
+        item.id === id ? { ...item, amount: val } : item
+      );
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
         }
-      }
-      if (processed.length === 0) return;
+      });
+      render();
+      return;
+    }
 
-      if (action === 'quick-photo-capture') {
-        openModal({ type: 'addRecipe', initialPhotos: processed });
-        runModalOcr({ forceOverwrite: true });
-      } else {
-        modalDraftPhotos.push(...processed);
-        refreshModalPhotoGallery();
-        refreshModalOcrStatus();
-        const ingVal = (document.getElementById('cr-ingredients')?.value || '').trim();
-        const stepsVal = (document.getElementById('cr-steps')?.value || '').trim();
-        if (!ingVal && !stepsVal) {
-          runModalOcr({ forceOverwrite: false });
-        } else {
-          showToast('Foto hinzugefügt — tippe auf «Text erkennen» für OCR');
-        }
-      }
+    if (action === 'set-stock-unit') {
+      const id = el.dataset.id;
+      const nextUnit = normalizeStockUnit(el.value);
+      const nextStock = (state.stock || []).map((item) =>
+        item.id === id ? { ...item, unit: nextUnit } : item
+      );
+      setState({ stock: nextStock });
+      render();
       return;
     }
 
@@ -3873,13 +3519,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'set-gemini-key') {
-      setState({ setup: { ...state.setup, geminiApiKey: el.value.trim() } });
-      if (modalState?.type === 'settings') renderModal();
-      showToast(el.value.trim() ? 'Gemini API-Key lokal gespeichert' : 'Gemini API-Key entfernt (lokales OCR aktiv)');
-      return;
-    }
-
     if (action === 'recipe-source-filter') {
       recipeFilter.source = el.value;
       recipeDisplayLimit = 40;
@@ -3948,14 +3587,6 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         pillSummary.textContent =
           activeCount > 0 ? `${activeCount} ${activeCount === 1 ? 'Priorität' : 'Prioritäten'}` : 'Auto-Mix';
       }
-      return;
-    }
-
-    if (action === 'crop-slider') {
-      if (!cropState) return;
-      const edge = el.dataset.edge;
-      cropState[edge] = Math.max(0, Math.min(42, Number(el.value || 0)));
-      updateCropFrameLive();
       return;
     }
 
@@ -4033,104 +3664,55 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
-    if (action === 'submit-custom-recipe') {
-      const title = document.getElementById('cr-title').value.trim();
-      if (!title) return;
-      const url = document.getElementById('cr-url').value.trim();
-      const basePortions = Math.max(1, Number(document.getElementById('cr-portions').value || 2));
-      const prepMinutes = Math.max(5, Number(document.getElementById('cr-time').value || 30));
-      const ingText = document.getElementById('cr-ingredients').value;
-      const stepsText = document.getElementById('cr-steps')?.value || '';
-      const steps = parseStepLines(stepsText);
-      const categories = Array.from(form.querySelectorAll('input[name="cr-cat"]:checked')).map((i) => i.value);
-      const appliances = Array.from(form.querySelectorAll('input[name="cr-app"]:checked')).map((i) => i.value);
-      const addNowEl = document.getElementById('cr-add-now');
-      const addNow = Boolean(addNowEl && addNowEl.checked);
-      const source = url ? detectSourceFromUrl(url) : 'custom';
+    if (action === 'add-stock-item') {
+      const nameEl = document.getElementById('stock-add-name');
+      const amtEl = document.getElementById('stock-add-amount');
+      const unitEl = document.getElementById('stock-add-unit');
+      const name = (nameEl?.value || '').trim();
+      if (!name) return;
+      const spec = getDefaultStockSpec(name);
+      const rawAmt = String(amtEl?.value || '').replace(',', '.').trim();
+      const amount = rawAmt === '' ? spec.amount : roundQty(Math.max(0, Number(rawAmt) || 0));
+      const unit = rawAmt === '' ? spec.unit : normalizeStockUnit(unitEl?.value || spec.unit);
 
-      // Neue Fotos lokal in IndexedDB speichern
-      const newPhotos = modalDraftPhotos.filter((p) => p.isNew);
-      for (const p of newPhotos) {
-        const { isNew, ...record } = p;
-        await savePhotoRecord(record);
-      }
-      const keptPhotoIds = modalDraftPhotos.map((p) => p.id);
-
-      const editId = modalState && modalState.editRecipeId;
-      if (editId) {
-        const existing = state.customRecipes.find((r) => r.id === editId);
-        const oldIds = (existing && existing.photoIds) || [];
-        const removedIds = oldIds.filter((id) => !keptPhotoIds.includes(id));
-        if (removedIds.length > 0) {
-          await deletePhotos(removedIds);
+      const nextStock = (state.stock || []).map((s) => ({ ...s }));
+      const existing = nextStock.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        if (normalizeStockUnit(existing.unit) === unit) {
+          existing.amount = roundQty((Number(existing.amount) || 0) + amount);
+        } else {
+          existing.amount = amount;
+          existing.unit = unit;
         }
-
-        const updatedRecipe = {
-          ...(existing || {}),
-          id: editId,
-          title,
-          source,
-          url,
-          linkType: url ? 'direct' : 'source',
-          prepMinutes,
-          basePortions,
-          categories,
-          appliances: appliances.length > 0 ? appliances : ['kochherd'],
-          ingredients: parseIngredientLines(ingText),
-          steps,
-          photoIds: keptPhotoIds,
-          isCustom: true
-        };
-
-        const customRecipes = state.customRecipes.map((r) => (r.id === editId ? updatedRecipe : r));
-        const nextRecipeSteps = { ...(state.recipeSteps || {}) };
-        if (steps.length > 0) nextRecipeSteps[editId] = steps;
-        else delete nextRecipeSteps[editId];
-
-        setState({ customRecipes, recipeSteps: nextRecipeSteps });
-        closeModal();
-        showToast('Rezept aktualisiert');
-        render();
-        return;
+      } else {
+        nextStock.push({
+          id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          amount,
+          unit,
+          aisle: spec.aisle
+        });
       }
-
-      const newRecipe = {
-        id: `custom-${Date.now()}`,
-        title,
-        source,
-        url,
-        linkType: url ? 'direct' : 'source',
-        prepMinutes,
-        basePortions,
-        categories,
-        appliances: appliances.length > 0 ? appliances : ['kochherd'],
-        ingredients: parseIngredientLines(ingText),
-        steps,
-        photoIds: keptPhotoIds,
-        isCustom: true
-      };
-
-      const nextRecipeSteps =
-        steps.length > 0
-          ? { ...(state.recipeSteps || {}), [newRecipe.id]: steps }
-          : state.recipeSteps || {};
-      setState({ customRecipes: [newRecipe, ...state.customRecipes], recipeSteps: nextRecipeSteps });
-      if (addNow) addEntryToPlan(newRecipe.id);
-      closeModal();
-      showToast(
-        keptPhotoIds.length > 0
-          ? `Rezept mit ${keptPhotoIds.length} ${keptPhotoIds.length === 1 ? 'Foto' : 'Fotos'} gespeichert`
-          : 'Eigenes Rezept gespeichert'
-      );
-      setTab(addNow ? 'plan' : 'custom');
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
+        },
+        checkedItems: {}
+      });
+      showToast(`${name} (${formatStockAmount(amount, unit)}) im Vorrat gespeichert`);
+      render();
+      const ref = document.getElementById('stock-add-name');
+      if (ref) ref.focus();
+      return;
     }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (cropState) closeCropOverlay();
-      else if (lightboxState) closeLightbox();
-      else if (tutorialStep !== null) closeTutorial();
+      if (tutorialStep !== null) closeTutorial();
+      else if (modalState) closeModal();
     } else if (tutorialStep !== null && e.key === 'ArrowRight') {
       if (tutorialStep < TUTORIAL_STEPS.length - 1) {
         tutorialStep += 1;

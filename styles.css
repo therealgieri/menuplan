@@ -3164,6 +3164,345 @@ body.cook-mode-open {
 }
 
 /* ==========================================================================
+   Vorrat (exakte Mengen, Warnungen) & Rezept-Datenbanken
+   ========================================================================== */
+.nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mobile-nav-btn {
+  position: relative;
+}
+
+.nav-alert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--rounded-full);
+  background: var(--danger);
+  color: #ffffff;
+  font-size: 0.69rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mobile-nav-btn .nav-alert-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 0.64rem;
+}
+
+.tag-qty {
+  color: var(--ink-muted);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.stock-alert-card {
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--hairline-soft));
+  background: color-mix(in srgb, var(--danger-soft) 40%, var(--surface));
+}
+
+.stock-alert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stock-alert-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.stock-alert-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.stock-alert-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stock-alert-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+  font-size: 0.85rem;
+}
+
+.stock-alert-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+}
+
+.stock-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-status-badge.is-empty {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stock-status-badge.is-short,
+.stock-status-badge.is-will-empty {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.stock-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 86px 88px;
+  gap: 8px;
+  align-items: center;
+}
+
+.stock-add-form .btn {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .stock-add-form {
+    grid-template-columns: minmax(0, 1fr) 94px 96px auto;
+  }
+
+  .stock-add-form .btn {
+    grid-column: auto;
+  }
+}
+
+.stock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: var(--rounded-md);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+  box-shadow: var(--shadow-hairline);
+}
+
+.stock-row.is-empty {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline-soft));
+}
+
+.stock-row.is-short,
+.stock-row.is-will_empty {
+  border-color: color-mix(in srgb, var(--warn) 38%, var(--hairline-soft));
+}
+
+.stock-row-main {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.stock-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.94rem;
+}
+
+.stock-row-meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.stock-row-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stock-qty-input {
+  width: 68px;
+  min-height: 34px;
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.stock-unit-select {
+  width: auto;
+  min-width: 72px;
+  min-height: 34px;
+  padding: 5px 24px 5px 9px;
+}
+
+.stock-transfer-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--ok) 32%, var(--hairline-soft));
+  background: color-mix(in srgb, var(--ok-soft) 45%, var(--surface));
+}
+
+.stock-transfer-card strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.stock-transfer-card small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.meal-card-cooked {
+  opacity: 0.76;
+  border-color: color-mix(in srgb, var(--ok) 30%, var(--hairline-soft));
+}
+
+.btn-cooked-done {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 32%, transparent);
+  font-weight: 600;
+}
+
+.meal-stock-forecast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface-idle);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.meal-stock-forecast.is-deducted {
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.meal-stock-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stock-impact-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+  color: var(--ink);
+  font-size: 0.77rem;
+}
+
+.stock-impact-pill.is-empty {
+  background: var(--warn-soft);
+  border-color: transparent;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.stock-impact-pill.is-short {
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.source-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.source-toggle-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--rounded-sm);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  text-align: left;
+  color: var(--ink);
+  transition: border-color 0.16s var(--ease-apple), background 0.16s var(--ease-apple);
+}
+
+.source-toggle-chip:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--hairline));
+}
+
+.source-toggle-chip.selected {
+  border-color: var(--primary);
+  background: var(--tint-mint);
+}
+
+.source-toggle-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.87rem;
+}
+
+.source-toggle-chip small {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 639px) {
+  .stock-qty-input,
+  .stock-unit-select {
+    font-size: 16px;
+  }
+}
+
+/* ==========================================================================
    A4 PDF-Export-Ansicht (auf dem Bildschirm verborgen, beim Drucken aktiv)
    ========================================================================== */
 .pdf-print-root {

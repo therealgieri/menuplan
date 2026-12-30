@@ -108,13 +108,6 @@ export const SOURCES = [
     domain: 'schweizerfleisch.ch',
     homeUrl: 'https://schweizerfleisch.ch/rezepte',
     color: '#9e2a2b'
-  },
-  {
-    id: 'custom',
-    label: 'Eigenes Rezept',
-    domain: 'lokal',
-    homeUrl: '',
-    color: '#5c6670'
   }
 ];
 
@@ -651,8 +644,7 @@ export const DEFAULT_SETUP = {
   store: 'migros',
   defaultPortions: 2,
   shortcutName: DEFAULT_SHORTCUT_NAME,
-  includePricesInExport: true,
-  geminiApiKey: ''
+  includePricesInExport: true
 };
 
 export const DEFAULT_PLAN_INPUT = {
@@ -678,7 +670,7 @@ export const DEFAULT_PLAN_INPUT = {
     lowcarb: 0,
     gourmet: 0
   },
-  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch', 'custom']
+  enabledSources: ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'michelin', 'bettybossi', 'schweizerfleisch']
 };
 
 /**

@@ -1,6 +1,5 @@
 import { CATALOG } from './data/catalog.js';
 import { createInitialState, loadState, saveState, clearAllState } from './storage.js';
-import { initPhotoStore, clearAllPhotos } from './photos.js';
 import { createUI } from './ui.js';
 
 const isFreshPreview = (() => {
@@ -50,14 +49,11 @@ function setState(patch) {
 }
 
 function getAllRecipes() {
-  return [...state.customRecipes, ...CATALOG];
+  return CATALOG;
 }
 
 function resetAll() {
   state = isFreshPreview ? createInitialState() : clearAllState();
-  if (!isFreshPreview) {
-    clearAllPhotos();
-  }
   applyTheme();
 }
 
@@ -73,14 +69,6 @@ const ui = createUI({
 });
 
 ui.render();
-
-if (!isFreshPreview) {
-  initPhotoStore().then((count) => {
-    if (count > 0) {
-      ui.render();
-    }
-  });
-}
 
 if (window.matchMedia) {
   const darkMq = window.matchMedia('(prefers-color-scheme: dark)');

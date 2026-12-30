@@ -1,4 +1,5 @@
-import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS, CATEGORIES } from './config.js';
+import { DEFAULT_SETUP, DEFAULT_PLAN_INPUT, DEFAULT_WEEK_SCHEDULE, WEEKDAYS, CATEGORIES, SOURCES } from './config.js';
+import { migratePantryTagsToStock, syncPantryTagsFromStock } from './stock.js';
 
 const STORAGE_KEY = 'menuplan_ch_state_v1';
 
@@ -85,10 +86,9 @@ export function createInitialState() {
       enabledSources: [...DEFAULT_PLAN_INPUT.enabledSources]
     },
     currentPlan: null,
+    stock: [],
     checkedItems: {},
     customShoppingItems: [],
-    customRecipes: [],
-    recipeSteps: {},
     recentRecipeIds: [],
     theme: null
   };
@@ -146,17 +146,13 @@ export function loadState() {
       mergedTargets.fleisch = Math.max(0, Number(parsedInput.targets.fischfleisch) || 0);
     }
 
-    const migratedCustomRecipes = (Array.isArray(parsed.customRecipes) ? parsed.customRecipes : []).map((r) => {
-      if (!r || !Array.isArray(r.categories) || !r.categories.includes('fischfleisch')) return r;
-      const hay = `${r.title || ''} ${(r.ingredients || []).map((i) => i.name || '').join(' ')}`.toLowerCase();
-      const isFish = /(lachs|dorsch|forelle|fisch|thunfisch|crevette|garnele|zander|saibling|egli|muschel)/.test(hay);
-      const nextCats = r.categories.map((c) => (c === 'fischfleisch' ? (isFish ? 'fisch' : 'fleisch') : c));
-      return { ...r, categories: Array.from(new Set(nextCats)) };
-    });
-
+    const validSourceIds = new Set(SOURCES.map((s) => s.id));
     let enabledSources = Array.isArray(parsedInput.enabledSources) && parsedInput.enabledSources.length > 0
-      ? [...parsedInput.enabledSources]
+      ? parsedInput.enabledSources.filter((s) => validSourceIds.has(s))
       : [...base.planInput.enabledSources];
+    if (enabledSources.length === 0) {
+      enabledSources = [...base.planInput.enabledSources];
+    }
     // Neue Quellen Betty Bossi & Schweizer Fleisch automatisch aktivieren, sofern alte Standardquellen aktiv waren
     if (!enabledSources.includes('bettybossi') && enabledSources.length >= 4) {
       enabledSources.push('bettybossi');
@@ -164,6 +160,12 @@ export function loadState() {
     if (!enabledSources.includes('schweizerfleisch') && enabledSources.length >= 4) {
       enabledSources.push('schweizerfleisch');
     }
+
+    const stock = migratePantryTagsToStock(
+      Array.isArray(parsedInput.pantry) ? parsedInput.pantry : [],
+      Array.isArray(parsed.stock) ? parsed.stock : []
+    );
+    const syncedPantry = syncPantryTagsFromStock(stock);
 
     return {
       ...base,
@@ -176,17 +178,15 @@ export function loadState() {
         days: cookDays.length > 0 ? cookDays : base.planInput.days,
         portionsPerMeal,
         workPortionsPerDay,
+        pantry: syncedPantry,
         targets: mergedTargets,
         enabledSources
       },
+      stock,
       checkedItems: parsed.checkedItems || {},
       customShoppingItems: Array.isArray(parsed.customShoppingItems)
         ? parsed.customShoppingItems
         : [],
-      customRecipes: migratedCustomRecipes,
-      recipeSteps: parsed.recipeSteps && typeof parsed.recipeSteps === 'object'
-        ? parsed.recipeSteps
-        : {},
       recentRecipeIds: Array.isArray(parsed.recentRecipeIds)
         ? parsed.recentRecipeIds.slice(0, 28)
         : []
