@@ -94,8 +94,9 @@ for (const needed of ['swissmilk', 'fooby', 'meintiptopf', 'gaultmillau', 'miche
   assert(usedSources.has(needed), 'Quelle fehlt im Katalog: ' + needed);
 }
 
-// Test: Planer mit Standard-Wochenschema (Mo/Do kochen & essen, Di/Fr Arbeit Reste)
-const plan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT, includeLeftovers: false }, ['kochherd', 'backofen', 'stabmixer']);
+// Test: Planer mit Standard-Wochenschema (Mo/Do kochen & essen, Di/Fr Arbeit Reste; Left-Overs standardmässig aus)
+assert(DEFAULT_PLAN_INPUT.includeLeftovers === false, 'Left-Over-Rezepte sind standardmässig nicht angewählt');
+const plan = generateMenuPlan(CATALOG, { ...DEFAULT_PLAN_INPUT }, ['kochherd', 'backofen', 'stabmixer']);
 assert(plan.entries.length === 2, 'Plan ohne Leftovers enthält exakt 2 Hauptgerichte (1 pro Kochtag)');
 assert(plan.entries.every(e => e.day === 'mo' || e.day === 'do'), 'Alle Tage sind Mo oder Do');
 assert(plan.entries.every(e => e.workLunchPortions === 1), 'Jedes Hauptgericht reserviert 1 Portion für die Arbeit');

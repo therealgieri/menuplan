@@ -217,6 +217,17 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let addToPlanQuery = '';
   let recentPlanRecipeIds = new Set();
   const recentSlotRecipeIds = new Map();
+  const openInfoIds = new Set();
+
+  function renderInfoBtn(id, ariaLabel = 'Info anzeigen') {
+    const open = openInfoIds.has(id);
+    return `<button type="button" class="info-toggle-btn ${open ? 'active' : ''}" data-action="toggle-info-box" data-info-id="${escapeHtml(id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="infobox-${escapeHtml(id)}" aria-label="${escapeHtml(ariaLabel)}" title="Info">${icon('info', 15)}</button>`;
+  }
+
+  function renderInfoBox(id, htmlContent) {
+    if (!openInfoIds.has(id)) return '';
+    return `<div id="infobox-${escapeHtml(id)}" class="info-box" role="note">${htmlContent}</div>`;
+  }
 
   const mainEl = document.getElementById('main-content');
   const modalRoot = document.getElementById('modal-root');
@@ -788,27 +799,40 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       <div id="step-schedule" class="card planner-step-card">
         <span class="kicker">Schritt 1 von 4</span>
-        <h2 class="card-title">Wochentage & Portionen</h2>
-        <p class="card-sub">Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Portionen lassen sich unten pro aktiver Mahlzeit anpassen.</p>
+        <div class="card-title-row">
+          <h2 class="card-title">Wochentage & Portionen</h2>
+          ${renderInfoBtn('step-schedule', 'Info zu Wochentage & Portionen')}
+        </div>
+        ${renderInfoBox(
+          'step-schedule',
+          'Markiere pro Wochentag, wann du mittags oder abends kochst, zu Hause isst und Reste zur Arbeit mitnimmst. Portionen lassen sich unten pro aktiver Mahlzeit anpassen.'
+        )}
         ${renderWeekScheduleMatrix(state, { showPortionSteppers: true })}
 
-        <label class="toggle-row leftover-toggle">
-          <div>
+        <div class="toggle-row leftover-toggle">
+          <div class="toggle-title-row">
             <strong>${icon('recycle', 15)} Left-Over-Rezepte mitplanen</strong>
-            <small>z. B. Risotto → Arancini am Folgekochtag (max. 3 Tage später, Grundzutat wird nicht doppelt gekauft)</small>
+            ${renderInfoBtn('step-leftovers', 'Info zu Left-Over-Rezepten')}
           </div>
-          <span class="switch">
-            <input type="checkbox" data-action="toggle-leftovers" ${planInput.includeLeftovers !== false ? 'checked' : ''} />
+          <label class="switch" aria-label="Left-Over-Rezepte mitplanen">
+            <input type="checkbox" data-action="toggle-leftovers" ${planInput.includeLeftovers ? 'checked' : ''} />
             <span class="slider"></span>
-          </span>
-        </label>
+          </label>
+        </div>
+        ${renderInfoBox(
+          'step-leftovers',
+          'z. B. Risotto → Arancini am Folgekochtag (max. 3 Tage später, Grundzutat wird nicht doppelt gekauft)'
+        )}
       </div>
 
       <div id="step-pantry" class="card planner-step-card">
-        <div class="section-header" style="margin-bottom:4px;">
+        <div class="section-header" style="margin-bottom:10px;">
           <div>
             <span class="kicker">Schritt 2 von 4</span>
-            <h2 class="card-title" style="margin-bottom:4px;">Vorhandene Lebensmittel & Vorräte</h2>
+            <div class="card-title-row" style="margin-bottom:0;">
+              <h2 class="card-title" style="margin-bottom:0;">Vorhandene Lebensmittel & Vorräte</h2>
+              ${renderInfoBtn('step-pantry', 'Info zu Vorräten')}
+            </div>
           </div>
           <div class="chip-row">
             <button type="button" class="btn btn-sm btn-link" data-action="go-tab" data-tab="stock">Bestand verwalten →</button>
@@ -819,7 +843,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             }
           </div>
         </div>
-        <p class="card-sub">Synchronisiert mit deinem Tab «Vorrat» — vorhandene Mengen werden automatisch von der Einkaufsliste abgezogen.</p>
+        ${renderInfoBox(
+          'step-pantry',
+          'Synchronisiert mit deinem Tab «Vorrat» — vorhandene Mengen werden automatisch von der Einkaufsliste abgezogen.'
+        )}
 
         <form class="inline-form" data-action="add-pantry-form">
           <input id="pantry-input" class="input" type="text" placeholder="z. B. Eier, Rahm, Kartoffeln, Pasta (mit Komma trennbar)" />
@@ -863,8 +890,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
       <div id="step-kitchen" class="card planner-step-card">
         <span class="kicker">Schritt 3 von 4</span>
-        <h2 class="card-title">Budget, Laden & Küchengeräte</h2>
-        <p class="card-sub">Wochenbudget in CHF für reine Zukäufe (exkl. vorhandener Lebensmittel) · Preisbasis: ${renderPriceSourceLink()}.</p>
+        <div class="card-title-row">
+          <h2 class="card-title">Budget, Laden & Küchengeräte</h2>
+          ${renderInfoBtn('step-kitchen', 'Info zu Budget & Laden')}
+        </div>
+        ${renderInfoBox(
+          'step-kitchen',
+          `Wochenbudget in CHF für reine Zukäufe (exkl. vorhandener Lebensmittel) · Preisbasis: ${renderPriceSourceLink()}.`
+        )}
         <div class="grid-2">
           <div class="field">
             <label for="budget-input">Wochenbudget in CHF</label>
@@ -909,14 +942,20 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       </div>
 
       <div id="step-targets" class="card planner-step-card">
-        <div class="section-header">
+        <div class="section-header" style="margin-bottom:10px;">
           <div>
             <span class="kicker">Schritt 4 von 4</span>
-            <h2 class="card-title" style="margin-bottom:4px;">Essenswünsche gewichten</h2>
-            <p class="card-sub" style="margin-bottom:0;">Optional: Schiebe pro Kategorie von <strong>Egal</strong> bis <strong>Viel</strong> — je höher, desto stärker bevorzugt der Planer diese Richtung. Bleibt alles auf Egal, entsteht ein ausgewogener Saison-Mix.</p>
+            <div class="card-title-row" style="margin-bottom:0;">
+              <h2 class="card-title" style="margin-bottom:0;">Essenswünsche gewichten</h2>
+              ${renderInfoBtn('step-targets', 'Info zu Essenswünschen')}
+            </div>
           </div>
           ${activeTargetCount > 0 ? `<button type="button" class="btn btn-sm btn-ghost" data-action="reset-targets">Alle Egal</button>` : ''}
         </div>
+        ${renderInfoBox(
+          'step-targets',
+          'Optional: Schiebe pro Kategorie von <strong>Egal</strong> bis <strong>Viel</strong> — je höher, desto stärker bevorzugt der Planer diese Richtung. Bleibt alles auf Egal, entsteht ein ausgewogener Saison-Mix.'
+        )}
         <div class="target-slider-list">
           ${CATEGORIES.map((cat) => {
             const val = Math.min(3, Math.max(0, Math.round(Number(planInput.targets[cat.id] || 0))));
@@ -1357,21 +1396,22 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       </div>
 
       <div class="card export-card">
-        <div class="section-header" style="margin-bottom:8px;">
-          <div>
-            ${
-              isAppleDevice()
-                ? `<h2 class="card-title" style="margin-bottom:2px;">An Apple Erinnerungen senden</h2>
-                   <p class="card-sub" style="margin-bottom:0;">1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.</p>`
-                : `<h2 class="card-title" style="margin-bottom:2px;">An Android-App senden</h2>
-                   <p class="card-sub" style="margin-bottom:0;">Direkt teilen an Google Keep, Bring!, Todoist, Samsung Notes oder WhatsApp (1 Artikel pro Zeile).</p>`
-            }
+        <div class="section-header" style="margin-bottom:10px;">
+          <div class="card-title-row" style="margin-bottom:0;">
+            <h2 class="card-title" style="margin-bottom:0;">${isAppleDevice() ? 'An Apple Erinnerungen senden' : 'An Android-App senden'}</h2>
+            ${renderInfoBtn('shopping-export', 'Info zum Export')}
           </div>
           <div style="text-align:right;" class="tabular">
             <strong style="font-size:1.15rem;">${formatChf(openTotal)}</strong>
             <div style="font-size:0.75rem;color:var(--text-muted);">noch offen</div>
           </div>
         </div>
+        ${renderInfoBox(
+          'shopping-export',
+          isAppleDevice()
+            ? `1-Tap via Apple Kurzbefehl (${escapeHtml(shortcutName)}) — inkl. Zwischenablage-Fallback.`
+            : 'Direkt teilen an Google Keep, Bring!, Todoist, Samsung Notes oder WhatsApp (1 Artikel pro Zeile).'
+        )}
 
         <div class="chip-row" style="margin-bottom:10px;">
           ${
@@ -1589,8 +1629,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     return `
       <div class="card">
         <span class="kicker">Einzelrezept-Suche</span>
-        <h2 class="card-title">Aus deinen Vorräten kochen</h2>
-        <p class="card-sub">Deine gespeicherten «Vorräte zu Hause» werden automatisch übernommen. Ergänze oder entferne Zutaten und finde sofort das beste Einzelrezept aus ${allRecipes.length} Gerichten.</p>
+        <div class="card-title-row">
+          <h2 class="card-title">Aus deinen Vorräten kochen</h2>
+          ${renderInfoBtn('pantry-finder', 'Info zur Vorrats-Suche')}
+        </div>
+        ${renderInfoBox(
+          'pantry-finder',
+          `Deine gespeicherten «Vorräte zu Hause» werden automatisch übernommen. Ergänze oder entferne Zutaten und finde sofort das beste Einzelrezept aus ${allRecipes.length} Gerichten.`
+        )}
 
         <form class="inline-form" data-action="add-pantry-form">
           <input id="pantry-finder-input" class="input" type="text" placeholder="Zutat hinzufügen (z. B. Kartoffeln, Lauch, Eier, Rahm)" />
@@ -1875,8 +1921,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       }
 
       <div class="card">
-        <h2 class="card-title">Artikel zum Vorrat hinzufügen</h2>
-        <p class="card-sub">Gib Name, genaue Menge und Einheit an — beim Kochen wird der Verbrauch exakt abgezogen (z. B. 6 Eier − 3 Eier = 3 Eier).</p>
+        <div class="card-title-row">
+          <h2 class="card-title">Artikel zum Vorrat hinzufügen</h2>
+          ${renderInfoBtn('stock-add', 'Info zur Vorrats-Eingabe')}
+        </div>
+        ${renderInfoBox(
+          'stock-add',
+          'Gib Name, genaue Menge und Einheit an — beim Kochen wird der Verbrauch exakt abgezogen (z. B. 6 Eier − 3 Eier = 3 Eier).'
+        )}
 
         <form class="stock-add-form" data-action="add-stock-item">
           <input id="stock-add-name" class="input stock-add-name" type="text" placeholder="Lebensmittel (z. B. Eier, Halbrahm, Butter)" required />
@@ -1996,15 +2048,21 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
         </div>
 
-        <div class="section-header" style="margin-bottom:4px;">
-          <h3 class="card-title" style="margin:0;">Rezept-Datenbanken</h3>
+        <div class="section-header" style="margin-bottom:10px;">
+          <div class="card-title-row" style="margin-bottom:0;">
+            <h3 class="card-title" style="margin:0;">Rezept-Datenbanken</h3>
+            ${renderInfoBtn('settings-sources', 'Info zu Rezept-Datenbanken')}
+          </div>
           ${
             enabledSources.length < SOURCES.length
               ? `<button type="button" class="btn btn-sm btn-link" data-action="enable-all-sources">Alle aktivieren</button>`
               : `<span class="chip chip-sm chip-ok">Alle aktiv</span>`
           }
         </div>
-        <p class="card-sub">Wähle aus, welche Schweizer Rezept-Datenbanken für Planung, Suche und Tausch verwendet werden.</p>
+        ${renderInfoBox(
+          'settings-sources',
+          'Wähle aus, welche Schweizer Rezept-Datenbanken für Planung, Suche und Tausch verwendet werden.'
+        )}
         <div class="source-toggle-grid">
           ${SOURCES.map((s) => {
             const active = enabledSources.includes(s.id);
@@ -2028,8 +2086,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
 
         <div class="divider"></div>
-        <h3 class="card-title">Verfügbare Küchengeräte</h3>
-        <p class="card-sub">Aktiviere alle Geräte, die du nutzen möchtest.</p>
+        <div class="card-title-row">
+          <h3 class="card-title">Verfügbare Küchengeräte</h3>
+          ${renderInfoBtn('settings-appliances', 'Info zu Küchengeräten')}
+        </div>
+        ${renderInfoBox('settings-appliances', 'Aktiviere alle Geräte, die du nutzen möchtest.')}
         <div class="appliance-grid">
           ${APPLIANCES.map(
             (a) => `
@@ -2093,10 +2154,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       );
       content = `
         <div class="modal-header">
-          <h2>Gericht tauschen</h2>
+          <div class="card-title-row" style="margin-bottom:0;">
+            <h2 style="margin:0;">Gericht tauschen</h2>
+            ${renderInfoBtn('swap-info', 'Info zum Gericht-Tausch')}
+          </div>
           <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
         </div>
-        <p class="card-sub">Beste Alternativen nach Kategorien, Vorräten, Geräten und Budget.</p>
+        ${renderInfoBox('swap-info', 'Beste Alternativen nach Kategorien, Vorräten, Geräten und Budget.')}
         ${
           alts.length === 0
             ? `<p class="muted-note">Keine weiteren unbenutzten Rezepte gefunden.</p>`
@@ -2327,6 +2391,16 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'open-settings') {
       openModal({ type: 'settings' });
+      return;
+    }
+
+    if (action === 'toggle-info-box') {
+      const id = actionEl.dataset.infoId;
+      if (!id) return;
+      if (openInfoIds.has(id)) openInfoIds.delete(id);
+      else openInfoIds.add(id);
+      if (modalState) renderModal();
+      else render();
       return;
     }
 
@@ -3424,7 +3498,13 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'toggle-leftovers') {
-      setState({ planInput: { ...state.planInput, includeLeftovers: el.checked } });
+      setState({
+        planInput: {
+          ...state.planInput,
+          includeLeftovers: el.checked,
+          leftoversUserSet: true
+        }
+      });
       return;
     }
 

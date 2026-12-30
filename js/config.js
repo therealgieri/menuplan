@@ -654,7 +654,7 @@ export const DEFAULT_PLAN_INPUT = {
   workPortionsPerDay: 1,
   portionsPerRecipe: 3,
   workLunch: true,
-  includeLeftovers: true,
+  includeLeftovers: false,
   budgetChf: 75,
   store: 'migros',
   pantryMode: false,

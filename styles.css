@@ -3502,6 +3502,67 @@ body.cook-mode-open {
   }
 }
 
+/* Anwählbare Infobox ((i)-Symbol neben Kartentiteln) */
+.card-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+
+.card-title-row .card-title {
+  margin-bottom: 0;
+}
+
+.info-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--rounded-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-apple), color 0.16s var(--ease-apple);
+}
+
+.info-toggle-btn:hover {
+  background: var(--fill-subtle);
+  color: var(--ink);
+}
+
+.info-toggle-btn.active {
+  background: var(--tint-mint);
+  color: var(--primary);
+}
+
+.info-box {
+  margin: -4px 0 14px;
+  padding: 10px 13px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface-idle);
+  border: 1px solid var(--hairline-soft);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+.toggle-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle-row + .info-box {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
 /* ==========================================================================
    A4 PDF-Export-Ansicht (auf dem Bildschirm verborgen, beim Drucken aktiv)
    ========================================================================== */

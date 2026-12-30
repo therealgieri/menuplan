@@ -180,7 +180,9 @@ export function loadState() {
         workPortionsPerDay,
         pantry: syncedPantry,
         targets: mergedTargets,
-        enabledSources
+        enabledSources,
+        includeLeftovers: parsedInput.leftoversUserSet ? Boolean(parsedInput.includeLeftovers) : false,
+        leftoversUserSet: Boolean(parsedInput.leftoversUserSet)
       },
       stock,
       checkedItems: parsed.checkedItems || {},

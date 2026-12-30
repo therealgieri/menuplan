@@ -1263,7 +1263,7 @@ export function generateMenuPlan(allRecipes, planInput, appliances, options = {}
   const pantryTags = planInput.pantry || [];
   const pantryMode = Boolean(planInput.pantryMode);
   const workLunch = sessionSummary.totalWorkPortions > 0;
-  const includeLeftovers = planInput.includeLeftovers !== false;
+  const includeLeftovers = Boolean(planInput.includeLeftovers);
   const targets = planInput.targets || {};
   const enabledSources = new Set(
     planInput.enabledSources && planInput.enabledSources.length > 0
