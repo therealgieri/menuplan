@@ -17,6 +17,42 @@ import {
 
 export const STOCK_UNITS = ['Stk.', 'g', 'kg', 'dl', 'l', 'ml', 'EL', 'TL', 'Bund', 'Dose', 'Pck.'];
 
+// Reine Markenprodukte auf generische Lebensmittel-Gattungsnamen abbilden (keine Markennamen im Vorrat)
+const BRAND_TO_GENERIC_FOOD = [
+  { re: /\bphiladelphia\b/i, generic: 'Frischkäse' },
+  { re: /\bboursin\b/i, generic: 'Frischkäse' },
+  { re: /\bkiri\b/i, generic: 'Streichkäse' },
+  { re: /\bbabybel\b/i, generic: 'Käse' },
+  { re: /\bnutella\b/i, generic: 'Haselnusscreme' },
+  { re: /\bovomaltine\b/i, generic: 'Malzpulver' },
+  { re: /\bcaotina\b/i, generic: 'Kakaopulver' },
+  { re: /\bmaizena\b/i, generic: 'Speisestärke' },
+  { re: /\bquorn\b/i, generic: 'Fleischersatz' },
+  { re: /\bcenovis\b/i, generic: 'Brotaufstrich' },
+  { re: /\baromat\b/i, generic: 'Streuwürze' },
+  { re: /\btabasco\b/i, generic: 'Chilisauce' },
+  { re: /\brivella\b/i, generic: 'Limonade' },
+  { re: /\b(?:fanta|sprite|7\s?up|schweppes)\b/i, generic: 'Limonade' },
+  { re: /\b(?:coca-?\s?cola|pepsi)\b/i, generic: 'Cola' },
+  { re: /\bred\s*bull\b/i, generic: 'Energydrink' },
+  { re: /\b(?:san\s+pellegrino|henniez|valser|evian|vittel|knutwiler|passugger|aproz|adelbodner|rh[aä]z[uü]nser|cristalp)\b/i, generic: 'Mineralwasser' },
+  { re: /\b(?:feldschl[oö]sschen|qu[oö]llfrisch|calanda|chopfab|heineken|carlsberg|eichhof|cardinal|falken|sch[uü]tzengarten|rug[eä]nbr[aä]u|turbinenbr[aä]u)\b/i, generic: 'Bier' },
+  { re: /\b(?:dar-?vida|bl[eé]vita)\b/i, generic: 'Cracker' },
+  { re: /\b(?:pringles|zweifel|lay'?s)\b/i, generic: 'Chips' },
+  { re: /\b(?:toblerone|ragusa|torino|milka|lindt|cailler|frey|munz|minor|kinder\s+schokolade|ritter\s+sport)\b/i, generic: 'Schokolade' },
+  { re: /\b(?:kambly|wernli|bahlsen|leibniz|oreo)\b/i, generic: 'Guetzli' },
+  { re: /\bharibo\b/i, generic: 'Fruchtgummi' },
+  { re: /\bricola\b/i, generic: 'Kräuterbonbons' },
+  { re: /\b(?:nespresso|nescaf[eé]|lavazza|illy|chicco\s+d'?oro|jacobs|tchibo|dallmayr|melitta)\b/i, generic: 'Kaffee' },
+  { re: /\b(?:actimel|activia)\b/i, generic: 'Joghurt' },
+  { re: /\b(?:h[aä]agen-?dazs|ben\s*&\s*jerry'?s|lusso)\b/i, generic: 'Glace' },
+  { re: /\bmaggi\b/i, generic: 'Würze' }
+];
+
+// Bekannte Lebensmittel-Marken, die vor/nach dem eigentlichen Lebensmittel entfernt werden
+const FOOD_BRAND_ANYWHERE_RE =
+  /\b(?:barilla|de\s+cecco|rummo|garofalo|buitoni|agnesi|divella|thomy|knorr|maggi|oswald|nahrin|h[uü]gli|emmi|z[uü]ger|galbani|hirz|danone|ehrmann|m[uü]ller|zott|weihenstephan|milram|b[aä]renmarke|oatly|alpro|yopro|bell|rapelli|malbuner|suttero|micarna|hero|bonne\s+maman|schwartau|dr\.?\s*oetker|findus|iglo|frosta|uncle\s+ben'?s|ben'?s\s+original|mutti|cirio|kikkoman|heinz|hellmann'?s|maille|develey|k[uü]hne|hengstenberg|reitzel|bertolli|sabo|monini|k[oö]lln|familia|kellogg'?s|nestl[eé]|ferrero|unilever|kraft|mondelez|bischofszell|ramseier|michel|granini|hohes\s+c|innocent|lipton|twinings|yogi\s+tea|pukka|sirocco|chiquita|dole|zespri|pink\s+lady|kerrygold|floralp|pr[eé]sident|president|bresso|exquisa|rama|becel|alsan|m[oö]venpick|ristorante|wagner|old\s+el\s+paso|patak'?s|bamboo\s+garden|real\s+thai|aroy-?d|rapunzel|morga|spr[uü]ngli|l[aä]derach|hiestand|kern\s*&\s*sammet|le\s+parfait|sch[aä]r)\b/gi;
+
 // Labels, Gütesiegel, Herkunfts- und Eigenmarken-Zusätze, zwischen denen im Vorrat NICHT unterschieden wird
 const LABEL_COMPOUND_PREFIX_RE =
   /^(?:bio|öko|oeko|organic|demeter|fairtrade|fair-?trade|freiland|weide|knospe|naturaplan|migros|coop|ip-?suisse|terrasuisse|alnatura|suisse)-+/i;
@@ -29,9 +65,8 @@ const LABEL_WORD_ANYWHERE_RE =
 
 /**
  * Vereinheitlicht Lebensmittelnamen für den Vorrat:
- * Entfernt Qualitäts-, Nachhaltigkeits-, Herkunfts- und Eigenmarken-Zusätze
- * (z. B. Bio, Fairtrade, Demeter, Max Havelaar, IP-Suisse, Freiland, Naturaplan, M-Classic),
- * sodass «Bio Eier», «Freilandeier» und «Eier» immer dasselbe Produkt sind.
+ * Entfernt Marken-, Qualitäts-, Nachhaltigkeits- und Herkunftszusätze
+ * und überführt reine Markenprodukte in generische Lebensmittelnamen.
  */
 export function canonicalizeFoodName(rawName) {
   let s = String(rawName || '')
@@ -53,7 +88,7 @@ export function canonicalizeFoodName(rawName) {
     }
   }
 
-  // Wort-Präfixe schrittweise entfernen (z. B. «Coop Naturaplan Bio ...»)
+  // Wort-Präfixe schrittweise entfernen
   for (let i = 0; i < 5; i++) {
     const next = s.replace(LABEL_WORD_PREFIX_RE, '').trim();
     if (next && next.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(next) && next !== s) {
@@ -63,19 +98,49 @@ export function canonicalizeFoodName(rawName) {
     }
   }
 
-  // Eingestreute / nachgestellte Label-Wörter entfernen (z. B. «Pouletbrust CH», «Milch Bio Past»)
-  const cleanedAnywhere = s
+  // Eingestreute / nachgestellte Label-Wörter entfernen
+  const cleanedLabels = s
     .replace(LABEL_WORD_ANYWHERE_RE, ' ')
     .replace(/\(\s*\)/g, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
     .trim();
 
-  if (cleanedAnywhere && cleanedAnywhere.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(cleanedAnywhere)) {
-    s = cleanedAnywhere;
+  if (cleanedLabels && cleanedLabels.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(cleanedLabels)) {
+    s = cleanedLabels;
   }
 
-  // Falls noch Bindestrich-Präfix übrig ist (z. B. nach «Coop Bio-Eier»)
+  // Bekannte Lebensmittel-Marken entfernen, wenn das eigentliche Produkt dahinter/davor steht
+  // (z. B. «Barilla Spaghetti» -> «Spaghetti», «Thomy Senf» -> «Senf», «Emmi Halbrahm» -> «Halbrahm»)
+  const withoutFoodBrands = s
+    .replace(FOOD_BRAND_ANYWHERE_RE, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
+    .trim();
+
+  if (withoutFoodBrands && withoutFoodBrands.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(withoutFoodBrands)) {
+    s = withoutFoodBrands;
+  }
+
+  // Reine Markenprodukte auf generischen Gattungsnamen abbilden (z. B. «Philadelphia» -> «Frischkäse»)
+  for (const mapping of BRAND_TO_GENERIC_FOOD) {
+    if (mapping.re.test(s)) {
+      const rest = s
+        .replace(mapping.re, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
+        .trim();
+      // Falls bereits das generische Wort im Rest vorkommt (z. B. «Philadelphia Frischkäse» -> «Frischkäse»)
+      if (rest && normalizeText(rest).includes(normalizeText(mapping.generic))) {
+        s = rest;
+      } else {
+        s = mapping.generic;
+      }
+      break;
+    }
+  }
+
+  // Falls noch Bindestrich-Präfix übrig ist
   s = s.replace(LABEL_COMPOUND_PREFIX_RE, (m, offset, full) => {
     const rest = full.slice(offset + m.length).trim();
     return rest.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(rest) ? '' : m;

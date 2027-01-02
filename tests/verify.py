@@ -715,6 +715,28 @@ assert(canonicalizeFoodName('IP-Suisse Halbrahm UHT') === 'Halbrahm', 'IP-Suisse
 assert(canonicalizeFoodName('Frischkäse') === 'Frischkäse', 'Frischkäse bleibt erhalten');
 assert(canonicalizeFoodName('Bergkäse') === 'Bergkäse', 'Bergkäse bleibt erhalten');
 
+// Test: Keine Markennamen im Vorrat (Marken werden entfernt oder auf generische Lebensmittel reduziert)
+assert(canonicalizeFoodName('Barilla Spaghetti') === 'Spaghetti', 'Barilla Spaghetti -> Spaghetti');
+assert(canonicalizeFoodName('Thomy Senf') === 'Senf', 'Thomy Senf -> Senf');
+assert(canonicalizeFoodName('Emmi Halbrahm') === 'Halbrahm', 'Emmi Halbrahm -> Halbrahm');
+assert(canonicalizeFoodName('Knorr Gemüsebouillon') === 'Gemüsebouillon', 'Knorr Gemüsebouillon -> Gemüsebouillon');
+assert(canonicalizeFoodName('Mutti Pelati') === 'Pelati', 'Mutti Pelati -> Pelati');
+assert(canonicalizeFoodName('Oatly Haferdrink') === 'Haferdrink', 'Oatly Haferdrink -> Haferdrink');
+assert(canonicalizeFoodName('Philadelphia') === 'Frischkäse', 'Philadelphia -> Frischkäse');
+assert(canonicalizeFoodName('Philadelphia Kräuter') === 'Frischkäse', 'Philadelphia Kräuter -> Frischkäse');
+assert(canonicalizeFoodName('Nutella') === 'Haselnusscreme', 'Nutella -> Haselnusscreme');
+assert(canonicalizeFoodName('Rivella Rot') === 'Limonade', 'Rivella Rot -> Limonade');
+assert(canonicalizeFoodName('Maizena') === 'Speisestärke', 'Maizena -> Speisestärke');
+assert(canonicalizeFoodName('Valser') === 'Mineralwasser', 'Valser -> Mineralwasser');
+
+// Unbekannter Markenname neben bekanntem Lebensmittel löst Rückfrage aus
+const brandAskBackItems = parseReceiptText('Barilla Spaghetti 500g 2.40\nPhiladelphia 200g 3.20\nBellavista Spaghetti 500g 2.90\nGrüne Bohnen 300g 2.50');
+assert(brandAskBackItems.length === 4, '4 Positionen im Marken-Test erkannt');
+assert(brandAskBackItems[0].name === 'Spaghetti' && !brandAskBackItems[0].needsConfirmation, 'Bekannte Marke Barilla wird sauber entfernt ohne Rückfrage');
+assert(brandAskBackItems[1].name === 'Frischkäse' && !brandAskBackItems[1].needsConfirmation, 'Reines Markenprodukt Philadelphia wird generisch zu Frischkäse');
+assert(brandAskBackItems[2].hasPossibleBrand === true && brandAskBackItems[2].needsConfirmation === true, 'Unbekannte Marke Bellavista neben Spaghetti löst Rückfrage aus');
+assert(brandAskBackItems[3].name === 'Grüne Bohnen' && !brandAskBackItems[3].hasPossibleBrand && !brandAskBackItems[3].needsConfirmation, 'Kulinarisches Adjektiv Grüne Bohnen löst KEINE falsche Marken-Rückfrage aus');
+
 // Migration führt doppelte Bio/Standard-Einträge zusammen
 const migratedUnified = migratePantryTagsToStock([], [
   { id: 'a1', name: 'Bio Eier', amount: 4, unit: 'Stk.' },

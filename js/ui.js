@@ -257,6 +257,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       name: String(item.name || '').trim(),
       amount: hasValidAmt ? roundQty(Number(String(rawAmt).replace(',', '.'))) : '',
       unit: rawUnit ? normalizeStockUnit(rawUnit) : '',
+      hasPossibleBrand: Boolean(item.hasPossibleBrand),
       needsNameCheck: Boolean(item.needsNameCheck)
     };
   }
@@ -270,6 +271,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     const cleanName = String(row.name || '').trim();
     if (!cleanName) {
       issues.push('Produktname fehlt');
+    } else if (row.hasPossibleBrand && row.needsNameCheck) {
+      issues.push('Markenname enthalten? Bitte prüfen');
     } else if (row.needsNameCheck) {
       issues.push('Abgekürzter Name — bitte prüfen');
     }
@@ -462,7 +465,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
         ${renderInfoBox(
           'stock-receipt',
-          'Erfasse deinen Einkauf direkt über Kamera oder Fotomediathek (lokale Texterkennung im Browser). Es werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> übernommen — ohne Non-Food, ohne Preise, ohne Bio-/Fairtrade-Unterscheidung und ohne stillschweigende Annahmen.'
+          'Erfasse deinen Einkauf direkt über Kamera oder Fotomediathek (lokale Texterkennung im Browser). Es werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> übernommen — ohne Non-Food, ohne Preise, ohne Markennamen, ohne Bio-/Fairtrade-Unterscheidung und ohne stillschweigende Annahmen.'
         )}
 
         ${
@@ -542,7 +545,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                  </div>
 
                  <div class="receipt-scope-note">
-                   Übernommen werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> (ohne Non-Food, Preise oder Bio-/Fairtrade-Labels).
+                   Übernommen werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> (ohne Non-Food, Preise, Markennamen oder Bio-/Fairtrade-Labels).
                  </div>
 
                  ${
@@ -3290,7 +3293,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     if (action === 'confirm-receipt-name') {
       const id = actionEl.dataset.id;
       receiptScan.items = receiptScan.items.map((row) =>
-        row.id === id ? { ...row, needsNameCheck: false } : row
+        row.id === id ? { ...row, needsNameCheck: false, hasPossibleBrand: false } : row
       );
       render();
       return;
@@ -4328,6 +4331,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       if (row) {
         row.name = el.value;
         row.needsNameCheck = false;
+        row.hasPossibleBrand = false;
         updateReceiptRowAndImportControls(id);
       }
       return;

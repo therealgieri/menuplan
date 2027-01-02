@@ -69,6 +69,8 @@ const FOOD_STOPWORDS = new Set([
   'extra', 'light', 'zero', 'plus', 'mini', 'maxi', 'jumbo', 'lang', 'kurz', 'dunkel', 'hell', 'jung', 'alt', 'reif', 'reife',
   'festkochend', 'mehligkochend', 'mehlig', 'vorwiegend', 'entsteint', 'geschaelt', 'ungeschaelt', 'ungesalzen', 'gesalzen',
   'fettarm', 'vollfett', 'halbfett', 'mager', 'cremig', 'knusprig', 'zart', 'geraeuchert', 'mariniert', 'paniert', 'gefuellt',
+  'vergine', 'kaltgepresst', 'nativ', 'natives', 'vollkorn', 'halbweiss', 'passiert', 'passierte', 'roh', 'rohe', 'gedaempft',
+  'gebraten', 'rustico', 'italienisch', 'franzoesisch', 'griechisch', 'asiatisch', 'mexikanisch', 'indisch', 'mediterran',
   'wasser', 'eis', 'papier', 'folie', 'becher', 'box', 'set', 'duo', 'trio', 'aktion', 'hit'
 ]);
 
@@ -94,7 +96,7 @@ const EXTRA_FOOD_WORDS = [
   'milch', 'vollmilch', 'drinkmilch', 'hafermilch', 'haferdrink', 'mandelmilch', 'mandeldrink', 'sojamilch', 'sojadrink', 'reismilch',
   'kokosmilch', 'buttermilch', 'kefir', 'rahm', 'halbrahm', 'vollrahm', 'sauerrahm', 'kaffeerahm', 'sahne', 'schlagrahm',
   'creme fraiche', 'schmand', 'butter', 'bratbutter', 'kraeuterbutter', 'margarine', 'joghurt', 'jogurt', 'skyr', 'quark', 'magerquark',
-  'speisequark', 'blanc battu', 'hüttenkäse', 'huettenkaese', 'cottage', 'ricotta', 'mascarpone', 'frischkaese', 'philadelphia',
+  'speisequark', 'blanc battu', 'hüttenkäse', 'huettenkaese', 'cottage', 'ricotta', 'mascarpone', 'frischkaese',
   'streichkaese', 'schmelzkaese', 'kaese', 'gruyere', 'emmentaler', 'appenzeller', 'tilsiter', 'sbrinz', 'parmesan', 'grana', 'pecorino',
   'mozzarella', 'burrata', 'feta', 'halloumi', 'camembert', 'brie', 'gorgonzola', 'roquefort', 'raclette', 'fondue', 'vacherin',
   'cheddar', 'gouda', 'edamer', 'bergkaese', 'alpkäse', 'alpkaese', 'ziegenkaese', 'schafkaese', 'ei', 'eier', 'eigelb', 'eiweiss',
@@ -106,7 +108,7 @@ const EXTRA_FOOD_WORDS = [
   'siedfleisch', 'hackbraten', 'fleischbaellchen', 'cordon bleu',
   'fisch', 'lachs', 'lachsfilet', 'raecherlachs', 'raeucherlachs', 'forelle', 'dorsch', 'kabeljau', 'egli', 'eglifilet', 'zander',
   'felchen', 'pangasius', 'seelachs', 'thunfisch', 'sardinen', 'sardellen', 'makrele', 'hering', 'crevetten', 'garnelen', 'scampi',
-  'muscheln', 'calamari', 'tintenfisch', 'fischstaebchen', 'tofu', 'seitan', 'tempeh', 'falafel', 'quorn', 'hummus',
+  'muscheln', 'calamari', 'tintenfisch', 'fischstaebchen', 'tofu', 'seitan', 'tempeh', 'falafel', 'fleischersatz', 'hummus',
   'pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'fettuccine', 'linguine', 'macaroni', 'makkaroni', 'hoernli', 'farfalle',
   'rigatoni', 'lasagne', 'cannelloni', 'nudeln', 'eiernudeln', 'reisnudeln', 'glasnudeln', 'udon', 'ramen', 'gnocchi', 'ravioli',
   'tortellini', 'tortelloni', 'spaetzli', 'knoepfli', 'pizokel', 'reis', 'basmatireis', 'jasminreis', 'risotto', 'risottoreis',
@@ -114,28 +116,28 @@ const EXTRA_FOOD_WORDS = [
   'gerste', 'rollgerste', 'hafer', 'haferflocken', 'flocken', 'muesli', 'mueesli', 'granola', 'cornflakes', 'porridge',
   'linsen', 'kichererbsen', 'weisse bohnen', 'kidneybohnen', 'schwarze bohnen', 'edamame', 'sojabohnen',
   'mehl', 'weissmehl', 'halbweissmehl', 'vollkornmehl', 'dinkelmehl', 'roggenmehl', 'maismehl', 'paniermehl', 'semmelbroesel',
-  'speisestaerke', 'maizena', 'kartoffelstaerke', 'hefe', 'trockenhefe', 'backpulver', 'natron', 'vanillezucker', 'puderzucker',
+  'speisestaerke', 'kartoffelstaerke', 'hefe', 'trockenhefe', 'backpulver', 'natron', 'vanillezucker', 'puderzucker',
   'zucker', 'rohrzucker', 'brauner zucker', 'gelierzucker', 'gelatine', 'agar',
   'brot', 'vollkornbrot', 'rueblibrot', 'bauernbrot', 'halbweissbrot', 'rustico', 'baguette', 'ciabatta', 'focaccia', 'zopf',
   'butterzopf', 'gipfeli', 'croissant', 'broetli', 'semmeli', 'toast', 'toastbrot', 'knaeckebrot', 'zwieback', 'pita', 'tortilla',
   'wrap', 'wraps', 'taco', 'tacos', 'naan', 'blaetterteig', 'kuchenteig', 'pizzateig', 'muerbeteig', 'strudelteig', 'filoteig',
   'pizza', 'flammkuchen', 'waehe', 'quiche', 'roesti', 'pommes', 'kroketten',
   'pelati', 'passata', 'tomatenpueree', 'tomatenmark', 'sugo', 'pesto', 'tomatensauce', 'bolognese', 'currypaste', 'miso', 'tahini',
-  'sojasauce', 'teriyaki', 'worcester', 'tabasco', 'sriracha', 'sambal', 'ketchup', 'mayonnaise', 'mayo', 'senf', 'essig',
+  'sojasauce', 'teriyaki', 'worcester', 'chilisauce', 'sriracha', 'sambal', 'ketchup', 'mayonnaise', 'mayo', 'senf', 'essig',
   'apfelessig', 'weissweinessig', 'rotweinessig', 'balsamico', 'aceto', 'salatsauce', 'dressing',
   'oel', 'olivenoel', 'rapsoel', 'sonnenblumenoel', 'kokosoel', 'sesamoel', 'erdnussoel', 'leinöl', 'leinoel', 'walnussoel', 'bratoel',
   'bouillon', 'gemuesebouillon', 'fleischbouillon', 'huehnerbouillon', 'bruehe', 'fond', 'salz', 'meersalz', 'pfeffer', 'muskat',
-  'kreuzkuemmel', 'cumin', 'curry', 'paprikapulver', 'zimt', 'kardamom', 'nelken', 'anis', 'vanille', 'safran', 'gewuerz', 'kraeutersalz',
-  'honig', 'ahornsirup', 'agavendicksaft', 'konfituere', 'konfi', 'marmelade', 'gelee', 'nutella', 'erdnussbutter', 'mandelmus',
-  'aufstrich', 'schokolade', 'schoggi', 'kakao', 'kakaopulver', 'ovomaltine', 'caotina',
+  'kreuzkuemmel', 'cumin', 'curry', 'paprikapulver', 'zimt', 'kardamom', 'nelken', 'anis', 'vanille', 'safran', 'gewuerz', 'streuwuerze', 'wuerze', 'kraeutersalz',
+  'honig', 'ahornsirup', 'agavendicksaft', 'konfituere', 'konfi', 'marmelade', 'gelee', 'haselnusscreme', 'erdnussbutter', 'mandelmus',
+  'aufstrich', 'brotaufstrich', 'schokolade', 'schoggi', 'kakao', 'kakaopulver', 'malzpulver',
   'nuesse', 'nuss', 'mandeln', 'walnuesse', 'baumnuesse', 'haselnuesse', 'cashew', 'cashews', 'pistazien', 'erdnuesse', 'pecannuesse',
   'pinienkerne', 'sonnenblumenkerne', 'kuerbiskerne', 'sesam', 'leinsamen', 'chiasamen', 'mohn', 'kokosraspel', 'kokosflocken',
   'oliven', 'cornichons', 'essiggurken', 'kapern', 'artischocken', 'peperoncini', 'sauerkraut', 'kimchi',
   'kaffee', 'kaffeebohnen', 'espresso', 'kapseln', 'tee', 'schwarztee', 'gruentee', 'kraeutertee', 'fruechtetee', 'eistee',
-  'mineralwasser', 'mineral', 'apfelsaft', 'orangensaft', 'fruchtsaft', 'saft', 'smoothie', 'sirup', 'cola', 'limonade', 'rivella',
+  'mineralwasser', 'mineral', 'apfelsaft', 'orangensaft', 'fruchtsaft', 'saft', 'smoothie', 'sirup', 'cola', 'limonade', 'energydrink',
   'bier', 'weisswein', 'rotwein', 'rosewein', 'wein', 'prosecco', 'sekt', 'champagner', 'cidre', 'most',
   'chips', 'salzstangen', 'brezeln', 'cracker', 'reiswaffeln', 'popcorn', 'guetzli', 'kekse', 'biskuit', 'kuchen', 'torte', 'muffin',
-  'glace', 'eiscreme', 'sorbet', 'pudding', 'mousse', 'tirami'
+  'fruchtgummi', 'kraeuterbonbons', 'glace', 'eiscreme', 'sorbet', 'pudding', 'mousse', 'tirami'
 ];
 
 function getFoodVocabulary() {
@@ -167,7 +169,7 @@ function getFoodVocabulary() {
   for (const recipe of CATALOG || []) {
     for (const ing of recipe.ingredients || []) {
       if (ing && ing.name && !ing.isLeftoverBase) {
-        addEntry(ing.name);
+        addEntry(canonicalizeFoodName(ing.name));
       }
     }
   }
@@ -178,11 +180,28 @@ function getFoodVocabulary() {
     exactPhrases.delete(stop);
   }
 
-  // Komposita-Stämme (>= 4 Buchstaben) für deutsche Zusammensetzungen wie "Dinkelspaghetti", "Cherrytomaten", "Alpenmilch"
-  const compoundStems = Array.from(singleWords).filter((w) => w.length >= 4);
+  // Komposita-Grundwörter (dt. Wortende >= 5 Buchstaben, z. B. "Dinkelspaghetti", "Cherrytomaten", "Haferjoghurt")
+  const compoundStems = Array.from(singleWords).filter((w) => w.length >= 5);
 
   foodVocabCache = { exactPhrases, singleWords, compoundStems };
   return foodVocabCache;
+}
+
+function isSingleTokenFoodWord(tok, vocab) {
+  const { singleWords, compoundStems } = vocab;
+  if (singleWords.has(tok)) return true;
+  if (tok.endsWith('s') && singleWords.has(tok.slice(0, -1))) return true;
+  if (tok.endsWith('n') && singleWords.has(tok.slice(0, -1))) return true;
+  if (tok.endsWith('en') && singleWords.has(tok.slice(0, -2))) return true;
+  if (singleWords.has(`${tok}n`) || singleWords.has(`${tok}en`) || singleWords.has(`${tok}s`)) return true;
+  if (tok.length >= 7) {
+    for (const stem of compoundStems) {
+      if (tok.length > stem.length && tok.endsWith(stem)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**
@@ -197,29 +216,14 @@ export function isRecognizedFoodName(name) {
   const norm = normalizeText(clean);
   if (!norm || norm.length < 2) return false;
 
-  const { exactPhrases, singleWords, compoundStems } = getFoodVocabulary();
-  if (exactPhrases.has(norm)) return true;
+  const vocab = getFoodVocabulary();
+  if (vocab.exactPhrases.has(norm)) return true;
 
   const tokens = norm.split(/[\s-]+/).filter((t) => t.length >= 2 && !FOOD_STOPWORDS.has(t));
   if (tokens.length === 0) return false;
 
   for (const tok of tokens) {
-    if (singleWords.has(tok)) return true;
-    // Singular/Plural-Toleranz (z. B. "avocados" <-> "avocado", "zitronen" <-> "zitrone")
-    if (tok.endsWith('s') && singleWords.has(tok.slice(0, -1))) return true;
-    if (tok.endsWith('n') && singleWords.has(tok.slice(0, -1))) return true;
-    if (tok.endsWith('en') && singleWords.has(tok.slice(0, -2))) return true;
-    if (singleWords.has(`${tok}n`) || singleWords.has(`${tok}en`) || singleWords.has(`${tok}s`)) return true;
-  }
-
-  // Komposita-Prüfung (z. B. "Haferjoghurt" endet auf "joghurt", "Pouletgeschnetzeltes" beginnt mit "poulet")
-  for (const tok of tokens) {
-    if (tok.length < 6) continue;
-    for (const stem of compoundStems) {
-      if (tok.length > stem.length && (tok.endsWith(stem) || tok.startsWith(stem))) {
-        return true;
-      }
-    }
+    if (isSingleTokenFoodWord(tok, vocab)) return true;
   }
 
   return false;
@@ -480,6 +484,33 @@ function isLikelyProductLine(rawLine) {
   return true;
 }
 
+/**
+ * Prüft, ob neben einem erkannten Lebensmittel noch ein unbekanntes Wort steht,
+ * das vermutlich ein ungelisteter Markenname ist (z. B. «Bellavista Spaghetti»).
+ */
+export function hasUnrecognizedBrandWord(name) {
+  const clean = String(name || '').trim();
+  if (!clean) return false;
+  const norm = normalizeText(clean);
+  const vocab = getFoodVocabulary();
+  if (vocab.exactPhrases.has(norm)) return false;
+
+  const tokens = norm.split(/[\s-]+/).filter((t) => t.length >= 2);
+  if (tokens.length < 2) return false;
+
+  let knownFoodTokens = 0;
+  let unknownTokens = 0;
+  for (const tok of tokens) {
+    if (FOOD_STOPWORDS.has(tok) || /^\d+$/.test(tok)) continue;
+    if (isSingleTokenFoodWord(tok, vocab)) {
+      knownFoodTokens += 1;
+    } else if (tok.length >= 3) {
+      unknownTokens += 1;
+    }
+  }
+  return knownFoodTokens >= 1 && unknownTokens >= 1;
+}
+
 function hasAbbreviatedName(name) {
   const s = String(name || '').trim();
   if (!s) return true;
@@ -500,7 +531,9 @@ function buildItemQuestions(item) {
   } else if (item.needsUnit) {
     questions.push('Mengeneinheit wählen');
   }
-  if (item.needsNameCheck) {
+  if (item.hasPossibleBrand) {
+    questions.push('Markenname enthalten? Bitte prüfen');
+  } else if (item.needsNameCheck) {
     questions.push('Produktname prüfen');
   }
   return questions;
@@ -627,7 +660,8 @@ export function parseReceiptText(rawText) {
     const isKnownFood = isRecognizedFoodName(entry.name);
     const needsAmount = entry.amount === null || !(Number(entry.amount) > 0);
     const needsUnit = !entry.unit;
-    const needsNameCheck = hasAbbreviatedName(entry.name);
+    const hasPossibleBrand = isKnownFood && hasUnrecognizedBrandWord(entry.name);
+    const needsNameCheck = hasAbbreviatedName(entry.name) || hasPossibleBrand;
     const base = {
       name: entry.name,
       amount: needsAmount ? null : entry.amount,
@@ -635,6 +669,7 @@ export function parseReceiptText(rawText) {
       isKnownFood,
       needsAmount,
       needsUnit,
+      hasPossibleBrand,
       needsNameCheck
     };
     const questions = buildItemQuestions(base);
