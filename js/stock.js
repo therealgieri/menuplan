@@ -557,6 +557,51 @@ export function addPurchasedItemsToStock(stockItems = [], purchasedItems = []) {
 }
 
 /**
+ * Übernimmt Artikel aus einem erfassten Kassenbeleg in den Vorrat.
+ * Es werden ausschliesslich Produkt (name), Menge (amount) und Mengeneinheit (unit) übernommen.
+ * Bestehende Vorrats-Artikel werden inkl. Einheiten-Umrechnung sauber aufgestockt.
+ */
+export function addReceiptItemsToStock(stockItems = [], receiptItems = []) {
+  const next = stockItems.map((s) => ({ ...s }));
+  let addedCount = 0;
+
+  for (const raw of receiptItems || []) {
+    if (!raw) continue;
+    const name = String(raw.name || '').trim();
+    if (!name) continue;
+
+    const rawAmt = Number(String(raw.amount ?? '').replace(',', '.'));
+    const amount = Number.isFinite(rawAmt) && rawAmt > 0 ? roundQty(rawAmt) : 1;
+    const rawUnit = String(raw.unit || '').trim();
+    const normUnit = normalizeStockUnit(rawUnit);
+    const amountInNormUnit =
+      rawUnit.toLowerCase().replace(/\.$/, '') === 'cl' ? roundQty(amount * 10) : amount;
+
+    const existing = findMatchingStockItem({ name }, next);
+    if (existing) {
+      const conv = convertStockAmount(amountInNormUnit, normUnit, existing.unit, name);
+      if (conv !== null && conv > 0) {
+        existing.amount = roundQty((Number(existing.amount) || 0) + conv);
+        addedCount += 1;
+        continue;
+      }
+    }
+
+    const spec = getDefaultStockSpec(name);
+    next.push({
+      id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      amount: amountInNormUnit,
+      unit: normUnit,
+      aisle: spec.aisle
+    });
+    addedCount += 1;
+  }
+
+  return { nextStock: next, addedCount };
+}
+
+/**
  * Migriert alte String-Vorräte (planInput.pantry) in strukturierte Stock-Objekte.
  */
 export function migratePantryTagsToStock(pantryTags = [], existingStock = []) {

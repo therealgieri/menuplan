@@ -40,7 +40,7 @@ for m in re.findall(r"'(\./[^']+)'", sw_text):
 
 # 3. Schweizer Rechtschreibung (kein 'ß') & keine Emojis in UI/Daten
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\U00002300-\U000023FF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\uFE0F]")
-for rel in ["index.html", "README.md", "js/config.js", "js/icons.js", "js/ui.js", "js/planner.js", "js/stock.js", "js/export.js", "js/data/catalog.js"]:
+for rel in ["index.html", "README.md", "js/config.js", "js/icons.js", "js/ui.js", "js/planner.js", "js/stock.js", "js/receipt.js", "js/export.js", "js/data/catalog.js"]:
     content = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     # Ignoriere die Replace-Regel in normalizeText
     cleaned = content.replace("replace(/ß/g, 'ss')", "")
@@ -58,7 +58,7 @@ def strip_esm(code):
     return code
 
 bundle_parts = []
-for rel in ["js/config.js", "js/icons.js", "js/data/catalog.js", "js/planner.js", "js/stock.js", "js/export.js"]:
+for rel in ["js/config.js", "js/icons.js", "js/data/catalog.js", "js/planner.js", "js/stock.js", "js/receipt.js", "js/export.js"]:
     raw = open(os.path.join(ROOT, rel), "r", encoding="utf-8").read()
     bundle_parts.append(f"// === {rel} ===\n" + strip_esm(raw))
 
@@ -702,6 +702,73 @@ const replenished = addPurchasedItemsToStock(stockForForecast, [
 assert(replenished.addedCount === 2, '2 gekaufte Artikel in Vorrat übernommen');
 assert(replenished.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Eier wurden von 2 auf 8 Stk. aufgestockt');
 assert(replenished.nextStock.some(s => s.name === 'Pasta' && s.amount === 500 && s.unit === 'g'), 'Neue Pasta (500 g) im Vorrat angelegt');
+
+// Test: Kassenbeleg-Parser (Migros/Coop/Lidl) — übernimmt ausschliesslich Produkt, Menge und Mengeneinheit
+const migrosReceipt = `
+MIGROS
+Genossenschaft Migros Zürich
+Bahnhofstrasse 42
+8001 Zürich
+12.04.2026 17:42 Kasse 04
+M-Classic Vollmilch Past 1L   2   1.65   3.30  2
+M-Budget Spaghetti 500g       1   1.40   1.40  2
+Bananen                   0.652   2.75   1.80  2
+IP-Suisse Halbrahm UHT 2.5dl  1   2.30   2.30  2
+Tragtasche                    1   0.40   0.40  1
+TOTAL CHF                                9.20
+TWINT                                    9.20
+CUMULUS-Punkte                              9
+MWST 2.6%                                0.22
+Vielen Dank für Ihren Einkauf
+`;
+const migrosItems = parseReceiptText(migrosReceipt);
+assert(migrosItems.length === 4, 'Migros-Beleg erkennt exakt 4 Lebensmittel (ohne Tragtasche/Total/Twint/Cumulus), gefunden: ' + migrosItems.length);
+assert(migrosItems.every(i => Object.keys(i).sort().join(',') === 'amount,name,unit'), 'Kassenbeleg-Einträge enthalten ausschliesslich name, amount, unit');
+assert(migrosItems[0].name === 'Vollmilch' && migrosItems[0].amount === 2 && migrosItems[0].unit === 'l', '2x Vollmilch 1L -> Vollmilch 2 l (ist ' + JSON.stringify(migrosItems[0]) + ')');
+assert(migrosItems[1].name === 'Spaghetti' && migrosItems[1].amount === 500 && migrosItems[1].unit === 'g', 'Spaghetti 500g -> Spaghetti 500 g (ist ' + JSON.stringify(migrosItems[1]) + ')');
+assert(migrosItems[2].name === 'Bananen' && migrosItems[2].amount === 652 && migrosItems[2].unit === 'g', 'Bananen 0.652 kg -> Bananen 652 g (ist ' + JSON.stringify(migrosItems[2]) + ')');
+assert(migrosItems[3].name === 'Halbrahm' && migrosItems[3].amount === 2.5 && migrosItems[3].unit === 'dl', 'Halbrahm 2.5dl -> Halbrahm 2.5 dl (ist ' + JSON.stringify(migrosItems[3]) + ')');
+
+const coopReceipt = `
+COOP SUPERMARKT
+Coop Naturaplan Bio Eier 6 Stk    4.50
+Pouletbrust CH
+  0.320 kg x 28.00/kg             8.95
+Bio Avocado                       5.90
+  2 x 2.95
+Pelati 2x400g                     2.80
+Petersilie Bund                   1.50
+Aktion Rabatt                    -1.00
+Toilettenpapier 12er              6.90
+TOTAL CHF                        29.55
+SUPERCARD Punkte                    29
+`;
+const coopItems = parseReceiptText(coopReceipt);
+assert(coopItems.length === 5, 'Coop-Beleg erkennt exakt 5 Lebensmittel (ohne Rabatt/WC-Papier/Total), gefunden: ' + coopItems.length);
+assert(coopItems[0].name === 'Eier' && coopItems[0].amount === 6 && coopItems[0].unit === 'Stk.', 'Coop Bio Eier 6 Stk -> Eier 6 Stk. (ist ' + JSON.stringify(coopItems[0]) + ')');
+assert(coopItems[1].name === 'Pouletbrust' && coopItems[1].amount === 320 && coopItems[1].unit === 'g', 'Pouletbrust 0.320 kg -> Pouletbrust 320 g (ist ' + JSON.stringify(coopItems[1]) + ')');
+assert(coopItems[2].name === 'Avocado' && coopItems[2].amount === 2 && coopItems[2].unit === 'Stk.', 'Avocado 2 x 2.95 -> Avocado 2 Stk. (ist ' + JSON.stringify(coopItems[2]) + ')');
+assert(coopItems[3].name === 'Pelati' && coopItems[3].amount === 800 && coopItems[3].unit === 'g', 'Pelati 2x400g -> Pelati 800 g (ist ' + JSON.stringify(coopItems[3]) + ')');
+assert(coopItems[4].name === 'Petersilie' && coopItems[4].amount === 1 && coopItems[4].unit === 'Bund', 'Petersilie Bund -> Petersilie 1 Bund (ist ' + JSON.stringify(coopItems[4]) + ')');
+
+// Import in Vorrat: übernimmt nur Produkt, Menge & Einheit und rechnet Einheiten bei bestehenden Artikeln um
+const receiptImportRes = addReceiptItemsToStock(
+  [
+    { id: 'stk-eier', name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
+    { id: 'stk-kart', name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst' }
+  ],
+  [
+    { name: 'Eier', amount: 6, unit: 'Stk.', price: 4.5, store: 'Coop', date: '2026-04-12' },
+    { name: 'Kartoffeln', amount: 1, unit: 'kg', price: 2.5 },
+    { name: 'Pouletbrust', amount: 320, unit: 'g', price: 8.95 }
+  ]
+);
+assert(receiptImportRes.addedCount === 3, '3 Kassenbeleg-Artikel übernommen');
+assert(receiptImportRes.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Eier von 2 auf 8 Stk. aufgestockt');
+assert(receiptImportRes.nextStock.find(s => s.id === 'stk-kart').amount === 1500, 'Kartoffeln 500 g + 1 kg = 1500 g');
+const addedPoulet = receiptImportRes.nextStock.find(s => s.name === 'Pouletbrust');
+assert(addedPoulet && addedPoulet.amount === 320 && addedPoulet.unit === 'g', 'Pouletbrust 320 g neu im Vorrat');
+assert(!('price' in addedPoulet) && !('store' in addedPoulet) && !('date' in addedPoulet), 'Keine Preise, Geschäfte oder Datumsangaben im Vorrat gespeichert');
 
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);
 """

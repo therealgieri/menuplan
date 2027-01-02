@@ -57,10 +57,16 @@ import {
   revertRecipeCookedOnStock,
   computePlanStockForecast,
   addPurchasedItemsToStock,
+  addReceiptItemsToStock,
   syncPantryTagsFromStock,
   applyExactStockToShoppingList,
   normalizeStockUnit
 } from './stock.js';
+import {
+  parseReceiptText,
+  readImageFileAsDataUrl,
+  recognizeReceiptFromImages
+} from './receipt.js';
 import { icon } from './icons.js';
 
 function escapeHtml(value) {
@@ -218,6 +224,333 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let recentPlanRecipeIds = new Set();
   const recentSlotRecipeIds = new Map();
   const openInfoIds = new Set();
+
+  // Temporärer Kassenbeleg-Scan-Status (nur im Arbeitsspeicher — Fotos/Rohtext werden nie gespeichert)
+  let receiptScan = {
+    status: 'idle', // 'idle' | 'scanning' | 'review' | 'error'
+    progress: 0,
+    statusLabel: '',
+    error: '',
+    photos: [],
+    rawText: '',
+    items: []
+  };
+  let receiptScanRunId = 0;
+
+  function createReceiptRow(item = {}) {
+    return {
+      id: `rcpt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      selected: item.selected !== false,
+      name: String(item.name || '').trim(),
+      amount: item.amount !== undefined && item.amount !== null ? roundQty(item.amount) : 1,
+      unit: normalizeStockUnit(item.unit || 'Stk.')
+    };
+  }
+
+  function resetReceiptScan() {
+    receiptScanRunId += 1;
+    receiptScan = {
+      status: 'idle',
+      progress: 0,
+      statusLabel: '',
+      error: '',
+      photos: [],
+      rawText: '',
+      items: []
+    };
+  }
+
+  function getValidSelectedReceiptItems() {
+    return (receiptScan.items || [])
+      .filter((row) => row.selected && String(row.name || '').trim().length > 0)
+      .map((row) => ({
+        name: String(row.name || '').trim(),
+        amount: roundQty(Math.max(0.01, Number(String(row.amount ?? '').replace(',', '.')) || 1)),
+        unit: normalizeStockUnit(row.unit)
+      }));
+  }
+
+  function updateReceiptImportButton() {
+    const btn = document.getElementById('receipt-import-btn');
+    if (!btn) return;
+    const count = getValidSelectedReceiptItems().length;
+    btn.disabled = count === 0;
+    btn.textContent =
+      count === 1
+        ? '1 Artikel in den Vorrat übernehmen'
+        : `${count} Artikel in den Vorrat übernehmen`;
+  }
+
+  async function handleReceiptFiles(files, { append = false } = {}) {
+    const fileList = Array.from(files || []).filter((f) => f && (!f.type || f.type.startsWith('image/')));
+    if (fileList.length === 0) return;
+
+    const runId = ++receiptScanRunId;
+    const prevPhotos = append ? [...receiptScan.photos] : [];
+    const prevItems = append ? [...receiptScan.items] : [];
+    const prevRawText = append ? receiptScan.rawText : '';
+
+    receiptScan = {
+      status: 'scanning',
+      progress: 4,
+      statusLabel: 'Foto wird geladen...',
+      error: '',
+      photos: prevPhotos,
+      rawText: prevRawText,
+      items: prevItems
+    };
+    render();
+
+    try {
+      const newDataUrls = [];
+      for (const file of fileList) {
+        const dataUrl = await readImageFileAsDataUrl(file);
+        if (dataUrl) newDataUrls.push(dataUrl);
+      }
+      if (runId !== receiptScanRunId) return;
+      if (newDataUrls.length === 0) {
+        throw new Error('Kein gültiges Bild ausgewählt');
+      }
+
+      receiptScan.photos = [...prevPhotos, ...newDataUrls];
+      const result = await recognizeReceiptFromImages(newDataUrls, ({ progress, label }) => {
+        if (runId !== receiptScanRunId) return;
+        receiptScan.progress = progress;
+        receiptScan.statusLabel = label;
+        const fill = document.getElementById('receipt-ocr-fill');
+        const labelEl = document.getElementById('receipt-ocr-label');
+        const pctEl = document.getElementById('receipt-ocr-pct');
+        if (fill) fill.style.width = `${progress}%`;
+        if (labelEl) labelEl.textContent = label;
+        if (pctEl) pctEl.textContent = `${progress} %`;
+      });
+
+      if (runId !== receiptScanRunId) return;
+
+      const parsedRows = (result.items || []).map((item) => createReceiptRow(item));
+      const combinedItems = append ? [...prevItems, ...parsedRows] : parsedRows;
+      const combinedRaw = [prevRawText, result.rawText].filter(Boolean).join('\n---PAGE---\n');
+
+      receiptScan = {
+        status: 'review',
+        progress: 100,
+        statusLabel: 'Kassenbeleg ausgelesen',
+        error: '',
+        photos: receiptScan.photos,
+        rawText: combinedRaw,
+        items: combinedItems
+      };
+
+      if (parsedRows.length > 0) {
+        showToast(`${parsedRows.length} ${parsedRows.length === 1 ? 'Produkt' : 'Produkte'} erkannt — bitte kurz prüfen`);
+      } else {
+        showToast('Keine Lebensmittel automatisch erkannt — du kannst Zeilen ergänzen oder den Text bearbeiten');
+      }
+      render();
+    } catch (err) {
+      if (runId !== receiptScanRunId) return;
+      receiptScan = {
+        ...receiptScan,
+        status: 'error',
+        progress: 0,
+        statusLabel: '',
+        error: (err && err.message) || 'Kassenbeleg konnte nicht ausgelesen werden'
+      };
+      render();
+    }
+  }
+
+  function renderReceiptCaptureCard() {
+    const validSelected = getValidSelectedReceiptItems();
+    const validCount = validSelected.length;
+    const allSelected = receiptScan.items.length > 0 && receiptScan.items.every((i) => i.selected);
+
+    return `
+      <div class="card receipt-capture-card">
+        <div class="card-title-row">
+          <h2 class="card-title">${icon('receipt', 18)} Kassenbeleg erfassen</h2>
+          ${renderInfoBtn('stock-receipt', 'Info zur Kassenbeleg-Erfassung')}
+        </div>
+        ${renderInfoBox(
+          'stock-receipt',
+          'Erfasse deinen Einkauf direkt über Kamera oder Fotomediathek (lokale Texterkennung im Browser). Es werden ausschliesslich <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> übernommen — keine Preise, Geschäfte, Zahlungsdaten oder Belegfotos werden gespeichert.'
+        )}
+
+        ${
+          receiptScan.status === 'idle' || receiptScan.status === 'error'
+            ? `<p class="receipt-sub">Fotografiere einen Kassenbeleg oder wähle ein Bild aus deiner Fotomediathek. Übernommen werden nur <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong>.</p>
+               <div class="photo-capture-actions">
+                 <label class="btn btn-primary btn-sm photo-file-label">
+                   <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="receipt-photo-input" />
+                   ${icon('camera', 15)} Mit Kamera aufnehmen
+                 </label>
+                 <label class="btn btn-sm photo-file-label">
+                   <input type="file" accept="image/*" multiple class="sr-file-input" data-action="receipt-photo-input" />
+                   ${icon('image', 15)} Aus Fotomediathek
+                 </label>
+               </div>`
+            : ''
+        }
+
+        ${
+          receiptScan.status === 'scanning'
+            ? `<div class="ocr-banner ocr-banner-active">
+                 <div class="ocr-banner-head">
+                   <strong id="receipt-ocr-label">${escapeHtml(receiptScan.statusLabel || 'Kassenbeleg wird ausgelesen...')}</strong>
+                   <span id="receipt-ocr-pct" class="tabular">${receiptScan.progress} %</span>
+                 </div>
+                 <div class="progress-track" style="margin:10px 0 10px;">
+                   <div id="receipt-ocr-fill" class="progress-fill" style="width:${receiptScan.progress}%;"></div>
+                 </div>
+                 <button type="button" class="btn btn-sm btn-ghost" data-action="cancel-receipt-scan">Abbrechen</button>
+               </div>`
+            : ''
+        }
+
+        ${
+          receiptScan.status === 'error'
+            ? `<div class="ocr-banner ocr-banner-error" style="margin-top:12px;">
+                 ${icon('alert', 16)}
+                 <span>${escapeHtml(receiptScan.error)}</span>
+               </div>`
+            : ''
+        }
+
+        ${
+          receiptScan.status === 'review'
+            ? `<div class="receipt-review-wrap">
+                 <div class="receipt-review-top">
+                   <div class="receipt-review-status">
+                     <span class="chip chip-sm chip-ok">✓ ${receiptScan.items.length} ${receiptScan.items.length === 1 ? 'Position' : 'Positionen'} erkannt</span>
+                     ${
+                       receiptScan.photos.length > 0
+                         ? `<div class="receipt-thumb-strip">
+                             ${receiptScan.photos
+                               .map(
+                                 (url, idx) => `<button type="button" class="receipt-mini-thumb" data-action="preview-receipt-photo" data-idx="${idx}" title="Kassenbeleg-Foto ${idx + 1} ansehen" aria-label="Kassenbeleg-Foto ${idx + 1} vergrössern"><img src="${url}" alt="Kassenbeleg ${idx + 1}" /></button>`
+                               )
+                               .join('')}
+                           </div>`
+                         : ''
+                     }
+                   </div>
+                   <div class="receipt-review-tools">
+                     <label class="btn btn-sm btn-ghost photo-file-label" title="Weiteres Foto eines langen Kassenbelegs hinzufügen">
+                       <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="receipt-photo-append" />
+                       ${icon('camera', 14)} + Kamera
+                     </label>
+                     <label class="btn btn-sm btn-ghost photo-file-label" title="Weiteres Foto aus der Fotomediathek hinzufügen">
+                       <input type="file" accept="image/*" multiple class="sr-file-input" data-action="receipt-photo-append" />
+                       ${icon('image', 14)} + Foto
+                     </label>
+                     <button type="button" class="btn btn-sm btn-ghost" data-action="clear-receipt-scan">Verwerfen</button>
+                   </div>
+                 </div>
+
+                 <div class="receipt-scope-note">
+                   Übernommen werden ausschliesslich <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> (ohne Preise oder Belegdaten).
+                 </div>
+
+                 ${
+                   receiptScan.items.length > 0
+                     ? `<div class="receipt-list-head">
+                          <label class="receipt-select-all">
+                            <input type="checkbox" data-action="receipt-toggle-all" ${allSelected ? 'checked' : ''} />
+                            <span>Produkt</span>
+                          </label>
+                          <span>Menge</span>
+                          <span>Einheit</span>
+                          <span></span>
+                        </div>
+                        <div class="receipt-review-list">
+                          ${receiptScan.items
+                            .map(
+                              (row) => `
+                              <div class="receipt-item-row ${row.selected ? '' : 'is-unselected'}">
+                                <input
+                                  type="checkbox"
+                                  class="receipt-row-check"
+                                  data-action="toggle-receipt-item"
+                                  data-id="${escapeHtml(row.id)}"
+                                  aria-label="${escapeHtml(row.name || 'Produkt')} auswählen"
+                                  ${row.selected ? 'checked' : ''}
+                                />
+                                <input
+                                  type="text"
+                                  class="input receipt-name-input"
+                                  value="${escapeHtml(row.name)}"
+                                  placeholder="Produkt"
+                                  data-action="edit-receipt-item-name"
+                                  data-id="${escapeHtml(row.id)}"
+                                  aria-label="Produktname"
+                                />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  class="input tabular receipt-qty-input"
+                                  value="${roundQty(row.amount)}"
+                                  placeholder="Menge"
+                                  data-action="edit-receipt-item-amount"
+                                  data-id="${escapeHtml(row.id)}"
+                                  aria-label="Menge"
+                                />
+                                <select
+                                  class="select select-compact receipt-unit-select"
+                                  data-action="edit-receipt-item-unit"
+                                  data-id="${escapeHtml(row.id)}"
+                                  aria-label="Mengeneinheit"
+                                >
+                                  ${STOCK_UNITS.map(
+                                    (u) => `<option value="${escapeHtml(u)}" ${normalizeStockUnit(row.unit) === u ? 'selected' : ''}>${escapeHtml(u)}</option>`
+                                  ).join('')}
+                                </select>
+                                <button
+                                  type="button"
+                                  class="tag-remove"
+                                  data-action="remove-receipt-item"
+                                  data-id="${escapeHtml(row.id)}"
+                                  aria-label="Zeile entfernen"
+                                >×</button>
+                              </div>
+                            `
+                            )
+                            .join('')}
+                        </div>`
+                     : `<p class="muted-note" style="margin:10px 0;">Keine Lebensmittel automatisch erkannt. Füge unten eine Zeile hinzu oder prüfe den erkannten Rohtext.</p>`
+                 }
+
+                 <div class="receipt-review-actions">
+                   <button type="button" class="btn btn-sm" data-action="add-receipt-item-row">+ Zeile hinzufügen</button>
+                   <button
+                     type="button"
+                     id="receipt-import-btn"
+                     class="btn btn-primary btn-sm"
+                     data-action="confirm-receipt-import"
+                     ${validCount === 0 ? 'disabled' : ''}
+                   >
+                     ${validCount === 1 ? '1 Artikel in den Vorrat übernehmen' : `${validCount} Artikel in den Vorrat übernehmen`}
+                   </button>
+                 </div>
+
+                 <details class="ocr-raw-details">
+                   <summary>Erkannten Belegtext prüfen / neu auslesen</summary>
+                   <textarea
+                     class="textarea receipt-raw-textarea"
+                     rows="5"
+                     data-action="edit-receipt-raw-text"
+                     aria-label="Erkannter Kassenbeleg-Text"
+                   >${escapeHtml(receiptScan.rawText)}</textarea>
+                   <div style="margin-top:8px;">
+                     <button type="button" class="btn btn-sm" data-action="reparse-receipt-text">${icon('refresh', 14)} Text neu auslesen</button>
+                   </div>
+                 </details>
+               </div>`
+            : ''
+        }
+      </div>
+    `;
+  }
 
   function renderInfoBtn(id, ariaLabel = 'Info anzeigen') {
     const open = openInfoIds.has(id);
@@ -1947,6 +2280,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         ${renderPantryQuickAddGroups(pantry, pantryQuickTab)}
       </div>
 
+      ${renderReceiptCaptureCard()}
+
       ${
         stock.length === 0
           ? `<div class="card empty-state" style="margin-top:14px;">
@@ -2219,6 +2554,24 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
           })
           .join('')}
         ${available.length > 40 ? `<p class="muted-note">Zeige erste 40 von ${available.length} Gerichten — nutze die Suche oben zum Filtern.</p>` : ''}
+      `;
+    } else if (modalState.type === 'receiptPreview') {
+      const idx = Math.max(0, Math.min(receiptScan.photos.length - 1, Number(modalState.index) || 0));
+      const photoUrl = receiptScan.photos[idx];
+      content = `
+        <div class="modal-header">
+          <h2>Kassenbeleg (Vorschau ${idx + 1}/${Math.max(1, receiptScan.photos.length)})</h2>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="Schliessen">×</button>
+        </div>
+        ${
+          photoUrl
+            ? `<div class="receipt-preview-frame"><img src="${photoUrl}" alt="Kassenbeleg Vorschau" /></div>`
+            : `<p class="muted-note">Kein Vorschaubild vorhanden.</p>`
+        }
+        <p class="muted-note" style="margin-top:10px;">Dieses Foto dient nur kurz zur Kontrolle und wird nicht im Vorrat gespeichert.</p>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="close-modal">Schliessen</button>
+        </div>
       `;
     }
 
@@ -2744,6 +3097,70 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         checkedItems: {}
       });
       showToast('Artikel aus Vorrat entfernt');
+      render();
+      return;
+    }
+
+    if (action === 'cancel-receipt-scan' || action === 'clear-receipt-scan') {
+      resetReceiptScan();
+      render();
+      return;
+    }
+
+    if (action === 'add-receipt-item-row') {
+      receiptScan.items = [...receiptScan.items, createReceiptRow({ name: '', amount: 1, unit: 'Stk.' })];
+      render();
+      const inputs = document.querySelectorAll('.receipt-name-input');
+      const lastInput = inputs[inputs.length - 1];
+      if (lastInput) lastInput.focus();
+      return;
+    }
+
+    if (action === 'remove-receipt-item') {
+      const id = actionEl.dataset.id;
+      receiptScan.items = receiptScan.items.filter((row) => row.id !== id);
+      render();
+      return;
+    }
+
+    if (action === 'reparse-receipt-text') {
+      const parsed = parseReceiptText(receiptScan.rawText);
+      receiptScan.items = parsed.map((item) => createReceiptRow(item));
+      showToast(
+        parsed.length > 0
+          ? `${parsed.length} ${parsed.length === 1 ? 'Position' : 'Positionen'} aus Text übernommen`
+          : 'Keine Produkte im Text erkannt'
+      );
+      render();
+      return;
+    }
+
+    if (action === 'preview-receipt-photo') {
+      openModal({ type: 'receiptPreview', index: Number(actionEl.dataset.idx) || 0 });
+      return;
+    }
+
+    if (action === 'confirm-receipt-import') {
+      const toImport = getValidSelectedReceiptItems();
+      if (toImport.length === 0) {
+        showToast('Bitte mindestens ein Produkt auswählen');
+        return;
+      }
+      const { nextStock, addedCount } = addReceiptItemsToStock(state.stock || [], toImport);
+      setState({
+        stock: nextStock,
+        planInput: {
+          ...state.planInput,
+          pantry: syncPantryTagsFromStock(nextStock)
+        },
+        checkedItems: {}
+      });
+      resetReceiptScan();
+      showToast(
+        addedCount === 1
+          ? '1 Artikel vom Kassenbeleg in den Vorrat übernommen'
+          : `${addedCount} Artikel vom Kassenbeleg in den Vorrat übernommen`
+      );
       render();
       return;
     }
@@ -3470,6 +3887,43 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       return;
     }
 
+    if (action === 'receipt-photo-input' || action === 'receipt-photo-append') {
+      const files = el.files;
+      const append = action === 'receipt-photo-append';
+      if (files && files.length > 0) {
+        handleReceiptFiles(files, { append });
+      }
+      el.value = '';
+      return;
+    }
+
+    if (action === 'receipt-toggle-all') {
+      const checked = Boolean(el.checked);
+      receiptScan.items = receiptScan.items.map((row) => ({ ...row, selected: checked }));
+      render();
+      return;
+    }
+
+    if (action === 'toggle-receipt-item') {
+      const id = el.dataset.id;
+      const checked = Boolean(el.checked);
+      receiptScan.items = receiptScan.items.map((row) =>
+        row.id === id ? { ...row, selected: checked } : row
+      );
+      render();
+      return;
+    }
+
+    if (action === 'edit-receipt-item-unit') {
+      const id = el.dataset.id;
+      const nextUnit = normalizeStockUnit(el.value);
+      receiptScan.items = receiptScan.items.map((row) =>
+        row.id === id ? { ...row, unit: nextUnit } : row
+      );
+      updateReceiptImportButton();
+      return;
+    }
+
     if (action === 'set-store') {
       const nextStore = el.value;
       setState({
@@ -3676,6 +4130,32 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         item.entryId === entryId ? { ...item, note: el.value } : item
       );
       setState({ currentPlan: { ...state.currentPlan, entries } });
+      return;
+    }
+
+    if (action === 'edit-receipt-item-name') {
+      const id = el.dataset.id;
+      const row = receiptScan.items.find((r) => r.id === id);
+      if (row) {
+        row.name = el.value;
+        updateReceiptImportButton();
+      }
+      return;
+    }
+
+    if (action === 'edit-receipt-item-amount') {
+      const id = el.dataset.id;
+      const row = receiptScan.items.find((r) => r.id === id);
+      if (row) {
+        const raw = String(el.value || '').replace(',', '.');
+        row.amount = raw === '' ? 0 : roundQty(Math.max(0, Number(raw) || 0));
+        updateReceiptImportButton();
+      }
+      return;
+    }
+
+    if (action === 'edit-receipt-raw-text') {
+      receiptScan.rawText = el.value;
       return;
     }
 
