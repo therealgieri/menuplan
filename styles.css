@@ -3608,6 +3608,109 @@ body.cook-mode-open {
   opacity: 0.5;
 }
 
+.receipt-item-row.needs-attention {
+  border-color: color-mix(in srgb, var(--warn) 48%, var(--hairline-soft));
+  background: color-mix(in srgb, var(--warn-soft) 45%, var(--surface-idle));
+}
+
+.receipt-row-issues {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.receipt-row-issues:empty {
+  display: none;
+}
+
+.receipt-question-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--rounded-full);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.receipt-confirm-name-btn {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+}
+
+.receipt-uncertain-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--rounded-md);
+  background: color-mix(in srgb, var(--warn-soft) 42%, var(--surface-idle));
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--hairline-soft));
+}
+
+.receipt-uncertain-head strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.receipt-uncertain-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+.receipt-uncertain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.receipt-uncertain-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: var(--rounded-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline-soft);
+}
+
+.receipt-uncertain-name {
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.receipt-uncertain-name small {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.receipt-uncertain-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.receipt-blocking-note {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: var(--rounded-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.81rem;
+  line-height: 1.42;
+}
+
 .receipt-row-check {
   width: 18px;
   height: 18px;

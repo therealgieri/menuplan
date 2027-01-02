@@ -17,6 +17,81 @@ import {
 
 export const STOCK_UNITS = ['Stk.', 'g', 'kg', 'dl', 'l', 'ml', 'EL', 'TL', 'Bund', 'Dose', 'Pck.'];
 
+// Labels, Gütesiegel, Herkunfts- und Eigenmarken-Zusätze, zwischen denen im Vorrat NICHT unterschieden wird
+const LABEL_COMPOUND_PREFIX_RE =
+  /^(?:bio|öko|oeko|organic|demeter|fairtrade|fair-?trade|freiland|weide|knospe|naturaplan|migros|coop|ip-?suisse|terrasuisse|alnatura|suisse)-+/i;
+
+const LABEL_WORD_PREFIX_RE =
+  /^(?:(?:migros|coop)\s+)?(?:m-?classic|m-?budget|migros\s+bio|s[eé]lection|l[eé]ger|anna'?s\s+best|v-?love|aus\s+der\s+region|miini\s+region|pro\s+montagna|slow\s+food|qualit[eé]\s*&\s*prix|prix\s+garantie|fine\s+food|betty\s+bossi|naturaplan|naturafarm|karma|d[eé]licorn|free\s+from|aha!?|ip-?suisse|ip\s+suisse|terrasuisse|terra\s+suisse|suisse\s+garantie|max\s+havelaar|rainforest\s+alliance|fair\s*trade|fairtrade|fair-?trade|demeter|knospe|bio\s+knospe|biologisch|organic|bio|öko|oeko|freilandhaltung|bodenhaltung|freiland|kagfreiland|weidehaltung|regional|lokal|utz|msc|asc|fos|bts|raus|alnatura|migros|coop|denner|lidl|aldi|volg|spar|manor|globus|landi|ch|suisse|schweizer|schweiz|aktion|hit)\b[\s\-.:/]*/i;
+
+const LABEL_WORD_ANYWHERE_RE =
+  /\b(?:m-?classic|m-?budget|s[eé]lection|l[eé]ger|v-?love|aus\s+der\s+region|miini\s+region|pro\s+montagna|qualit[eé]\s*&\s*prix|prix\s+garantie|fine\s+food|betty\s+bossi|naturaplan|naturafarm|ip-?suisse|ip\s+suisse|terrasuisse|terra\s+suisse|suisse\s+garantie|max\s+havelaar|rainforest\s+alliance|fair\s*trade|fairtrade|fair-?trade|demeter|knospe|biologisch|organic|bio|öko|oeko|freilandhaltung|bodenhaltung|freiland|kagfreiland|weidehaltung|regional|utz|msc|asc|fos|bts|raus|alnatura|migros|coop|denner|lidl|aldi|volg|spar|ch|suisse|schweizer|schweiz|past\.?|uht|aktion|hit|duo|trio|family)\b/gi;
+
+/**
+ * Vereinheitlicht Lebensmittelnamen für den Vorrat:
+ * Entfernt Qualitäts-, Nachhaltigkeits-, Herkunfts- und Eigenmarken-Zusätze
+ * (z. B. Bio, Fairtrade, Demeter, Max Havelaar, IP-Suisse, Freiland, Naturaplan, M-Classic),
+ * sodass «Bio Eier», «Freilandeier» und «Eier» immer dasselbe Produkt sind.
+ */
+export function canonicalizeFoodName(rawName) {
+  let s = String(rawName || '')
+    .replace(/\u00df/g, 'ss')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!s) return '';
+
+  // Zusammengesetzte Wörter wie «Freilandeier» -> «Eier», «Bioeier» -> «Eier», «Biomilch» -> «Milch»
+  s = s.replace(/\b(?:freiland|boden|bio|öko|oeko)(eier|ei|milch|rahm|butter|joghurt|quark|käse|kaese|äpfel|aepfel|apfel|bananen|banane|tomaten|rüebli|ruebli|karotten|kartoffeln|zwiebeln|knoblauch|poulet|hähnchen|haehnchen|rind|schwein|lachs|tofu|pasta|reis|mehl|brot|honig|kaffee|tee|zucker|olivenöl|olivenoel|rapsöl|rapsoel)\b/gi, '$1');
+
+  // Bindestrich-Präfixe wie «Bio-Eier», «Fairtrade-Bananen», «Demeter-Milch»
+  for (let i = 0; i < 4; i++) {
+    const next = s.replace(LABEL_COMPOUND_PREFIX_RE, '').trim();
+    if (next && next.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(next) && next !== s) {
+      s = next;
+    } else {
+      break;
+    }
+  }
+
+  // Wort-Präfixe schrittweise entfernen (z. B. «Coop Naturaplan Bio ...»)
+  for (let i = 0; i < 5; i++) {
+    const next = s.replace(LABEL_WORD_PREFIX_RE, '').trim();
+    if (next && next.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(next) && next !== s) {
+      s = next;
+    } else {
+      break;
+    }
+  }
+
+  // Eingestreute / nachgestellte Label-Wörter entfernen (z. B. «Pouletbrust CH», «Milch Bio Past»)
+  const cleanedAnywhere = s
+    .replace(LABEL_WORD_ANYWHERE_RE, ' ')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
+    .trim();
+
+  if (cleanedAnywhere && cleanedAnywhere.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(cleanedAnywhere)) {
+    s = cleanedAnywhere;
+  }
+
+  // Falls noch Bindestrich-Präfix übrig ist (z. B. nach «Coop Bio-Eier»)
+  s = s.replace(LABEL_COMPOUND_PREFIX_RE, (m, offset, full) => {
+    const rest = full.slice(offset + m.length).trim();
+    return rest.length >= 2 && /[a-zA-ZäöüÄÖÜ]{2}/.test(rest) ? '' : m;
+  });
+
+  s = s
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
+    .trim();
+
+  if (s && /^[a-zäöüéèà]/.test(s)) {
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  return s;
+}
+
 const PIECE_GRAMS = [
   { re: /(rueebli|ruebli|karott|moehr)/, g: 90 },
   { re: /(schalott)/, g: 35 },
@@ -299,11 +374,20 @@ export function findMatchingStockItem(ingredient, stockItems = []) {
   if (!ingredient || !ingredient.name || !Array.isArray(stockItems) || stockItems.length === 0) {
     return null;
   }
-  // Exakter normalisierter Match zuerst, dann strenger Pantry-Match
-  const ingNorm = normalizeText(ingredient.name);
-  const exact = stockItems.find((s) => s && normalizeText(s.name) === ingNorm);
+  // Exakter normalisierter / vereinheitlichter Match zuerst, dann strenger Pantry-Match
+  const ingCanon = canonicalizeFoodName(ingredient.name);
+  const ingNorm = normalizeText(ingCanon || ingredient.name);
+  const exact = stockItems.find((s) => {
+    if (!s || !s.name) return false;
+    const sNorm = normalizeText(canonicalizeFoodName(s.name) || s.name);
+    return sNorm === ingNorm;
+  });
   if (exact) return exact;
-  return stockItems.find((s) => s && s.name && isIngredientInPantry(ingredient, [s.name])) || null;
+  return (
+    stockItems.find(
+      (s) => s && s.name && isIngredientInPantry({ ...ingredient, name: ingCanon || ingredient.name }, [canonicalizeFoodName(s.name) || s.name])
+    ) || null
+  );
 }
 
 function collectScaledEntryIngredients(recipe, portions, sideId = null, vegSideId = null) {
@@ -526,12 +610,14 @@ export function addPurchasedItemsToStock(stockItems = [], purchasedItems = []) {
 
   for (const item of purchasedItems) {
     if (!item || !item.name) continue;
+    const cleanName = canonicalizeFoodName(item.name);
+    if (!cleanName) continue;
     const buyAmt = Number(item.amount) || 1;
     const buyUnit = item.unit || 'Stk.';
-    const existing = findMatchingStockItem({ name: item.name }, next);
+    const existing = findMatchingStockItem({ name: cleanName }, next);
 
     if (existing) {
-      const conv = convertStockAmount(buyAmt, buyUnit, existing.unit, item.name);
+      const conv = convertStockAmount(buyAmt, buyUnit, existing.unit, cleanName);
       if (conv !== null && conv > 0) {
         existing.amount = roundQty((Number(existing.amount) || 0) + conv);
         addedCount += 1;
@@ -542,10 +628,10 @@ export function addPurchasedItemsToStock(stockItems = [], purchasedItems = []) {
     const normUnit = normalizeStockUnit(buyUnit);
     const amountVal =
       String(buyUnit || '').toLowerCase() === 'cl' ? roundQty(buyAmt * 10) : roundQty(buyAmt);
-    const aisle = AISLES.includes(item.aisle) ? item.aisle : getDefaultStockSpec(item.name).aisle;
+    const aisle = AISLES.includes(item.aisle) ? item.aisle : getDefaultStockSpec(cleanName).aisle;
     next.push({
       id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: item.name.trim(),
+      name: cleanName,
       amount: Math.max(0.5, amountVal || 1),
       unit: normUnit,
       aisle
@@ -559,7 +645,7 @@ export function addPurchasedItemsToStock(stockItems = [], purchasedItems = []) {
 /**
  * Übernimmt Artikel aus einem erfassten Kassenbeleg in den Vorrat.
  * Es werden ausschliesslich Produkt (name), Menge (amount) und Mengeneinheit (unit) übernommen.
- * Bestehende Vorrats-Artikel werden inkl. Einheiten-Umrechnung sauber aufgestockt.
+ * Labels wie Bio/Fairtrade werden vereinheitlicht; Einträge ohne explizite Menge oder Einheit werden nicht stillschweigend angenommen.
  */
 export function addReceiptItemsToStock(stockItems = [], receiptItems = []) {
   const next = stockItems.map((s) => ({ ...s }));
@@ -567,12 +653,17 @@ export function addReceiptItemsToStock(stockItems = [], receiptItems = []) {
 
   for (const raw of receiptItems || []) {
     if (!raw) continue;
-    const name = String(raw.name || '').trim();
+    const name = canonicalizeFoodName(raw.name);
     if (!name) continue;
 
-    const rawAmt = Number(String(raw.amount ?? '').replace(',', '.'));
-    const amount = Number.isFinite(rawAmt) && rawAmt > 0 ? roundQty(rawAmt) : 1;
+    const rawAmtStr = String(raw.amount ?? '').replace(',', '.').trim();
+    const rawAmt = Number(rawAmtStr);
     const rawUnit = String(raw.unit || '').trim();
+    if (!rawAmtStr || !Number.isFinite(rawAmt) || rawAmt <= 0 || !rawUnit) {
+      continue;
+    }
+
+    const amount = roundQty(rawAmt);
     const normUnit = normalizeStockUnit(rawUnit);
     const amountInNormUnit =
       rawUnit.toLowerCase().replace(/\.$/, '') === 'cl' ? roundQty(amount * 10) : amount;
@@ -602,23 +693,36 @@ export function addReceiptItemsToStock(stockItems = [], receiptItems = []) {
 }
 
 /**
- * Migriert alte String-Vorräte (planInput.pantry) in strukturierte Stock-Objekte.
+ * Migriert alte String-Vorräte (planInput.pantry) in strukturierte Stock-Objekte
+ * und vereinheitlicht doppelte Einträge (z. B. «Bio Eier» + «Eier» -> «Eier»).
  */
 export function migratePantryTagsToStock(pantryTags = [], existingStock = []) {
-  const out = Array.isArray(existingStock)
-    ? existingStock
-        .filter((s) => s && s.name)
-        .map((s) => ({
-          id: s.id || `stk-${Math.random().toString(36).slice(2, 8)}`,
-          name: String(s.name).trim(),
-          amount: roundQty(Math.max(0, Number(s.amount) || 0)),
-          unit: normalizeStockUnit(s.unit),
-          aisle: AISLES.includes(s.aisle) ? s.aisle : getDefaultStockSpec(s.name).aisle
-        }))
-    : [];
+  const out = [];
+  for (const s of Array.isArray(existingStock) ? existingStock : []) {
+    if (!s || !s.name) continue;
+    const cleanName = canonicalizeFoodName(s.name);
+    if (!cleanName) continue;
+    const amt = roundQty(Math.max(0, Number(s.amount) || 0));
+    const unit = normalizeStockUnit(s.unit);
+    const existing = out.find((x) => normalizeText(x.name) === normalizeText(cleanName));
+    if (existing) {
+      const conv = convertStockAmount(amt, unit, existing.unit, cleanName);
+      if (conv !== null && conv > 0) {
+        existing.amount = roundQty((Number(existing.amount) || 0) + conv);
+      }
+    } else {
+      out.push({
+        id: s.id || `stk-${Math.random().toString(36).slice(2, 8)}`,
+        name: cleanName,
+        amount: amt,
+        unit,
+        aisle: AISLES.includes(s.aisle) ? s.aisle : getDefaultStockSpec(cleanName).aisle
+      });
+    }
+  }
 
   for (const rawTag of pantryTags || []) {
-    const clean = String(rawTag || '').trim();
+    const clean = canonicalizeFoodName(rawTag);
     if (!clean) continue;
     const exists = out.some((s) => normalizeText(s.name) === normalizeText(clean));
     if (!exists) {

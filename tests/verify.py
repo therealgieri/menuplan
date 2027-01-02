@@ -703,7 +703,29 @@ assert(replenished.addedCount === 2, '2 gekaufte Artikel in Vorrat übernommen')
 assert(replenished.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Eier wurden von 2 auf 8 Stk. aufgestockt');
 assert(replenished.nextStock.some(s => s.name === 'Pasta' && s.amount === 500 && s.unit === 'g'), 'Neue Pasta (500 g) im Vorrat angelegt');
 
-// Test: Kassenbeleg-Parser (Migros/Coop/Lidl) — übernimmt ausschliesslich Produkt, Menge und Mengeneinheit
+// Test: Einheitliche Lebensmittelnamen überall im Vorrat (keine Unterscheidung Bio / Fairtrade / Demeter / Freiland / Eigenmarken)
+assert(canonicalizeFoodName('Bio Eier') === 'Eier', 'Bio Eier -> Eier');
+assert(canonicalizeFoodName('Bio-Eier') === 'Eier', 'Bio-Eier -> Eier');
+assert(canonicalizeFoodName('Freilandeier') === 'Eier', 'Freilandeier -> Eier');
+assert(canonicalizeFoodName('Coop Naturaplan Bio Freilandeier') === 'Eier', 'Coop Naturaplan Bio Freilandeier -> Eier');
+assert(canonicalizeFoodName('Fairtrade Bananen') === 'Bananen', 'Fairtrade Bananen -> Bananen');
+assert(canonicalizeFoodName('Max Havelaar Fairtrade-Bananen') === 'Bananen', 'Max Havelaar Fairtrade-Bananen -> Bananen');
+assert(canonicalizeFoodName('Demeter Vollmilch Past') === 'Vollmilch', 'Demeter Vollmilch Past -> Vollmilch');
+assert(canonicalizeFoodName('IP-Suisse Halbrahm UHT') === 'Halbrahm', 'IP-Suisse Halbrahm UHT -> Halbrahm');
+assert(canonicalizeFoodName('Frischkäse') === 'Frischkäse', 'Frischkäse bleibt erhalten');
+assert(canonicalizeFoodName('Bergkäse') === 'Bergkäse', 'Bergkäse bleibt erhalten');
+
+// Migration führt doppelte Bio/Standard-Einträge zusammen
+const migratedUnified = migratePantryTagsToStock([], [
+  { id: 'a1', name: 'Bio Eier', amount: 4, unit: 'Stk.' },
+  { id: 'a2', name: 'Freilandeier', amount: 6, unit: 'Stk.' },
+  { id: 'a3', name: 'Fairtrade Bananen', amount: 3, unit: 'Stk.' }
+]);
+assert(migratedUnified.length === 2, 'Migration führt Bio Eier + Freilandeier zu 1 Eintrag zusammen');
+assert(migratedUnified.find(s => s.name === 'Eier')?.amount === 10, '4 Bio Eier + 6 Freilandeier = 10 Eier');
+assert(migratedUnified.some(s => s.name === 'Bananen' && s.amount === 3), 'Fairtrade Bananen -> Bananen');
+
+// Test: Kassenbeleg-Parser — nur Lebensmittel, kein Non-Food, keine Bio/Fairtrade-Unterscheidung, nichts stillschweigend annehmen!
 const migrosReceipt = `
 MIGROS
 Genossenschaft Migros Zürich
@@ -712,21 +734,24 @@ Bahnhofstrasse 42
 12.04.2026 17:42 Kasse 04
 M-Classic Vollmilch Past 1L   2   1.65   3.30  2
 M-Budget Spaghetti 500g       1   1.40   1.40  2
-Bananen                   0.652   2.75   1.80  2
+Fairtrade Bananen         0.652   2.75   1.80  2
 IP-Suisse Halbrahm UHT 2.5dl  1   2.30   2.30  2
+Shampoo Apfel 250ml           1   4.50   4.50  1
+Katzenfutter Poulet 400g      1   2.20   2.20  1
+Spülmittel Zitrone 500ml      1   3.10   3.10  1
 Tragtasche                    1   0.40   0.40  1
-TOTAL CHF                                9.20
-TWINT                                    9.20
-CUMULUS-Punkte                              9
+TOTAL CHF                               19.00
+TWINT                                   19.00
+CUMULUS-Punkte                             19
 MWST 2.6%                                0.22
 Vielen Dank für Ihren Einkauf
 `;
 const migrosItems = parseReceiptText(migrosReceipt);
-assert(migrosItems.length === 4, 'Migros-Beleg erkennt exakt 4 Lebensmittel (ohne Tragtasche/Total/Twint/Cumulus), gefunden: ' + migrosItems.length);
-assert(migrosItems.every(i => Object.keys(i).sort().join(',') === 'amount,name,unit'), 'Kassenbeleg-Einträge enthalten ausschliesslich name, amount, unit');
+assert(migrosItems.length === 4, 'Migros-Beleg erkennt exakt 4 Lebensmittel (Shampoo Apfel, Katzenfutter Poulet, Spülmittel Zitrone & Tragtasche komplett ausgeschlossen), gefunden: ' + migrosItems.length);
+assert(migrosItems.every(i => i.isKnownFood === true && i.needsConfirmation === false), 'Alle 4 vollständigen Migros-Lebensmittel sind eindeutig & ohne offene Rückfrage');
 assert(migrosItems[0].name === 'Vollmilch' && migrosItems[0].amount === 2 && migrosItems[0].unit === 'l', '2x Vollmilch 1L -> Vollmilch 2 l (ist ' + JSON.stringify(migrosItems[0]) + ')');
 assert(migrosItems[1].name === 'Spaghetti' && migrosItems[1].amount === 500 && migrosItems[1].unit === 'g', 'Spaghetti 500g -> Spaghetti 500 g (ist ' + JSON.stringify(migrosItems[1]) + ')');
-assert(migrosItems[2].name === 'Bananen' && migrosItems[2].amount === 652 && migrosItems[2].unit === 'g', 'Bananen 0.652 kg -> Bananen 652 g (ist ' + JSON.stringify(migrosItems[2]) + ')');
+assert(migrosItems[2].name === 'Bananen' && migrosItems[2].amount === 652 && migrosItems[2].unit === 'g', 'Fairtrade Bananen 0.652 kg -> Bananen 652 g (ist ' + JSON.stringify(migrosItems[2]) + ')');
 assert(migrosItems[3].name === 'Halbrahm' && migrosItems[3].amount === 2.5 && migrosItems[3].unit === 'dl', 'Halbrahm 2.5dl -> Halbrahm 2.5 dl (ist ' + JSON.stringify(migrosItems[3]) + ')');
 
 const coopReceipt = `
@@ -736,38 +761,44 @@ Pouletbrust CH
   0.320 kg x 28.00/kg             8.95
 Bio Avocado                       5.90
   2 x 2.95
+Tomaten                           3.20
 Pelati 2x400g                     2.80
 Petersilie Bund                   1.50
+Xylophant Spezial                 4.90
 Aktion Rabatt                    -1.00
 Toilettenpapier 12er              6.90
-TOTAL CHF                        29.55
-SUPERCARD Punkte                    29
+Zahnpasta Minze 75ml              3.40
+TOTAL CHF                        41.05
+SUPERCARD Punkte                    41
 `;
 const coopItems = parseReceiptText(coopReceipt);
-assert(coopItems.length === 5, 'Coop-Beleg erkennt exakt 5 Lebensmittel (ohne Rabatt/WC-Papier/Total), gefunden: ' + coopItems.length);
-assert(coopItems[0].name === 'Eier' && coopItems[0].amount === 6 && coopItems[0].unit === 'Stk.', 'Coop Bio Eier 6 Stk -> Eier 6 Stk. (ist ' + JSON.stringify(coopItems[0]) + ')');
-assert(coopItems[1].name === 'Pouletbrust' && coopItems[1].amount === 320 && coopItems[1].unit === 'g', 'Pouletbrust 0.320 kg -> Pouletbrust 320 g (ist ' + JSON.stringify(coopItems[1]) + ')');
-assert(coopItems[2].name === 'Avocado' && coopItems[2].amount === 2 && coopItems[2].unit === 'Stk.', 'Avocado 2 x 2.95 -> Avocado 2 Stk. (ist ' + JSON.stringify(coopItems[2]) + ')');
-assert(coopItems[3].name === 'Pelati' && coopItems[3].amount === 800 && coopItems[3].unit === 'g', 'Pelati 2x400g -> Pelati 800 g (ist ' + JSON.stringify(coopItems[3]) + ')');
-assert(coopItems[4].name === 'Petersilie' && coopItems[4].amount === 1 && coopItems[4].unit === 'Bund', 'Petersilie Bund -> Petersilie 1 Bund (ist ' + JSON.stringify(coopItems[4]) + ')');
+assert(coopItems.length === 7, 'Coop-Beleg enthält 6 Lebensmittel + 1 unklare Rückfrage-Zeile (ohne WC-Papier/Zahnpasta/Rabatt/Total), gefunden: ' + coopItems.length);
+assert(coopItems[0].name === 'Eier' && coopItems[0].amount === 6 && coopItems[0].unit === 'Stk.' && !coopItems[0].needsConfirmation, 'Coop Bio Eier 6 Stk -> Eier 6 Stk. ohne Rückfrage');
+assert(coopItems[1].name === 'Pouletbrust' && coopItems[1].amount === 320 && coopItems[1].unit === 'g' && !coopItems[1].needsConfirmation, 'Pouletbrust 0.320 kg -> Pouletbrust 320 g');
+assert(coopItems[2].name === 'Avocado' && coopItems[2].amount === 2 && coopItems[2].unit === '' && coopItems[2].needsUnit === true && coopItems[2].needsConfirmation === true, 'Avocado (2 x 2.95 ohne Einheit) nimmt keine Einheit stillschweigend an, sondern fragt rück');
+assert(coopItems[3].name === 'Tomaten' && coopItems[3].amount === null && coopItems[3].unit === '' && coopItems[3].needsAmount === true && coopItems[3].needsUnit === true, 'Tomaten ohne Menge/Einheit auf Beleg werden NICHT als 1 Stk. angenommen, sondern rückgefragt');
+assert(coopItems[4].name === 'Pelati' && coopItems[4].amount === 800 && coopItems[4].unit === 'g' && !coopItems[4].needsConfirmation, 'Pelati 2x400g -> Pelati 800 g');
+assert(coopItems[5].name === 'Petersilie' && coopItems[5].amount === 1 && coopItems[5].unit === 'Bund' && !coopItems[5].needsConfirmation, 'Petersilie Bund -> Petersilie 1 Bund');
+assert(coopItems[6].name === 'Xylophant Spezial' && coopItems[6].isKnownFood === false && coopItems[6].needsConfirmation === true, 'Unbekannte Position Xylophant wird NICHT als Lebensmittel angenommen, sondern als Rückfrage markiert');
 
-// Import in Vorrat: übernimmt nur Produkt, Menge & Einheit und rechnet Einheiten bei bestehenden Artikeln um
+// Import in Vorrat: vereinheitlicht Bio/Fairtrade, übernimmt nur Produkt/Menge/Einheit und verweigert unvollständige Zeilen ohne Menge/Einheit
 const receiptImportRes = addReceiptItemsToStock(
   [
     { id: 'stk-eier', name: 'Eier', amount: 2, unit: 'Stk.', aisle: 'Milchprodukte & Eier' },
     { id: 'stk-kart', name: 'Kartoffeln', amount: 500, unit: 'g', aisle: 'Gemüse & Obst' }
   ],
   [
-    { name: 'Eier', amount: 6, unit: 'Stk.', price: 4.5, store: 'Coop', date: '2026-04-12' },
-    { name: 'Kartoffeln', amount: 1, unit: 'kg', price: 2.5 },
-    { name: 'Pouletbrust', amount: 320, unit: 'g', price: 8.95 }
+    { name: 'Bio Freilandeier', amount: 6, unit: 'Stk.', price: 4.5, store: 'Coop', date: '2026-04-12' },
+    { name: 'Max Havelaar Kartoffeln', amount: 1, unit: 'kg', price: 2.5 },
+    { name: 'Fairtrade Pouletbrust', amount: 320, unit: 'g', price: 8.95 },
+    { name: 'Tomaten', amount: null, unit: '' }
   ]
 );
-assert(receiptImportRes.addedCount === 3, '3 Kassenbeleg-Artikel übernommen');
-assert(receiptImportRes.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Eier von 2 auf 8 Stk. aufgestockt');
+assert(receiptImportRes.addedCount === 3, 'Nur 3 vollständige Lebensmittel übernommen (unvollständige Zeile ohne Menge/Einheit wird nicht stillschweigend importiert)');
+assert(receiptImportRes.nextStock.find(s => s.id === 'stk-eier').amount === 8, 'Bio Freilandeier (6 Stk.) wurden auf bestehende Eier (2 Stk.) -> 8 Stk. addiert');
 assert(receiptImportRes.nextStock.find(s => s.id === 'stk-kart').amount === 1500, 'Kartoffeln 500 g + 1 kg = 1500 g');
 const addedPoulet = receiptImportRes.nextStock.find(s => s.name === 'Pouletbrust');
-assert(addedPoulet && addedPoulet.amount === 320 && addedPoulet.unit === 'g', 'Pouletbrust 320 g neu im Vorrat');
+assert(addedPoulet && addedPoulet.amount === 320 && addedPoulet.unit === 'g', 'Fairtrade Pouletbrust wurde als Pouletbrust (320 g) im Vorrat gespeichert');
 assert(!('price' in addedPoulet) && !('store' in addedPoulet) && !('date' in addedPoulet), 'Keine Preise, Geschäfte oder Datumsangaben im Vorrat gespeichert');
 
 print('ALL_JS_TESTS_PASSED | recipes=' + CATALOG.length + ' | shoppingItems=' + shopping.length + ' | alts=' + alts.length);

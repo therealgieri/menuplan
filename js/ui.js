@@ -58,6 +58,9 @@ import {
   computePlanStockForecast,
   addPurchasedItemsToStock,
   addReceiptItemsToStock,
+  canonicalizeFoodName,
+  convertStockAmount,
+  findMatchingStockItem,
   syncPantryTagsFromStock,
   applyExactStockToShoppingList,
   normalizeStockUnit
@@ -238,13 +241,50 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   let receiptScanRunId = 0;
 
   function createReceiptRow(item = {}) {
+    const isKnownFood = item.isKnownFood !== false;
+    const rawAmt = item.amount;
+    const hasValidAmt =
+      rawAmt !== null &&
+      rawAmt !== undefined &&
+      rawAmt !== '' &&
+      Number.isFinite(Number(String(rawAmt).replace(',', '.'))) &&
+      Number(String(rawAmt).replace(',', '.')) > 0;
+    const rawUnit = String(item.unit || '').trim();
     return {
       id: `rcpt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      selected: item.selected !== false,
+      isKnownFood,
+      selected: item.selected !== undefined ? Boolean(item.selected) : isKnownFood,
       name: String(item.name || '').trim(),
-      amount: item.amount !== undefined && item.amount !== null ? roundQty(item.amount) : 1,
-      unit: normalizeStockUnit(item.unit || 'Stk.')
+      amount: hasValidAmt ? roundQty(Number(String(rawAmt).replace(',', '.'))) : '',
+      unit: rawUnit ? normalizeStockUnit(rawUnit) : '',
+      needsNameCheck: Boolean(item.needsNameCheck)
     };
+  }
+
+  function getReceiptRowIssues(row) {
+    if (!row) return [];
+    const issues = [];
+    if (!row.isKnownFood) {
+      issues.push('Lebensmittel? Bitte bestätigen');
+    }
+    const cleanName = String(row.name || '').trim();
+    if (!cleanName) {
+      issues.push('Produktname fehlt');
+    } else if (row.needsNameCheck) {
+      issues.push('Abgekürzter Name — bitte prüfen');
+    }
+    const rawAmt = String(row.amount ?? '').replace(',', '.').trim();
+    const numAmt = Number(rawAmt);
+    const missingAmt = !rawAmt || !Number.isFinite(numAmt) || numAmt <= 0;
+    const missingUnit = !String(row.unit || '').trim();
+    if (missingAmt && missingUnit) {
+      issues.push('Menge & Einheit fehlen');
+    } else if (missingAmt) {
+      issues.push('Menge fehlt');
+    } else if (missingUnit) {
+      issues.push('Mengeneinheit wählen');
+    }
+    return issues;
   }
 
   function resetReceiptScan() {
@@ -260,25 +300,69 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     };
   }
 
-  function getValidSelectedReceiptItems() {
-    return (receiptScan.items || [])
-      .filter((row) => row.selected && String(row.name || '').trim().length > 0)
-      .map((row) => ({
-        name: String(row.name || '').trim(),
-        amount: roundQty(Math.max(0.01, Number(String(row.amount ?? '').replace(',', '.')) || 1)),
-        unit: normalizeStockUnit(row.unit)
-      }));
+  function getReceiptImportSummary() {
+    const foodRows = (receiptScan.items || []).filter((r) => r.isKnownFood);
+    const uncertainRows = (receiptScan.items || []).filter((r) => !r.isKnownFood);
+    const selectedRows = foodRows.filter((r) => r.selected);
+    const blockingRows = selectedRows.filter((r) => getReceiptRowIssues(r).length > 0);
+    const readyItems =
+      blockingRows.length === 0
+        ? selectedRows.map((row) => ({
+            name: canonicalizeFoodName(row.name),
+            amount: roundQty(Number(String(row.amount).replace(',', '.'))),
+            unit: normalizeStockUnit(row.unit)
+          }))
+        : [];
+    return { foodRows, uncertainRows, selectedRows, blockingRows, readyItems };
   }
 
-  function updateReceiptImportButton() {
+  function updateReceiptRowAndImportControls(rowId = null) {
+    if (rowId) {
+      const row = (receiptScan.items || []).find((r) => r.id === rowId);
+      const rowEl = document.querySelector(`[data-receipt-row="${rowId}"]`);
+      const issueEl = document.querySelector(`[data-receipt-issues="${rowId}"]`);
+      if (row && rowEl) {
+        const issues = getReceiptRowIssues(row);
+        rowEl.classList.toggle('needs-attention', row.selected && issues.length > 0);
+        if (issueEl) {
+          issueEl.innerHTML =
+            issues.length > 0
+              ? `<span class="receipt-question-pill">${icon('alert', 12)} Rückfrage: ${escapeHtml(issues.join(' · '))}</span>${
+                  row.needsNameCheck
+                    ? `<button type="button" class="btn btn-sm btn-ghost receipt-confirm-name-btn" data-action="confirm-receipt-name" data-id="${escapeHtml(row.id)}">Name passt ✓</button>`
+                    : ''
+                }`
+              : '';
+        }
+      }
+    }
+
+    const { selectedRows, blockingRows } = getReceiptImportSummary();
     const btn = document.getElementById('receipt-import-btn');
-    if (!btn) return;
-    const count = getValidSelectedReceiptItems().length;
-    btn.disabled = count === 0;
-    btn.textContent =
-      count === 1
-        ? '1 Artikel in den Vorrat übernehmen'
-        : `${count} Artikel in den Vorrat übernehmen`;
+    const warnEl = document.getElementById('receipt-blocking-note');
+
+    if (btn) {
+      const count = selectedRows.length;
+      btn.disabled = count === 0 || blockingRows.length > 0;
+      btn.textContent =
+        count === 1
+          ? '1 Lebensmittel in den Vorrat übernehmen'
+          : `${count} Lebensmittel in den Vorrat übernehmen`;
+    }
+
+    if (warnEl) {
+      if (blockingRows.length > 0) {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML = `${icon('alert', 14)} <strong>Rückfrage offen:</strong> Bitte ergänze oder bestätige zuerst ${
+          blockingRows.length === 1
+            ? '1 markierte Position'
+            : `${blockingRows.length} markierte Positionen`
+        } (es wird nichts stillschweigend angenommen).`;
+      } else {
+        warnEl.style.display = 'none';
+        warnEl.innerHTML = '';
+      }
+    }
   }
 
   async function handleReceiptFiles(files, { append = false } = {}) {
@@ -341,10 +425,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         items: combinedItems
       };
 
-      if (parsedRows.length > 0) {
-        showToast(`${parsedRows.length} ${parsedRows.length === 1 ? 'Produkt' : 'Produkte'} erkannt — bitte kurz prüfen`);
+      const knownCount = parsedRows.filter((r) => r.isKnownFood).length;
+      const uncertainCount = parsedRows.filter((r) => !r.isKnownFood).length;
+      if (knownCount > 0 || uncertainCount > 0) {
+        showToast(
+          `${knownCount} Lebensmittel erkannt${uncertainCount > 0 ? ` · ${uncertainCount} Rückfragen` : ''}`
+        );
       } else {
-        showToast('Keine Lebensmittel automatisch erkannt — du kannst Zeilen ergänzen oder den Text bearbeiten');
+        showToast('Keine Lebensmittel automatisch erkannt — du kannst Zeilen ergänzen oder den Text prüfen');
       }
       render();
     } catch (err) {
@@ -361,9 +449,10 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   }
 
   function renderReceiptCaptureCard() {
-    const validSelected = getValidSelectedReceiptItems();
-    const validCount = validSelected.length;
-    const allSelected = receiptScan.items.length > 0 && receiptScan.items.every((i) => i.selected);
+    const { foodRows, uncertainRows, selectedRows, blockingRows } = getReceiptImportSummary();
+    const selectedCount = selectedRows.length;
+    const allFoodSelected = foodRows.length > 0 && foodRows.every((i) => i.selected);
+    const openQuestionCount = blockingRows.length + uncertainRows.length;
 
     return `
       <div class="card receipt-capture-card">
@@ -373,12 +462,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
         </div>
         ${renderInfoBox(
           'stock-receipt',
-          'Erfasse deinen Einkauf direkt über Kamera oder Fotomediathek (lokale Texterkennung im Browser). Es werden ausschliesslich <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> übernommen — keine Preise, Geschäfte, Zahlungsdaten oder Belegfotos werden gespeichert.'
+          'Erfasse deinen Einkauf direkt über Kamera oder Fotomediathek (lokale Texterkennung im Browser). Es werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> übernommen — ohne Non-Food, ohne Preise, ohne Bio-/Fairtrade-Unterscheidung und ohne stillschweigende Annahmen.'
         )}
 
         ${
           receiptScan.status === 'idle' || receiptScan.status === 'error'
-            ? `<p class="receipt-sub">Fotografiere einen Kassenbeleg oder wähle ein Bild aus deiner Fotomediathek. Übernommen werden nur <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong>.</p>
+            ? `<p class="receipt-sub">Fotografiere einen Kassenbeleg oder wähle ein Bild aus deiner Fotomediathek. Übernommen werden nur <strong>Lebensmittel</strong> (<strong>Produkt</strong>, <strong>Menge</strong>, <strong>Mengeneinheit</strong>) — bei fehlenden oder unklaren Angaben wird rückgefragt.</p>
                <div class="photo-capture-actions">
                  <label class="btn btn-primary btn-sm photo-file-label">
                    <input type="file" accept="image/*" capture="environment" class="sr-file-input" data-action="receipt-photo-input" />
@@ -421,7 +510,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
             ? `<div class="receipt-review-wrap">
                  <div class="receipt-review-top">
                    <div class="receipt-review-status">
-                     <span class="chip chip-sm chip-ok">✓ ${receiptScan.items.length} ${receiptScan.items.length === 1 ? 'Position' : 'Positionen'} erkannt</span>
+                     <span class="chip chip-sm chip-ok">✓ ${foodRows.length} Lebensmittel</span>
+                     ${
+                       openQuestionCount > 0
+                         ? `<span class="chip chip-sm chip-warn">${openQuestionCount} ${openQuestionCount === 1 ? 'Rückfrage' : 'Rückfragen'}</span>`
+                         : ''
+                     }
                      ${
                        receiptScan.photos.length > 0
                          ? `<div class="receipt-thumb-strip">
@@ -448,14 +542,14 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                  </div>
 
                  <div class="receipt-scope-note">
-                   Übernommen werden ausschliesslich <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> (ohne Preise oder Belegdaten).
+                   Übernommen werden ausschliesslich <strong>Lebensmittel</strong> mit <strong>Produkt</strong>, <strong>Menge</strong> und <strong>Mengeneinheit</strong> (ohne Non-Food, Preise oder Bio-/Fairtrade-Labels).
                  </div>
 
                  ${
-                   receiptScan.items.length > 0
+                   foodRows.length > 0
                      ? `<div class="receipt-list-head">
                           <label class="receipt-select-all">
-                            <input type="checkbox" data-action="receipt-toggle-all" ${allSelected ? 'checked' : ''} />
+                            <input type="checkbox" data-action="receipt-toggle-all" ${allFoodSelected ? 'checked' : ''} />
                             <span>Produkt</span>
                           </label>
                           <span>Menge</span>
@@ -463,73 +557,138 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
                           <span></span>
                         </div>
                         <div class="receipt-review-list">
-                          ${receiptScan.items
-                            .map(
-                              (row) => `
-                              <div class="receipt-item-row ${row.selected ? '' : 'is-unselected'}">
-                                <input
-                                  type="checkbox"
-                                  class="receipt-row-check"
-                                  data-action="toggle-receipt-item"
-                                  data-id="${escapeHtml(row.id)}"
-                                  aria-label="${escapeHtml(row.name || 'Produkt')} auswählen"
-                                  ${row.selected ? 'checked' : ''}
-                                />
-                                <input
-                                  type="text"
-                                  class="input receipt-name-input"
-                                  value="${escapeHtml(row.name)}"
-                                  placeholder="Produkt"
-                                  data-action="edit-receipt-item-name"
-                                  data-id="${escapeHtml(row.id)}"
-                                  aria-label="Produktname"
-                                />
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="any"
-                                  class="input tabular receipt-qty-input"
-                                  value="${roundQty(row.amount)}"
-                                  placeholder="Menge"
-                                  data-action="edit-receipt-item-amount"
-                                  data-id="${escapeHtml(row.id)}"
-                                  aria-label="Menge"
-                                />
-                                <select
-                                  class="select select-compact receipt-unit-select"
-                                  data-action="edit-receipt-item-unit"
-                                  data-id="${escapeHtml(row.id)}"
-                                  aria-label="Mengeneinheit"
-                                >
-                                  ${STOCK_UNITS.map(
-                                    (u) => `<option value="${escapeHtml(u)}" ${normalizeStockUnit(row.unit) === u ? 'selected' : ''}>${escapeHtml(u)}</option>`
-                                  ).join('')}
-                                </select>
-                                <button
-                                  type="button"
-                                  class="tag-remove"
-                                  data-action="remove-receipt-item"
-                                  data-id="${escapeHtml(row.id)}"
-                                  aria-label="Zeile entfernen"
-                                >×</button>
-                              </div>
-                            `
-                            )
+                          ${foodRows
+                            .map((row) => {
+                              const issues = getReceiptRowIssues(row);
+                              const needsAttention = row.selected && issues.length > 0;
+                              const amtVal = row.amount === '' || row.amount === null || row.amount === undefined ? '' : roundQty(row.amount);
+                              return `
+                                <div class="receipt-item-row ${row.selected ? '' : 'is-unselected'} ${needsAttention ? 'needs-attention' : ''}" data-receipt-row="${escapeHtml(row.id)}">
+                                  <input
+                                    type="checkbox"
+                                    class="receipt-row-check"
+                                    data-action="toggle-receipt-item"
+                                    data-id="${escapeHtml(row.id)}"
+                                    aria-label="${escapeHtml(row.name || 'Produkt')} auswählen"
+                                    ${row.selected ? 'checked' : ''}
+                                  />
+                                  <input
+                                    type="text"
+                                    class="input receipt-name-input"
+                                    value="${escapeHtml(row.name)}"
+                                    placeholder="Produkt"
+                                    data-action="edit-receipt-item-name"
+                                    data-id="${escapeHtml(row.id)}"
+                                    aria-label="Produktname"
+                                  />
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    class="input tabular receipt-qty-input"
+                                    value="${amtVal}"
+                                    placeholder="Menge?"
+                                    data-action="edit-receipt-item-amount"
+                                    data-id="${escapeHtml(row.id)}"
+                                    aria-label="Menge"
+                                  />
+                                  <select
+                                    class="select select-compact receipt-unit-select"
+                                    data-action="edit-receipt-item-unit"
+                                    data-id="${escapeHtml(row.id)}"
+                                    aria-label="Mengeneinheit"
+                                  >
+                                    <option value="" ${!row.unit ? 'selected' : ''}>Einheit?</option>
+                                    ${STOCK_UNITS.map(
+                                      (u) => `<option value="${escapeHtml(u)}" ${row.unit && normalizeStockUnit(row.unit) === u ? 'selected' : ''}>${escapeHtml(u)}</option>`
+                                    ).join('')}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    class="tag-remove"
+                                    data-action="remove-receipt-item"
+                                    data-id="${escapeHtml(row.id)}"
+                                    aria-label="Zeile entfernen"
+                                  >×</button>
+                                  <div class="receipt-row-issues" data-receipt-issues="${escapeHtml(row.id)}">
+                                    ${
+                                      issues.length > 0
+                                        ? `<span class="receipt-question-pill">${icon('alert', 12)} Rückfrage: ${escapeHtml(issues.join(' · '))}</span>${
+                                            row.needsNameCheck
+                                              ? `<button type="button" class="btn btn-sm btn-ghost receipt-confirm-name-btn" data-action="confirm-receipt-name" data-id="${escapeHtml(row.id)}">Name passt ✓</button>`
+                                              : ''
+                                          }`
+                                        : ''
+                                    }
+                                  </div>
+                                </div>
+                              `;
+                            })
                             .join('')}
                         </div>`
-                     : `<p class="muted-note" style="margin:10px 0;">Keine Lebensmittel automatisch erkannt. Füge unten eine Zeile hinzu oder prüfe den erkannten Rohtext.</p>`
+                     : `<p class="muted-note" style="margin:10px 0;">Keine eindeutigen Lebensmittel automatisch erkannt. Prüfe allfällige Rückfragen unten oder füge eine Zeile manuell hinzu.</p>`
                  }
 
+                 ${
+                   uncertainRows.length > 0
+                     ? `<div class="receipt-uncertain-box">
+                          <div class="receipt-uncertain-head">
+                            <strong>${icon('alert', 15)} Rückfrage: Sind diese Positionen Lebensmittel?</strong>
+                            <small>Nicht eindeutig als Lebensmittel erkannt — werden ohne deine Bestätigung nicht übernommen.</small>
+                          </div>
+                          <div class="receipt-uncertain-list">
+                            ${uncertainRows
+                              .map((row) => {
+                                const qtyHint =
+                                  row.amount !== '' && row.unit
+                                    ? ` (${escapeHtml(formatStockAmount(row.amount, row.unit))})`
+                                    : row.amount !== ''
+                                      ? ` (${escapeHtml(String(row.amount))}, Einheit fehlt)`
+                                      : '';
+                                return `
+                                  <div class="receipt-uncertain-row">
+                                    <span class="receipt-uncertain-name">
+                                      <strong>${escapeHtml(row.name)}</strong><small>${qtyHint}</small>
+                                    </span>
+                                    <div class="receipt-uncertain-actions">
+                                      <button type="button" class="btn btn-sm" data-action="confirm-receipt-food" data-id="${escapeHtml(row.id)}">Ja, Lebensmittel</button>
+                                      <button type="button" class="btn btn-sm btn-ghost" data-action="remove-receipt-item" data-id="${escapeHtml(row.id)}">Kein Lebensmittel</button>
+                                    </div>
+                                  </div>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        </div>`
+                     : ''
+                 }
+
+                 <div
+                   id="receipt-blocking-note"
+                   class="receipt-blocking-note"
+                   style="${blockingRows.length > 0 ? '' : 'display:none;'}"
+                 >
+                   ${
+                     blockingRows.length > 0
+                       ? `${icon('alert', 14)} <strong>Rückfrage offen:</strong> Bitte ergänze oder bestätige zuerst ${
+                           blockingRows.length === 1
+                             ? '1 markierte Position'
+                             : `${blockingRows.length} markierte Positionen`
+                         } (es wird nichts stillschweigend angenommen).`
+                       : ''
+                   }
+                 </div>
+
                  <div class="receipt-review-actions">
-                   <button type="button" class="btn btn-sm" data-action="add-receipt-item-row">+ Zeile hinzufügen</button>
+                   <button type="button" class="btn btn-sm" data-action="add-receipt-item-row">+ Lebensmittel ergänzen</button>
                    <button
                      type="button"
                      id="receipt-import-btn"
                      class="btn btn-primary btn-sm"
                      data-action="confirm-receipt-import"
-                     ${validCount === 0 ? 'disabled' : ''}
+                     ${selectedCount === 0 || blockingRows.length > 0 ? 'disabled' : ''}
                    >
-                     ${validCount === 1 ? '1 Artikel in den Vorrat übernehmen' : `${validCount} Artikel in den Vorrat übernehmen`}
+                     ${selectedCount === 1 ? '1 Lebensmittel in den Vorrat übernehmen' : `${selectedCount} Lebensmittel in den Vorrat übernehmen`}
                    </button>
                  </div>
 
@@ -2667,7 +2826,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
   function addPantryTags(raw) {
     const parts = String(raw || '')
       .split(/[,;\n]+/)
-      .map((s) => s.trim())
+      .map((s) => canonicalizeFoodName(s))
       .filter(Boolean);
     if (parts.length === 0) return;
     const state = getState();
@@ -2675,7 +2834,7 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     let changed = false;
 
     for (const part of parts) {
-      const existing = nextStock.find((s) => s.name.toLowerCase() === part.toLowerCase());
+      const existing = findMatchingStockItem({ name: part }, nextStock);
       if (existing) {
         if (Number(existing.amount) <= 0) {
           existing.amount = getDefaultStockSpec(part).amount;
@@ -3108,11 +3267,32 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'add-receipt-item-row') {
-      receiptScan.items = [...receiptScan.items, createReceiptRow({ name: '', amount: 1, unit: 'Stk.' })];
+      receiptScan.items = [
+        ...receiptScan.items,
+        createReceiptRow({ name: '', amount: '', unit: '', isKnownFood: true, selected: true })
+      ];
       render();
       const inputs = document.querySelectorAll('.receipt-name-input');
       const lastInput = inputs[inputs.length - 1];
       if (lastInput) lastInput.focus();
+      return;
+    }
+
+    if (action === 'confirm-receipt-food') {
+      const id = actionEl.dataset.id;
+      receiptScan.items = receiptScan.items.map((row) =>
+        row.id === id ? { ...row, isKnownFood: true, selected: true } : row
+      );
+      render();
+      return;
+    }
+
+    if (action === 'confirm-receipt-name') {
+      const id = actionEl.dataset.id;
+      receiptScan.items = receiptScan.items.map((row) =>
+        row.id === id ? { ...row, needsNameCheck: false } : row
+      );
+      render();
       return;
     }
 
@@ -3126,10 +3306,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     if (action === 'reparse-receipt-text') {
       const parsed = parseReceiptText(receiptScan.rawText);
       receiptScan.items = parsed.map((item) => createReceiptRow(item));
+      const knownCount = parsed.filter((i) => i.isKnownFood).length;
+      const uncertainCount = parsed.filter((i) => !i.isKnownFood).length;
       showToast(
         parsed.length > 0
-          ? `${parsed.length} ${parsed.length === 1 ? 'Position' : 'Positionen'} aus Text übernommen`
-          : 'Keine Produkte im Text erkannt'
+          ? `${knownCount} Lebensmittel erkannt${uncertainCount > 0 ? ` · ${uncertainCount} Rückfragen` : ''}`
+          : 'Keine Lebensmittel im Text erkannt'
       );
       render();
       return;
@@ -3141,12 +3323,16 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
     }
 
     if (action === 'confirm-receipt-import') {
-      const toImport = getValidSelectedReceiptItems();
-      if (toImport.length === 0) {
-        showToast('Bitte mindestens ein Produkt auswählen');
+      const { selectedRows, blockingRows, readyItems } = getReceiptImportSummary();
+      if (selectedRows.length === 0) {
+        showToast('Bitte mindestens ein Lebensmittel auswählen');
         return;
       }
-      const { nextStock, addedCount } = addReceiptItemsToStock(state.stock || [], toImport);
+      if (blockingRows.length > 0) {
+        showToast('Bitte zuerst alle offenen Rückfragen (Menge, Einheit oder Name) ergänzen');
+        return;
+      }
+      const { nextStock, addedCount } = addReceiptItemsToStock(state.stock || [], readyItems);
       setState({
         stock: nextStock,
         planInput: {
@@ -3158,8 +3344,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       resetReceiptScan();
       showToast(
         addedCount === 1
-          ? '1 Artikel vom Kassenbeleg in den Vorrat übernommen'
-          : `${addedCount} Artikel vom Kassenbeleg in den Vorrat übernommen`
+          ? '1 Lebensmittel vom Kassenbeleg in den Vorrat übernommen'
+          : `${addedCount} Lebensmittel vom Kassenbeleg in den Vorrat übernommen`
       );
       render();
       return;
@@ -3899,7 +4085,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'receipt-toggle-all') {
       const checked = Boolean(el.checked);
-      receiptScan.items = receiptScan.items.map((row) => ({ ...row, selected: checked }));
+      receiptScan.items = receiptScan.items.map((row) =>
+        row.isKnownFood ? { ...row, selected: checked } : row
+      );
       render();
       return;
     }
@@ -3916,11 +4104,12 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
 
     if (action === 'edit-receipt-item-unit') {
       const id = el.dataset.id;
-      const nextUnit = normalizeStockUnit(el.value);
+      const rawVal = String(el.value || '').trim();
+      const nextUnit = rawVal ? normalizeStockUnit(rawVal) : '';
       receiptScan.items = receiptScan.items.map((row) =>
         row.id === id ? { ...row, unit: nextUnit } : row
       );
-      updateReceiptImportButton();
+      updateReceiptRowAndImportControls(id);
       return;
     }
 
@@ -4138,7 +4327,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const row = receiptScan.items.find((r) => r.id === id);
       if (row) {
         row.name = el.value;
-        updateReceiptImportButton();
+        row.needsNameCheck = false;
+        updateReceiptRowAndImportControls(id);
       }
       return;
     }
@@ -4147,9 +4337,9 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const id = el.dataset.id;
       const row = receiptScan.items.find((r) => r.id === id);
       if (row) {
-        const raw = String(el.value || '').replace(',', '.');
-        row.amount = raw === '' ? 0 : roundQty(Math.max(0, Number(raw) || 0));
-        updateReceiptImportButton();
+        const raw = String(el.value || '').replace(',', '.').trim();
+        row.amount = raw === '' ? '' : roundQty(Math.max(0, Number(raw) || 0));
+        updateReceiptRowAndImportControls(id);
       }
       return;
     }
@@ -4228,7 +4418,8 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const nameEl = document.getElementById('stock-add-name');
       const amtEl = document.getElementById('stock-add-amount');
       const unitEl = document.getElementById('stock-add-unit');
-      const name = (nameEl?.value || '').trim();
+      const rawName = (nameEl?.value || '').trim();
+      const name = canonicalizeFoodName(rawName);
       if (!name) return;
       const spec = getDefaultStockSpec(name);
       const rawAmt = String(amtEl?.value || '').replace(',', '.').trim();
@@ -4236,10 +4427,11 @@ export function createUI({ getState, setState, getAllRecipes, resetAll, toggleTh
       const unit = rawAmt === '' ? spec.unit : normalizeStockUnit(unitEl?.value || spec.unit);
 
       const nextStock = (state.stock || []).map((s) => ({ ...s }));
-      const existing = nextStock.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      const existing = findMatchingStockItem({ name }, nextStock);
       if (existing) {
-        if (normalizeStockUnit(existing.unit) === unit) {
-          existing.amount = roundQty((Number(existing.amount) || 0) + amount);
+        const conv = convertStockAmount(amount, unit, existing.unit, name);
+        if (conv !== null && conv > 0) {
+          existing.amount = roundQty((Number(existing.amount) || 0) + conv);
         } else {
           existing.amount = amount;
           existing.unit = unit;

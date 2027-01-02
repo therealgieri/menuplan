@@ -2,15 +2,21 @@
  * Kassenbeleg-Erfassung (Kamera & Fotomediathek) für Menüplan Schweiz.
  * - 100 % lokal im Browser (Tesseract.js, ohne Server/Backend)
  * - Bild-Vorverarbeitung für Thermopapier-Kassenbelege (Schatten- & Kontrastausgleich)
- * - Extrahiert ausschliesslich: Produkt (name), Menge (amount) und Mengeneinheit (unit)
- * - Ignoriert Preise, Geschäfte, Zahlungsdaten, MwSt, Treuepunkte und Non-Food-Artikel
+ * - Strenge Lebensmittel-Erkennung: klare Non-Food-Artikel werden komplett ausgeschlossen,
+ *   unklare Zeilen werden als Rückfrage markiert (nichts stillschweigend annehmen)
+ * - Vereinheitlicht Bio-, Fairtrade-, Herkunfts- und Eigenmarken-Bezeichnungen
+ * - Übernimmt ausschliesslich Produkt (name), Menge (amount) und Mengeneinheit (unit)
  */
 
-import { normalizeStockUnit, roundQty } from './stock.js';
+import { INGREDIENT_PRICE_HINTS, PANTRY_SUGGESTIONS, BASIC_SIDES, VEG_SIDES } from './config.js';
+import { CATALOG } from './data/catalog.js';
+import { normalizeText } from './planner.js';
+import { canonicalizeFoodName, normalizeStockUnit, roundQty } from './stock.js';
 
 const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
 
 let tesseractLoadPromise = null;
+let foodVocabCache = null;
 
 function cleanReceiptRawText(text) {
   return String(text || '')
@@ -24,7 +30,6 @@ function cleanReceiptRawText(text) {
 
 function fixReceiptOcrTypos(line) {
   let s = String(line || '').trim();
-  // Häufige OCR-Verwechslungen bei Mengen & Einheiten (z. B. "1L", "50Og", "2.5dI", "250mI")
   s = s.replace(/\b(\d{1,3})[Oo]\b(?=\s*(?:g|gr|kg|ml|dl|cl|l|stk\.?|st\.?))/gi, '$10');
   s = s.replace(/\b(\d)[Oo]{2}\b(?=\s*(?:g|gr|ml))/gi, '$100');
   s = s.replace(/(\d+(?:[.,]\d+)?)\s*d[I1|]\b/g, '$1 dl');
@@ -41,22 +46,184 @@ const FOOTER_STOP_RE =
 
 // Reine Laden-Kopfzeilen (nicht jedoch Produktzeilen wie "Migros Bio Eier 6 Stk 4.50")
 const STORE_HEADER_RE =
-  /^\s*(?:genossenschaft\s+)?(?:migros|coop|denner|lidl|aldi|volg|spar|manor|landi|globus|alnatura)(?:\s+(?:ag|gmbh|schweiz|suisse|supermarkt|city|pronto|express|markt|center|filiale|zürich|zuerich|bern|basel|luzern|winterthur|aargau|ostschweiz|genf|lausanne|st\.?\s*gallen))*\s*$/i;
+  /^\s*(?:genossenschaft\s+)?(?:migros|coop|denner|lidl|aldi|volg|spar|manor|landi|globus|alnatura)(?:\s+(?:ag|gmbh|schweiz|suisse|supermarkt|city|pronto|express|markt|center|filiale|zürich|zuerich|bern|basel|genf|lausanne|luzern|winterthur|st\.?\s*gallen))*\s*$/i;
 
 // Kopf-, Meta-, Zahlungs-, Rabatt- und Treuezeilen, die niemals Produkte sind
 const IGNORED_META_RE =
   /\b(genossenschaft|filiale|supermarkt|kassenzettel|kassenbon|kassenbeleg|quittung|rechnung|verkaufsbeleg|kundenbeleg|duplikat|telefon|telefax|fax|www\.|https?:|uid|che-\d|mwst|ust-id|kasse\b|kassier|bedienung|verkäufer|verkaeufer|beleg-?nr|bon-?nr|datum|uhrzeit|oeffnungszeit|öffnungszeit|subito|passabene|self-?checkout|scan\s*&\s*go|artikel-?nr|bezeichnung|einzelpreis|subtotal|zwischentotal|zwischensumme|total|summe|twint|visa|mastercard|maestro|postfinance|v-?pay|apple\s*pay|google\s*pay|kontaktlos|barzahlung|bargeld|rückgeld|rueckgeld|wechselgeld|ec-?direct|debit|kreditkarte|zahlung|bezahlt|gegeben|cumulus|supercard|punkte|bonuspunkte|rabatt|aktionsrabatt|ersparnis|gespart|abzug|gutschein|pfand|depot|leergut|rücknahme|ruecknahme|netto|brutto|steuer|mwst-?satz|vielen\s+dank|merci|danke|auf\s+wiedersehen|schönen\s+tag|schoenen\s+tag|garantie|umtausch|transaktion|terminal|referenz|buchung|autorisierung|belegdatum|artikel\s+anzahl|menge\s+preis|preise\s+in\s+chf|aldi\s+suisse|lidl\s+schweiz)\b/i;
 
-// Typische Non-Food- & Verpackungsartikel auf Supermarkt-Belegen
+// Umfassende Non-Food-Sperrliste (läuft VOR der Lebensmittel-Erkennung, sodass z. B. "Shampoo Apfel" oder "Katzenfutter Poulet" sicher ausgeschlossen werden)
 const NON_FOOD_RE =
-  /\b((?:kühl|kuehl|papier|stoff|plastik|baumwoll|einkaufs)?trag[e]?tasche|papiertasche|stofftasche|kühltasche|kuehltasche|plastiksack|plastikbeutel|kehrichtsack|gebührensack|gebuehrensack|abfallsack|müllsack|muellsack|zürisack|zuerisack|toilettenpapier|wc-?papier|haushaltspapier|küchenrolle|kuechenrolle|küchenpapier|kuechenpapier|servietten|taschentücher|taschentuecher|waschmittel|weichspüler|weichspueler|spülmittel|spuelmittel|geschirrspül|geschirrspuel|abwaschmittel|allzweckreiniger|reiniger|putzmittel|shampoo|duschgel|duschmittel|zahnpasta|zahnbürste|zahnbuerste|handseife|seife|deodorant|bodylotion|gesichtscreme|handcreme|windeln|feuchttücher|feuchttuecher|katzenfutter|hundefutter|katzenstreu|tierfutter|batterien|kerzen|teelichter|alufolie|backpapier|frischhaltefolie|gefrierbeutel|putzschwamm|schwamm|putztuch|zeitschrift|zeitung|briefmarke|blumenstrauss|schnittblumen|geschenkkarte|gutscheinkarte)\b/i;
+  /\b((?:kühl|kuehl|papier|stoff|plastik|baumwoll|einkaufs)?trag[e]?tasche|papiertasche|stofftasche|kühltasche|kuehltasche|plastiksack|plastikbeutel|kehrichtsack|gebührensack|gebuehrensack|abfallsack|müllsack|muellsack|müllbeutel|muellbeutel|zürisack|zuerisack|toilettenpapier|wc-?papier|haushaltspapier|küchenrolle|kuechenrolle|küchenpapier|kuechenpapier|servietten|taschentücher|taschentuecher|tempo\b|kosmetiktücher|kosmetiktuecher|wattepads|wattestäbchen|wattestaebchen|tampons|binden|slipeinlagen|windeln|pampers|feuchttücher|feuchttuecher|waschmittel|persil|ariel|weichspüler|weichspueler|fleckentferner|spülmittel|spuelmittel|handspülmittel|geschirrspül|geschirrspuel|spülmaschinentabs|spuelmaschinentabs|klarspüler|klarspueler|abwaschmittel|allzweckreiniger|badreiniger|glasreiniger|wc-?reiniger|entkalker|reiniger|putzmittel|scheuermilch|desinfektionsmittel|desinfektion|putzschwamm|schwamm|putztuch|mikrofasertuch|besen|bürste|buerste|gummihandschuhe|haushaltshandschuhe|shampoo|haarspülung|haarspuelung|conditioner|haarspray|haargel|duschgel|duschmittel|schaumbad|badesalz|zahnpasta|zahnbürste|zahnbuerste|zahnseide|mundspülung|mundspuelung|listerine|handseife|flüssigseife|fluessigseife|seife|deodorant|deo\b|antitranspirant|bodylotion|körperlotion|koerperlotion|gesichtscreme|handcreme|sonnencreme|sonnenschutz|lippenbalsam|labello|nivea|rasierer|rasierklingen|rasierschaum|rasiergel|nagellack|make-?up|parfüm|parfuem|pflaster|verband|kondome|schmerzmittel|nasenspray|hustensaft|katzenfutter|hundefutter|katzenstreu|tierfutter|vogelfutter|hundesnack|katzensnack|whiskas|felix\b|pedigree|sheba|purina|zigaretten|tabak|e-?zigarette|vape|feuerzeug|streichhölzer|streichhoelzer|zündhölzer|zuendhoelzer|batterien|duracell|glühbirne|gluehbirne|led-?lampe|leuchtmittel|kerzen|teelichter|duftkerze|alufolie|backpapier|frischhaltefolie|gefrierbeutel|kaffeefilter|teefilter|strohhalme|einweggeschirr|pappbecher|pappteller|zeitschrift|zeitung|magazin|briefmarke|briefumschlag|kuvert|kugelschreiber|bleistift|klebeband|klebstoff|schere|notizblock|blumenstrauss|schnittblumen|topfpflanze|blumenerde|dünger|duenger|geschenkkarte|gutscheinkarte|geschenkpapier|glückwunschkarte|glueckwunschkarte|rubbellos|socken|strumpfhose|unterwäsche|unterwaesche|spielzeug|kochtopf|bratpfanne|pfanne|tupperware|vorratsdose|thermoskanne|regenschirm|oecoplan)\b/i;
 
-// Schweizer Supermarkt-Eigenmarken & Etiketten-Zusätze, die den Vorrats-Abgleich stören würden
-const STORE_BRAND_PREFIX_RE =
-  /^(?:(?:migros|coop)\s+)?(?:m-?classic|m-?budget|migros\s+bio|aus\s+der\s+region|adr|naturaplan|prix\s+garantie|qualit[eé]\s*&\s*prix|fine\s+food|betty\s+bossi|karma|yoohoo|ip-?suisse|terrasuisse|max\s+havelaar|fairtrade|alnatura|bio|demeter|suisse\s+garantie|migros|coop|denner|lidl|aldi|volg|spar|ch)\b[\s\-.:/]*/i;
+// Generische Wörter, die allein kein Lebensmittel belegen
+const FOOD_STOPWORDS = new Set([
+  'und', 'oder', 'mit', 'ohne', 'fuer', 'zum', 'zur', 'von', 'aus', 'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen',
+  'frisch', 'frische', 'frischer', 'frisches', 'klein', 'kleine', 'gross', 'grosse', 'grosser', 'grosses', 'mittel', 'fein', 'grob',
+  'rot', 'rote', 'roter', 'gruen', 'gruene', 'gruener', 'gelb', 'gelbe', 'weiss', 'weisse', 'schwarz', 'schwarze', 'braun', 'braune',
+  'mild', 'milde', 'scharf', 'scharfe', 'suess', 'suesse', 'sauer', 'saure', 'salzig', 'natur', 'classic', 'klassisch', 'original',
+  'etwas', 'wenig', 'viel', 'nach', 'bedarf', 'geschmack', 'belieben', 'wahl', 'sorte', 'stueck', 'stuecke', 'scheiben', 'scheibe',
+  'wuerfel', 'streifen', 'gehackt', 'gerieben', 'geschnitten', 'gekocht', 'geroestet', 'getrocknet', 'gefroren', 'tiefgekuehlt',
+  'warm', 'kalt', 'heiss', 'lauwarm', 'ganz', 'ganze', 'halb', 'halbe', 'dose', 'glas', 'pack', 'packung', 'beutel', 'flasche',
+  'bund', 'zweig', 'zweige', 'blatt', 'blaetter', 'zehe', 'zehen', 'schale', 'saft', 'abrieb', 'mix', 'mischung', 'spezial',
+  'extra', 'light', 'zero', 'plus', 'mini', 'maxi', 'jumbo', 'lang', 'kurz', 'dunkel', 'hell', 'jung', 'alt', 'reif', 'reife',
+  'festkochend', 'mehligkochend', 'mehlig', 'vorwiegend', 'entsteint', 'geschaelt', 'ungeschaelt', 'ungesalzen', 'gesalzen',
+  'fettarm', 'vollfett', 'halbfett', 'mager', 'cremig', 'knusprig', 'zart', 'geraeuchert', 'mariniert', 'paniert', 'gefuellt',
+  'wasser', 'eis', 'papier', 'folie', 'becher', 'box', 'set', 'duo', 'trio', 'aktion', 'hit'
+]);
 
-const STORE_NOISE_SUFFIX_RE =
-  /\b(?:ch|suisse|schweiz|past\.?|uht|aktion|hit|duo|trio|ip-?suisse|bio|migros|coop|m-?classic|m-?budget|naturaplan|prix\s+garantie)\b/gi;
+// Ergänzendes Schweizer Supermarkt-Lebensmittel-Vokabular (für Produkte, die über reine Rezept-Zutaten hinausgehen)
+const EXTRA_FOOD_WORDS = [
+  'apfel', 'aepfel', 'birne', 'birnen', 'banane', 'bananen', 'traube', 'trauben', 'erdbeere', 'erdbeeren', 'himbeere', 'himbeeren',
+  'heidelbeere', 'heidelbeeren', 'blaubeere', 'blaubeeren', 'brombeere', 'brombeeren', 'johannisbeere', 'kirsche', 'kirschen',
+  'zwetschge', 'zwetschgen', 'pflaume', 'pflaumen', 'aprikose', 'aprikosen', 'pfirsich', 'pfirsiche', 'nektarine', 'nektarinen',
+  'orange', 'orangen', 'mandarine', 'mandarinen', 'clementine', 'clementinen', 'grapefruit', 'zitrone', 'zitronen', 'limette', 'limetten',
+  'kiwi', 'kiwis', 'mango', 'mangos', 'ananas', 'melone', 'wassermelone', 'honigmelone', 'granatapfel', 'feige', 'feigen',
+  'dattel', 'datteln', 'rosine', 'rosinen', 'avocado', 'avocados', 'rhabarber', 'quitte',
+  'tomate', 'tomaten', 'cherrytomaten', 'datteltomaten', 'strauchtomaten', 'rispentomaten', 'gurke', 'gurken', 'salatgurke',
+  'zucchetti', 'zucchini', 'aubergine', 'auberginen', 'peperoni', 'paprika', 'chili', 'ruebli', 'rueebli', 'karotte', 'karotten',
+  'kartoffel', 'kartoffeln', 'suesskartoffel', 'suesskartoffeln', 'zwiebel', 'zwiebeln', 'schalotte', 'schalotten', 'fruehlingszwiebel',
+  'knoblauch', 'lauch', 'porree', 'sellerie', 'stangensellerie', 'knollensellerie', 'fenchel', 'broccoli', 'brokkoli', 'blumenkohl',
+  'weisskohl', 'rotkohl', 'rotkraut', 'kabis', 'wirz', 'wirsing', 'rosenkohl', 'federkohl', 'gruenkohl', 'chinakohl', 'pakchoi',
+  'spinat', 'mangold', 'krautstiel', 'rucola', 'nuesslisalat', 'kopfsalat', 'eisbergsalat', 'blattsalat', 'salat', 'chicoree',
+  'endivie', 'radicchio', 'lattich', 'radiesli', 'radieschen', 'rettich', 'rande', 'randen', 'kuerbis', 'hokkaido', 'butternut',
+  'spargel', 'bohne', 'bohnen', 'kefen', 'zuckerschoten', 'erbse', 'erbsen', 'mais', 'zuckermais', 'champignon', 'champignons',
+  'pilz', 'pilze', 'steinpilz', 'pfifferling', 'eierschwaemmli', 'shiitake', 'austernpilz', 'ingwer', 'kurkuma', 'meerrettich',
+  'petersilie', 'schnittlauch', 'basilikum', 'koriander', 'thymian', 'rosmarin', 'salbei', 'oregano', 'majoran', 'dill', 'minze',
+  'pfefferminze', 'kerbel', 'estragon', 'lorbeer', 'kresse', 'baerlauch', 'sprossen', 'sojasprossen',
+  'milch', 'vollmilch', 'drinkmilch', 'hafermilch', 'haferdrink', 'mandelmilch', 'mandeldrink', 'sojamilch', 'sojadrink', 'reismilch',
+  'kokosmilch', 'buttermilch', 'kefir', 'rahm', 'halbrahm', 'vollrahm', 'sauerrahm', 'kaffeerahm', 'sahne', 'schlagrahm',
+  'creme fraiche', 'schmand', 'butter', 'bratbutter', 'kraeuterbutter', 'margarine', 'joghurt', 'jogurt', 'skyr', 'quark', 'magerquark',
+  'speisequark', 'blanc battu', 'hüttenkäse', 'huettenkaese', 'cottage', 'ricotta', 'mascarpone', 'frischkaese', 'philadelphia',
+  'streichkaese', 'schmelzkaese', 'kaese', 'gruyere', 'emmentaler', 'appenzeller', 'tilsiter', 'sbrinz', 'parmesan', 'grana', 'pecorino',
+  'mozzarella', 'burrata', 'feta', 'halloumi', 'camembert', 'brie', 'gorgonzola', 'roquefort', 'raclette', 'fondue', 'vacherin',
+  'cheddar', 'gouda', 'edamer', 'bergkaese', 'alpkäse', 'alpkaese', 'ziegenkaese', 'schafkaese', 'ei', 'eier', 'eigelb', 'eiweiss',
+  'poulet', 'pouletbrust', 'pouletschenkel', 'pouletgeschnetzeltes', 'haehnchen', 'huhn', 'truten', 'pute', 'ente', 'kalb', 'kalbfleisch',
+  'rind', 'rindfleisch', 'entrecote', 'huft', 'filet', 'hackfleisch', 'fleisch', 'schwein', 'schweinefleisch', 'lamm', 'lammfleisch',
+  'hirsch', 'reh', 'wild', 'speck', 'bratspeck', 'schinken', 'rohschinken', 'bauernschinken', 'kochschinken', 'salami', 'chorizo',
+  'cervelat', 'bratwurst', 'kalbsbratwurst', 'wienerli', 'schueblig', 'wurst', 'wuerstli', 'fleischkaese', 'leberkaese', 'buendnerfleisch',
+  'mostbroeckli', 'landjaeger', 'mortadella', 'lyoner', 'kotelett', 'schnitzel', 'plaetzli', 'geschnetzeltes', 'voressen', 'braten',
+  'siedfleisch', 'hackbraten', 'fleischbaellchen', 'cordon bleu',
+  'fisch', 'lachs', 'lachsfilet', 'raecherlachs', 'raeucherlachs', 'forelle', 'dorsch', 'kabeljau', 'egli', 'eglifilet', 'zander',
+  'felchen', 'pangasius', 'seelachs', 'thunfisch', 'sardinen', 'sardellen', 'makrele', 'hering', 'crevetten', 'garnelen', 'scampi',
+  'muscheln', 'calamari', 'tintenfisch', 'fischstaebchen', 'tofu', 'seitan', 'tempeh', 'falafel', 'quorn', 'hummus',
+  'pasta', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'fettuccine', 'linguine', 'macaroni', 'makkaroni', 'hoernli', 'farfalle',
+  'rigatoni', 'lasagne', 'cannelloni', 'nudeln', 'eiernudeln', 'reisnudeln', 'glasnudeln', 'udon', 'ramen', 'gnocchi', 'ravioli',
+  'tortellini', 'tortelloni', 'spaetzli', 'knoepfli', 'pizokel', 'reis', 'basmatireis', 'jasminreis', 'risotto', 'risottoreis',
+  'vollkornreis', 'wildreis', 'polenta', 'maisgriess', 'griess', 'couscous', 'bulgur', 'quinoa', 'hirse', 'buchweizen', 'dinkel',
+  'gerste', 'rollgerste', 'hafer', 'haferflocken', 'flocken', 'muesli', 'mueesli', 'granola', 'cornflakes', 'porridge',
+  'linsen', 'kichererbsen', 'weisse bohnen', 'kidneybohnen', 'schwarze bohnen', 'edamame', 'sojabohnen',
+  'mehl', 'weissmehl', 'halbweissmehl', 'vollkornmehl', 'dinkelmehl', 'roggenmehl', 'maismehl', 'paniermehl', 'semmelbroesel',
+  'speisestaerke', 'maizena', 'kartoffelstaerke', 'hefe', 'trockenhefe', 'backpulver', 'natron', 'vanillezucker', 'puderzucker',
+  'zucker', 'rohrzucker', 'brauner zucker', 'gelierzucker', 'gelatine', 'agar',
+  'brot', 'vollkornbrot', 'rueblibrot', 'bauernbrot', 'halbweissbrot', 'rustico', 'baguette', 'ciabatta', 'focaccia', 'zopf',
+  'butterzopf', 'gipfeli', 'croissant', 'broetli', 'semmeli', 'toast', 'toastbrot', 'knaeckebrot', 'zwieback', 'pita', 'tortilla',
+  'wrap', 'wraps', 'taco', 'tacos', 'naan', 'blaetterteig', 'kuchenteig', 'pizzateig', 'muerbeteig', 'strudelteig', 'filoteig',
+  'pizza', 'flammkuchen', 'waehe', 'quiche', 'roesti', 'pommes', 'kroketten',
+  'pelati', 'passata', 'tomatenpueree', 'tomatenmark', 'sugo', 'pesto', 'tomatensauce', 'bolognese', 'currypaste', 'miso', 'tahini',
+  'sojasauce', 'teriyaki', 'worcester', 'tabasco', 'sriracha', 'sambal', 'ketchup', 'mayonnaise', 'mayo', 'senf', 'essig',
+  'apfelessig', 'weissweinessig', 'rotweinessig', 'balsamico', 'aceto', 'salatsauce', 'dressing',
+  'oel', 'olivenoel', 'rapsoel', 'sonnenblumenoel', 'kokosoel', 'sesamoel', 'erdnussoel', 'leinöl', 'leinoel', 'walnussoel', 'bratoel',
+  'bouillon', 'gemuesebouillon', 'fleischbouillon', 'huehnerbouillon', 'bruehe', 'fond', 'salz', 'meersalz', 'pfeffer', 'muskat',
+  'kreuzkuemmel', 'cumin', 'curry', 'paprikapulver', 'zimt', 'kardamom', 'nelken', 'anis', 'vanille', 'safran', 'gewuerz', 'kraeutersalz',
+  'honig', 'ahornsirup', 'agavendicksaft', 'konfituere', 'konfi', 'marmelade', 'gelee', 'nutella', 'erdnussbutter', 'mandelmus',
+  'aufstrich', 'schokolade', 'schoggi', 'kakao', 'kakaopulver', 'ovomaltine', 'caotina',
+  'nuesse', 'nuss', 'mandeln', 'walnuesse', 'baumnuesse', 'haselnuesse', 'cashew', 'cashews', 'pistazien', 'erdnuesse', 'pecannuesse',
+  'pinienkerne', 'sonnenblumenkerne', 'kuerbiskerne', 'sesam', 'leinsamen', 'chiasamen', 'mohn', 'kokosraspel', 'kokosflocken',
+  'oliven', 'cornichons', 'essiggurken', 'kapern', 'artischocken', 'peperoncini', 'sauerkraut', 'kimchi',
+  'kaffee', 'kaffeebohnen', 'espresso', 'kapseln', 'tee', 'schwarztee', 'gruentee', 'kraeutertee', 'fruechtetee', 'eistee',
+  'mineralwasser', 'mineral', 'apfelsaft', 'orangensaft', 'fruchtsaft', 'saft', 'smoothie', 'sirup', 'cola', 'limonade', 'rivella',
+  'bier', 'weisswein', 'rotwein', 'rosewein', 'wein', 'prosecco', 'sekt', 'champagner', 'cidre', 'most',
+  'chips', 'salzstangen', 'brezeln', 'cracker', 'reiswaffeln', 'popcorn', 'guetzli', 'kekse', 'biskuit', 'kuchen', 'torte', 'muffin',
+  'glace', 'eiscreme', 'sorbet', 'pudding', 'mousse', 'tirami'
+];
+
+function getFoodVocabulary() {
+  if (foodVocabCache) return foodVocabCache;
+
+  const exactPhrases = new Set();
+  const singleWords = new Set();
+
+  const addEntry = (raw) => {
+    const norm = normalizeText(raw);
+    if (!norm || norm.length < 2) return;
+    if (norm.length >= 3 && !FOOD_STOPWORDS.has(norm)) {
+      exactPhrases.add(norm);
+    }
+    const parts = norm.split(/[\s-]+/).filter(Boolean);
+    for (const part of parts) {
+      if (part.length >= 3 && !FOOD_STOPWORDS.has(part) && !/^\d+$/.test(part)) {
+        singleWords.add(part);
+      }
+    }
+  };
+
+  for (const w of EXTRA_FOOD_WORDS) addEntry(w);
+  for (const key of Object.keys(INGREDIENT_PRICE_HINTS || {})) addEntry(key);
+  for (const item of PANTRY_SUGGESTIONS || []) addEntry(item);
+  for (const side of [...(BASIC_SIDES || []), ...(VEG_SIDES || [])]) {
+    for (const ing of side.ingredients || []) addEntry(ing.name);
+  }
+  for (const recipe of CATALOG || []) {
+    for (const ing of recipe.ingredients || []) {
+      if (ing && ing.name && !ing.isLeftoverBase) {
+        addEntry(ing.name);
+      }
+    }
+  }
+
+  // Kurze/mehrdeutige Wörter entfernen, die keine klaren Lebensmittel sind
+  for (const stop of FOOD_STOPWORDS) {
+    singleWords.delete(stop);
+    exactPhrases.delete(stop);
+  }
+
+  // Komposita-Stämme (>= 4 Buchstaben) für deutsche Zusammensetzungen wie "Dinkelspaghetti", "Cherrytomaten", "Alpenmilch"
+  const compoundStems = Array.from(singleWords).filter((w) => w.length >= 4);
+
+  foodVocabCache = { exactPhrases, singleWords, compoundStems };
+  return foodVocabCache;
+}
+
+/**
+ * Prüft positiv, ob ein bereinigter Produktname als Lebensmittel erkannt wird.
+ * Non-Food wird vorab konsequent ausgeschlossen.
+ */
+export function isRecognizedFoodName(name) {
+  const clean = String(name || '').trim();
+  if (!clean || clean.length < 2) return false;
+  if (NON_FOOD_RE.test(clean) || IGNORED_META_RE.test(clean)) return false;
+
+  const norm = normalizeText(clean);
+  if (!norm || norm.length < 2) return false;
+
+  const { exactPhrases, singleWords, compoundStems } = getFoodVocabulary();
+  if (exactPhrases.has(norm)) return true;
+
+  const tokens = norm.split(/[\s-]+/).filter((t) => t.length >= 2 && !FOOD_STOPWORDS.has(t));
+  if (tokens.length === 0) return false;
+
+  for (const tok of tokens) {
+    if (singleWords.has(tok)) return true;
+    // Singular/Plural-Toleranz (z. B. "avocados" <-> "avocado", "zitronen" <-> "zitrone")
+    if (tok.endsWith('s') && singleWords.has(tok.slice(0, -1))) return true;
+    if (tok.endsWith('n') && singleWords.has(tok.slice(0, -1))) return true;
+    if (tok.endsWith('en') && singleWords.has(tok.slice(0, -2))) return true;
+    if (singleWords.has(`${tok}n`) || singleWords.has(`${tok}en`) || singleWords.has(`${tok}s`)) return true;
+  }
+
+  // Komposita-Prüfung (z. B. "Haferjoghurt" endet auf "joghurt", "Pouletgeschnetzeltes" beginnt mit "poulet")
+  for (const tok of tokens) {
+    if (tok.length < 6) continue;
+    for (const stem of compoundStems) {
+      if (tok.length > stem.length && (tok.endsWith(stem) || tok.startsWith(stem))) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
 
 const DATE_OR_TIME_RE = /\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b/;
 const SWISS_PLZ_RE = /^\s*(?:CH[-\s]?)?\d{4}\s+[A-ZÄÖÜ][a-zäöüéèà]+/;
@@ -69,7 +236,7 @@ const WEIGHT_CONTINUATION_RE =
 
 // Zeile mit Stückzahl-Multiplikator zu vorherigem Produkt (z. B. "2 x 2.95" oder "3 Stk x 1.50")
 const COUNT_CONTINUATION_RE =
-  /^\s*(\d{1,2})\s*(?:stk\.?|st\.?|stück|stueck|x|\*|×)\s*(?:x|\*|×|à|a|@)?\s*(?:chf|fr\.?)?\s*\d+[.,]\d{2}\b/i;
+  /^\s*(\d{1,2})\s*(stk\.?|st\.?|stück|stueck)?\s*(?:x|\*|×|à|a|@)\s*(?:chf|fr\.?)?\s*\d+[.,]\d{2}\b/i;
 
 function parseNum(str) {
   const n = Number(String(str || '').replace(',', '.'));
@@ -81,11 +248,11 @@ function parseNum(str) {
  */
 function normalizeQuantityAndUnit(amount, rawUnit) {
   let val = Number(amount);
-  if (!Number.isFinite(val) || val <= 0) return { amount: 1, unit: 'Stk.' };
+  if (!Number.isFinite(val) || val <= 0) return { amount: null, unit: '' };
 
   const raw = String(rawUnit || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!raw) return { amount: roundQty(val), unit: '' };
 
-  // cl -> ml (STOCK_UNITS nutzt ml/dl/l)
   if (raw === 'cl') {
     val = val * 10;
     rawUnit = 'ml';
@@ -93,7 +260,6 @@ function normalizeQuantityAndUnit(amount, rawUnit) {
 
   let unit = normalizeStockUnit(rawUnit);
 
-  // Gewichte unter 1 kg als Gramm darstellen (z. B. 0.480 kg -> 480 g)
   if (unit === 'kg' && val < 1) {
     val = Math.round(val * 1000);
     unit = 'g';
@@ -102,7 +268,6 @@ function normalizeQuantityAndUnit(amount, rawUnit) {
     unit = 'kg';
   }
 
-  // Kleine Volumen sauber halten (z. B. 1000 ml -> 1 l, 1500 ml -> 1.5 l)
   if (unit === 'ml' && val >= 1000 && val % 250 === 0) {
     val = val / 1000;
     unit = 'l';
@@ -111,7 +276,7 @@ function normalizeQuantityAndUnit(amount, rawUnit) {
     unit = 'l';
   }
 
-  return { amount: roundQty(val) || 1, unit };
+  return { amount: roundQty(val), unit };
 }
 
 function toTitleCaseIfAllCaps(name) {
@@ -129,35 +294,14 @@ function cleanProductName(rawName) {
   let s = String(rawName || '').trim();
   // Führende Artikelnummern / Barcodes entfernen (z. B. "1042812 ", "0042 ")
   s = s.replace(/^\s*\d{4,}\s+/, '');
-  // Prozentangaben am Rand wie "3.5% Fett" behalten oder freistehende Rabatt-% entfernen
-  s = s.replace(/\s*[-–—:/|,;.*]+\s*$/, '');
+  // Prozentangaben am Rand wie "3.5%" (Fettgehalt) beibehalten oder überflüssige Zeichen am Rand entfernen
+  s = s.replace(/\s*[-–—:/|,;*]+\s*$/, '');
   s = s.replace(/^\s*[-–—:/|,;.*]+\s*/, '');
 
-  // Eigenmarken-Präfixe schrittweise entfernen, sofern ein echter Produktname übrig bleibt
-  for (let i = 0; i < 3; i++) {
-    const stripped = s.replace(STORE_BRAND_PREFIX_RE, '').trim();
-    if (stripped.length >= 3 && /[a-zA-ZäöüÄÖÜ]{3}/.test(stripped) && stripped !== s) {
-      s = stripped;
-    } else {
-      break;
-    }
-  }
-
-  // Störende Etiketten-Wörter entfernen, wenn noch genügend Produktname bleibt
-  const withoutNoise = s.replace(STORE_NOISE_SUFFIX_RE, ' ').replace(/\s+/g, ' ').trim();
-  if (withoutNoise.length >= 3 && /[a-zA-ZäöüÄÖÜ]{3}/.test(withoutNoise)) {
-    s = withoutNoise;
-  }
-
-  // Leere Klammern & überflüssige Zeichen bereinigen
-  s = s
-    .replace(/\(\s*\)/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/^[\s\-–—:/|,;.]+|[\s\-–—:/|,;.]+$/g, '')
-    .trim();
-
+  // Einheitliche Lebensmittel-Bezeichnung (ohne Bio, Fairtrade, Demeter, IP-Suisse, Eigenmarken usw.)
+  s = canonicalizeFoodName(s);
   s = toTitleCaseIfAllCaps(s);
-  if (s && /^[a-zäöü]/.test(s)) {
+  if (s && /^[a-zäöüéèà]/.test(s)) {
     s = s.charAt(0).toUpperCase() + s.slice(1);
   }
   return s;
@@ -172,7 +316,6 @@ function stripTrailingPriceColumns(line) {
   let colWeightKg = null;
   let colCount = null;
 
-  // Optionalen MwSt-/Steuer-Code am Zeilenende ablösen (z. B. " 2", " A", " B", " *", " 2.6%", " 8.1%")
   const vatTailRe = /\s+(?:[A-Da-d*]|2[.,]6%|8[.,]1%|[0123])(?:\s*\*?)?$/;
   let withoutVat = s;
   if (/\d+[.,]\d{2}\s+(?:[A-Da-d*]|2[.,]6%|8[.,]1%|[0123])\s*$/.test(s)) {
@@ -213,9 +356,8 @@ function stripTrailingPriceColumns(line) {
     }
   }
 
-  // Fall 3: 1 oder 2 normale Preise am Zeilenende entfernen (inkl. optionalem CHF / MwSt-Code)
+  // Fall 3: 1 oder 2 normale Preise am Zeilenende entfernen
   s = withoutVat.replace(/(?:\s+(?:chf|fr\.?)?\s*\d+[.,]\d{2}){1,2}\s*$/i, '').trim();
-  // Falls davor noch ein einsamer Preis mit Steuerflag stand
   s = s.replace(/\s+(?:chf|fr\.?)?\s*\d+[.,]\d{2}\s*[A-Da-d1-3*]?\s*$/i, '').trim();
 
   return { text: s, colWeightKg, colCount };
@@ -239,7 +381,7 @@ function extractEmbeddedQuantity(text) {
     embeddedUnit = leadUnitMatch[2];
     s = leadUnitMatch[3].trim();
   } else {
-    // 2. Führender Stückzahl-Multiplikator: "2 x Bio Milch 1L", "3x Zitrone", "2  Bio Gurken"
+    // 2. Führender Stückzahl-Multiplikator: "2 x Milch 1L", "3x Zitrone", "2  Gurken"
     const leadMultMatch = s.match(/^(\d{1,2})\s*(?:[x×*]|\s{2,})\s*([A-Za-zÄÖÜäöü].+)$/);
     if (leadMultMatch) {
       const cnt = parseInt(leadMultMatch[1], 10);
@@ -248,7 +390,6 @@ function extractEmbeddedQuantity(text) {
         s = leadMultMatch[2].trim();
       }
     } else {
-      // Einzelzahl + 1 Leerzeichen vor Produktwort, z. B. "2 Avocado" oder "3 Zitronen"
       const leadSimpleCount = s.match(/^(\d{1,2})\s+([A-ZÄÖÜ][a-zäöü]{2,}.*)$/);
       if (leadSimpleCount) {
         const cnt = parseInt(leadSimpleCount[1], 10);
@@ -291,7 +432,7 @@ function extractEmbeddedQuantity(text) {
     }
   }
 
-  // 5. Schweizer Stück-Suffixe wie "Bio Eier 6er", "Freilandeier 10er-Pack", "Mozzarella 2pcs"
+  // 5. Schweizer Stück-Suffixe wie "Eier 6er", "Eier 10er-Pack", "Mozzarella 2pcs"
   if (embeddedAmount === null) {
     const erPackRe = /(?:^|\s)(\d{1,2})\s*(?:er(?:-?pack)?|pcs)\b/i;
     const ep = s.match(erPackRe);
@@ -335,20 +476,47 @@ function isLikelyProductLine(rawLine) {
   if (NEGATIVE_PRICE_RE.test(s)) return false;
   if (IGNORED_META_RE.test(s)) return false;
   if (NON_FOOD_RE.test(s)) return false;
-  // Zeilen wie "===...", "---...", "***..."
   if (/^[\s=*_\-#+.]+$/.test(s)) return false;
   return true;
 }
 
+function hasAbbreviatedName(name) {
+  const s = String(name || '').trim();
+  if (!s) return true;
+  if (s.length <= 2) return true;
+  // Z. B. "Kart. festk." oder "Zucc." (Abkürzungen mit Punkt)
+  return /[a-zA-ZäöüÄÖÜ]{2,}\./.test(s);
+}
+
+function buildItemQuestions(item) {
+  const questions = [];
+  if (!item.isKnownFood) {
+    questions.push('Lebensmittel? Bitte bestätigen');
+  }
+  if (item.needsAmount && item.needsUnit) {
+    questions.push('Menge & Einheit fehlen');
+  } else if (item.needsAmount) {
+    questions.push('Menge fehlt');
+  } else if (item.needsUnit) {
+    questions.push('Mengeneinheit wählen');
+  }
+  if (item.needsNameCheck) {
+    questions.push('Produktname prüfen');
+  }
+  return questions;
+}
+
 /**
- * Parst den OCR-Rohtext eines (oder mehrerer) Kassenbelege und gibt
- * ausschliesslich Produkt (name), Menge (amount) und Mengeneinheit (unit) zurück.
+ * Parst den OCR-Rohtext eines (oder mehrerer) Kassenbelege.
+ * - Klare Non-Food-Artikel & Meta-Zeilen werden komplett verworfen.
+ * - Bio-, Fairtrade-, Herkunfts- und Eigenmarken-Zusätze werden entfernt.
+ * - Fehlende Mengen/Einheiten oder unbekannte Zeilen werden NICHT stillschweigend angenommen,
+ *   sondern explizit als Rückfrage markiert (needsConfirmation / questions).
  */
 export function parseReceiptText(rawText) {
   const cleaned = cleanReceiptRawText(rawText);
   if (!cleaned.trim()) return [];
 
-  // Mehrere Fotos/Seiten werden durch Seitenumbruch getrennt, damit TOTAL pro Seite sauber wirkt
   const pages = cleaned.split(/\f|\n\s*---PAGE---\s*\n/);
   const items = [];
 
@@ -361,7 +529,6 @@ export function parseReceiptText(rawText) {
     let pageItemCount = 0;
 
     for (const line of rawLines) {
-      // Ab Endsumme auf dieser Seite abbrechen (dahinter kommen nur Zahlung, MwSt, Cumulus etc.)
       if (pageItemCount > 0 && FOOTER_STOP_RE.test(line)) {
         break;
       }
@@ -373,7 +540,8 @@ export function parseReceiptText(rawText) {
         const norm = normalizeQuantityAndUnit(parseNum(weightMatch[1]), weightMatch[2]);
         last.amount = norm.amount;
         last.unit = norm.unit;
-        last._hasExplicitQty = true;
+        last._hasExplicitAmount = norm.amount !== null;
+        last._hasExplicitUnit = Boolean(norm.unit);
         continue;
       }
 
@@ -381,22 +549,29 @@ export function parseReceiptText(rawText) {
       const countMatch = line.match(COUNT_CONTINUATION_RE);
       if (countMatch && items.length > 0) {
         const mult = parseInt(countMatch[1], 10);
+        const explicitUnitToken = countMatch[2] || '';
         if (mult >= 1 && mult <= 50) {
           const last = items[items.length - 1];
-          if (last._hasEmbeddedPack) {
+          if (last._hasEmbeddedPack && last.amount && last.unit) {
             const norm = normalizeQuantityAndUnit(last.amount * mult, last.unit);
             last.amount = norm.amount;
             last.unit = norm.unit;
+            last._hasExplicitAmount = true;
+            last._hasExplicitUnit = true;
           } else {
             last.amount = mult;
-            last.unit = 'Stk.';
+            last._hasExplicitAmount = true;
+            if (explicitUnitToken) {
+              last.unit = normalizeStockUnit(explicitUnitToken);
+              last._hasExplicitUnit = true;
+            }
+            // Falls keine Einheit wie "Stk" auf der Zeile stand, NICHT annehmen -> unit bleibt '' zur Rückfrage!
           }
-          last._hasExplicitQty = true;
           continue;
         }
       }
 
-      // 3. Nicht-Produkt-Zeilen (Laden, Datum, Zahlung, Rabatt, Non-Food) herausfiltern
+      // 3. Nicht-Produkt- & klare Non-Food-Zeilen sofort ausschliessen
       if (!isLikelyProductLine(line)) continue;
 
       // 4. Preisspalten entfernen & ggf. Mengen-Spalte erkennen
@@ -408,27 +583,31 @@ export function parseReceiptText(rawText) {
       const { nameText, leadingCount, embeddedAmount, embeddedUnit } = extractEmbeddedQuantity(withoutPrices);
       const productName = cleanProductName(nameText);
       if (!productName || productName.length < 2 || !/[a-zA-ZäöüÄÖÜ]{2}/.test(productName)) continue;
-      if (STORE_HEADER_RE.test(productName) || IGNORED_META_RE.test(productName) || NON_FOOD_RE.test(productName)) continue;
+      if (STORE_HEADER_RE.test(productName) || IGNORED_META_RE.test(productName) || NON_FOOD_RE.test(productName)) {
+        continue;
+      }
 
-      // 6. Finale Menge + Einheit bestimmen (ohne jegliche Preisdaten!)
-      let finalAmount = 1;
-      let finalUnit = 'Stk.';
+      // 6. Menge & Einheit NUR übernehmen, wenn explizit auf dem Beleg vorhanden (niemals stillschweigend raten!)
+      let finalAmount = null;
+      let finalUnit = '';
       let hasEmbeddedPack = false;
 
-      const multiplier = colCount || leadingCount || 1;
+      const explicitMult = colCount || leadingCount || null;
 
       if (colWeightKg !== null) {
         const norm = normalizeQuantityAndUnit(colWeightKg, 'kg');
         finalAmount = norm.amount;
         finalUnit = norm.unit;
       } else if (embeddedAmount !== null && embeddedUnit) {
-        const norm = normalizeQuantityAndUnit(embeddedAmount * multiplier, embeddedUnit);
+        const mult = explicitMult || 1;
+        const norm = normalizeQuantityAndUnit(embeddedAmount * mult, embeddedUnit);
         finalAmount = norm.amount;
         finalUnit = norm.unit;
         hasEmbeddedPack = true;
-      } else if (multiplier > 1) {
-        finalAmount = multiplier;
-        finalUnit = 'Stk.';
+      } else if (explicitMult !== null) {
+        // Menge stand explizit auf dem Beleg (z. B. "2 x" oder Spalte "1"), aber keine Einheit -> Einheit nachfragen!
+        finalAmount = explicitMult;
+        finalUnit = '';
       }
 
       items.push({
@@ -436,18 +615,35 @@ export function parseReceiptText(rawText) {
         amount: finalAmount,
         unit: finalUnit,
         _hasEmbeddedPack: hasEmbeddedPack,
-        _hasExplicitQty: colWeightKg !== null || embeddedAmount !== null || multiplier > 1
+        _hasExplicitAmount: finalAmount !== null,
+        _hasExplicitUnit: Boolean(finalUnit)
       });
       pageItemCount += 1;
     }
   }
 
-  // Interne Hilfsfelder entfernen — ausschliesslich Produkt, Menge & Mengeneinheit zurückgeben
-  return items.map(({ name, amount, unit }) => ({
-    name,
-    amount,
-    unit
-  }));
+  // Finale Bewertung: Lebensmittel-Check + offene Rückfragen (ohne Preis-/Beleg-Metadaten!)
+  return items.map((entry) => {
+    const isKnownFood = isRecognizedFoodName(entry.name);
+    const needsAmount = entry.amount === null || !(Number(entry.amount) > 0);
+    const needsUnit = !entry.unit;
+    const needsNameCheck = hasAbbreviatedName(entry.name);
+    const base = {
+      name: entry.name,
+      amount: needsAmount ? null : entry.amount,
+      unit: needsUnit ? '' : entry.unit,
+      isKnownFood,
+      needsAmount,
+      needsUnit,
+      needsNameCheck
+    };
+    const questions = buildItemQuestions(base);
+    return {
+      ...base,
+      needsConfirmation: questions.length > 0,
+      questions
+    };
+  });
 }
 
 /**
@@ -467,10 +663,7 @@ export function readImageFileAsDataUrl(file) {
 }
 
 /**
- * Optimiert ein Kassenbeleg-Foto lokal im Browser für maximale OCR-Genauigkeit:
- * - Erhält scharfe Schriftbreite auch bei langen, schmalen Thermopapier-Belegen
- * - Entfernt Schatten & grauen Hintergrund per lokaler Hintergrund-Schätzung
- * - Verstärkt den Kontrast der Druckschrift
+ * Optimiert ein Kassenbeleg-Foto lokal im Browser für maximale OCR-Genauigkeit.
  */
 export function preprocessReceiptImage(dataUrl) {
   return new Promise((resolve) => {
@@ -480,7 +673,6 @@ export function preprocessReceiptImage(dataUrl) {
         const srcW = img.naturalWidth || img.width;
         const srcH = img.naturalHeight || img.height;
 
-        // Breite so wählen, dass schmale Kassenbelege ausreichend Pixel pro Buchstabe behalten
         let scale = 1;
         if (srcW > 1800) scale = 1800 / srcW;
         else if (srcW < 1100 && srcW > 200) scale = Math.min(2.2, 1400 / srcW);
@@ -500,7 +692,6 @@ export function preprocessReceiptImage(dataUrl) {
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
 
-        // Lokale Hintergrund-Schätzung gegen Falten & Schatten auf Thermopapier
         const bgW = Math.max(16, Math.round(w / 28));
         const bgH = Math.max(16, Math.round(h / 28));
         const small = document.createElement('canvas');
@@ -578,11 +769,6 @@ function translateOcrStatus(status) {
   return 'Foto wird analysiert';
 }
 
-/**
- * Rekonstruiert Zeilen aus Tesseract-Wörtern anhand ihrer vertikalen Position,
- * damit Produktname und Mengenspalte auch bei leicht schief fotografierten Belegen
- * zuverlässig in derselben Zeile bleiben.
- */
 function reconstructReceiptLines(data) {
   const words = data && Array.isArray(data.words) ? data.words : [];
   if (words.length < 3) {
@@ -638,7 +824,7 @@ function reconstructReceiptLines(data) {
 
 /**
  * Liest ein oder mehrere Kassenbeleg-Fotos lokal mit Tesseract.js aus
- * und liefert ausschliesslich Produkt, Menge & Mengeneinheit (+ Rohtext zur Prüfung).
+ * und liefert strukturierte Lebensmittel-Kandidaten (inkl. Rückfrage-Hinweisen).
  */
 export async function recognizeReceiptFromImages(dataUrls, onProgress) {
   const list = Array.isArray(dataUrls) ? dataUrls.filter(Boolean) : [];
